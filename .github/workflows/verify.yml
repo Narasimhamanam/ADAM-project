@@ -37,6 +37,7 @@ jobs:
       - run: python -m unittest discover -s ../scripts/evidence -v
       - run: python -m pytest tests -q
         env:
+          AIRA_TEST_DSN: postgresql://adam_user:adam_ci_only@localhost:5432/adam_enhanced
           AIRA_EVIDENCE_MODE: regression-fixture
       - name: Verify PostgreSQL schema and pgvector
         run: |
