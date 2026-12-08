@@ -211,10 +211,14 @@ def answer_question(payload):
     if _FABRICATE.search(raw_q):
         return _abstain(result, "AIRA does not invent identifiers, references, or citations.")
     if os.getenv("AIRA_EVIDENCE_MODE") != "regression-fixture":
-        result.update(answer="The production evidence index is unavailable.",
-                      explanation="A versioned production index has not been activated.",
-                      caveats="Literature coverage is unavailable.", index_status="unavailable")
-        return result
+        from app.rag.versioned_evidence import evidence
+        comparison, targets = _comparison_targets(raw_q)
+        restriction = None
+        if _metric_request(raw_q):
+            restriction = "The requested performance metric has no verified quantitative extraction."
+        elif _INTERVENTION.search(raw_q):
+            restriction = "Observational associations do not establish an intervention benefit."
+        return evidence(raw_q, targets if comparison else [], restriction, result)
     metric_request = _metric_request(raw_q) or _metric_request(q)
     if _INTERVENTION.search(raw_q) or (not metric_request and re.search(
         r"\b(?:can|could|does|will)\b.{0,100}\b(?:improve\w*|reverse\w*|reduce\w*|benefit\w*)\b",
