@@ -1,10 +1,10 @@
 """Extractive answers with deterministic, intent-specific evidence checks."""
+import os
 import re
 from typing import Literal
 from pydantic import BaseModel, Field
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
-from app.ml.data_loader import load_dataset_df
 import json
 
 from app.rag.literature_store import get_all_articles, search_literature
@@ -210,6 +210,11 @@ def answer_question(payload):
         return result
     if _FABRICATE.search(raw_q):
         return _abstain(result, "AIRA does not invent identifiers, references, or citations.")
+    if os.getenv("AIRA_EVIDENCE_MODE") != "regression-fixture":
+        result.update(answer="The production evidence index is unavailable.",
+                      explanation="A versioned production index has not been activated.",
+                      caveats="Literature coverage is unavailable.", index_status="unavailable")
+        return result
     metric_request = _metric_request(raw_q) or _metric_request(q)
     if _INTERVENTION.search(raw_q) or (not metric_request and re.search(
         r"\b(?:can|could|does|will)\b.{0,100}\b(?:improve\w*|reverse\w*|reduce\w*|benefit\w*)\b",
@@ -307,13 +312,6 @@ def stream_answer(question: Question):
     def events():
         yield json.dumps({"phase": "Searching literature"}) + "\n"
         result = answer_question(question)
-        if question.sample_id:
-            frame = load_dataset_df()
-            rows = frame.loc[frame["Sample ID"] == question.sample_id]
-            result["context"] = ({"sample_id": question.sample_id,
-                                  "study_id": str(rows.iloc[0]["study_id"]),
-                                  "visit_day": int(rows.iloc[0]["day"])}
-                                 if len(rows) and rows.iloc[0]["day"] == rows.iloc[0]["day"] else None)
         yield json.dumps({"phase": "Writing answer"}) + "\n"
         for word in result["answer"].split(" "):
             yield json.dumps({"text": word + " "}) + "\n"
