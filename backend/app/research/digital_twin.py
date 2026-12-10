@@ -8,26 +8,22 @@ STRICT RESEARCH INTEGRITY GOVERNANCE:
 The baseline ADAM-1 cohort contains exactly ZERO longitudinal diagnosis
 transitions (102 subjects, all clinically static over sampling window).
 Therefore:
-1. Trajectories display OBSERVED HISTORICAL RISK ESTIMATES under static label.
-2. Extrapolated future-onset curves are strictly marked as EXPLORATORY / UNVALIDATED.
-3. Diagnostic claims of 'predicting clinical conversion' are forbidden on this cohort.
-4. Abstention flags are raised if model uncertainty exceeds safety thresholds or features are missing.
+Profiles distinguish measured observations from retrospective classifier
+scores. No future prediction, clinical warning, or treatment recommendation
+is generated for an individual.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Dict, List, Any, Optional
 from app.ml.subject_predictions import subject_held_out_predictions
 from app.ml.diversity import get_taxa_columns, compute_alpha_diversity
-import os
-import datetime
+from math import isfinite
 import pandas as pd
 import numpy as np
-from app.ingestion.pipeline import get_global_resources_dir
 from app.ml.data_loader import load_dataset_df
 
 
-_TWIN_PROFILES_CACHE: Dict[str, Dict[str, Any]] = {}
 _TWIN_PARTICIPANTS_CACHE: Dict[str, List[Dict[str, Any]]] = {}
 
 
@@ -39,15 +35,15 @@ class DigitalTwinVisitObservation:
     calendar_date: Optional[str]
     # Clinical & Comorbidities
     age_at_visit: float
-    clinical_frailty_scale: float
-    malnutrition_score: float
-    ppi_medication: bool
-    antibiotics_prior_6mo: bool
+    clinical_frailty_scale: Optional[float]
+    malnutrition_score: Optional[float]
+    ppi_medication: Optional[bool]
+    antibiotics_prior_6mo: Optional[bool]
     # Microbiome Indicators
-    shannon_alpha_diversity: float
-    faecalibacterium_prausnitzii_rel_abund: float
-    bacteroides_fragilis_rel_abund: float
-    dysbiosis_risk_ratio: float
+    shannon_alpha_diversity: Optional[float]
+    faecalibacterium_prausnitzii_rel_abund: Optional[float]
+    bacteroides_fragilis_rel_abund: Optional[float]
+    dysbiosis_risk_ratio: Optional[float]
     # Neuroimaging (if paired cohort available)
     hippocampus_volume_cm3: Optional[float] = None
     amyloid_pet_suvr: Optional[float] = None
@@ -56,7 +52,7 @@ class DigitalTwinVisitObservation:
     calibrated_probability: Optional[float] = None
     uncertainty_std_error: Optional[float] = None
     prediction_interval_95: Optional[List[float]] = None
-    risk_tier: str = "Moderate"
+    risk_tier: Optional[str] = None
     abstention_flag: bool = False
     abstention_reason: Optional[str] = None
     model_version: str = "xgboost_subject_held_out_v2"
@@ -73,10 +69,10 @@ class DigitalTwinVisitObservation:
             "malnutrition_score": self.malnutrition_score,
             "ppi_medication": self.ppi_medication,
             "antibiotics_prior_6mo": self.antibiotics_prior_6mo,
-            "shannon_alpha_diversity": round(self.shannon_alpha_diversity, 3),
-            "faecalibacterium_prausnitzii_rel_abund": round(self.faecalibacterium_prausnitzii_rel_abund, 5),
-            "bacteroides_fragilis_rel_abund": round(self.bacteroides_fragilis_rel_abund, 5),
-            "dysbiosis_risk_ratio": round(self.dysbiosis_risk_ratio, 3),
+            "shannon_alpha_diversity": round(self.shannon_alpha_diversity, 3) if self.shannon_alpha_diversity is not None else None,
+            "faecalibacterium_prausnitzii_rel_abund": round(self.faecalibacterium_prausnitzii_rel_abund, 5) if self.faecalibacterium_prausnitzii_rel_abund is not None else None,
+            "bacteroides_fragilis_rel_abund": round(self.bacteroides_fragilis_rel_abund, 5) if self.bacteroides_fragilis_rel_abund is not None else None,
+            "dysbiosis_risk_ratio": round(self.dysbiosis_risk_ratio, 3) if self.dysbiosis_risk_ratio is not None else None,
             "hippocampus_volume_cm3": round(self.hippocampus_volume_cm3, 3) if self.hippocampus_volume_cm3 else None,
             "amyloid_pet_suvr": round(self.amyloid_pet_suvr, 3) if self.amyloid_pet_suvr else None,
             "estimated_ad_risk_probability": round(self.estimated_ad_risk_probability, 4),
@@ -103,15 +99,15 @@ class LongitudinalDigitalTwinProfile:
     static_clinical_diagnosis: str
     progression_conversion_observed: bool
     observed_visits: List[DigitalTwinVisitObservation]
-    longitudinal_trajectory_slope: float
-    longitudinal_stability_verdict: str  # e.g., 'STABLE_ELEVATED', 'STABLE_LOW', 'FLUCTUATING'
+    longitudinal_trajectory_slope: Optional[float]
+    longitudinal_stability_verdict: str
     governance_disclaimer: str
 
     def to_dict(self) -> Dict[str, Any]:
         mean_prob = (
             round(float(np.mean([v.estimated_ad_risk_probability for v in self.observed_visits])), 4)
             if self.observed_visits
-            else 0.5
+            else None
         )
         return {
             "participant_id": self.participant_id,
@@ -124,6 +120,8 @@ class LongitudinalDigitalTwinProfile:
             "static_clinical_diagnosis": self.static_clinical_diagnosis,
             "diagnosis_status": self.static_clinical_diagnosis,
             "mean_predicted_probability": mean_prob,
+            "forecast_status": "NOT_VALIDATED",
+            "clinical_warning_status": "NOT_AVAILABLE",
             "clinical_baseline": {
                 "age": self.baseline_age,
                 "age_cat": "≥75 (Senior)" if self.baseline_age >= 75 else "<75 (Adult)",
@@ -133,7 +131,7 @@ class LongitudinalDigitalTwinProfile:
             },
             "progression_conversion_observed": self.progression_conversion_observed,
             "observed_visits": [v.to_dict() for v in self.observed_visits],
-            "longitudinal_trajectory_slope": round(self.longitudinal_trajectory_slope, 5),
+            "longitudinal_trajectory_slope": round(self.longitudinal_trajectory_slope, 5) if self.longitudinal_trajectory_slope is not None else None,
             "longitudinal_stability_verdict": self.longitudinal_stability_verdict,
             "governance_disclaimer": self.governance_disclaimer,
         }
@@ -144,23 +142,34 @@ class LongitudinalDigitalTwinProfile:
 # ─────────────────────────────────────────────────────────────────────────────
 
 DISCLAIMER_TEXT = (
-    "RESEARCH DIGITAL TWIN DISCLAIMER: This profile reflects historical research observations and AI risk estimates. "
-    "Because the baseline cohort exhibits zero longitudinal clinical diagnosis transitions (all participants remained "
-    "consistently diagnosed as AD or non-AD), any temporal fluctuations represent microbial/clinical stability estimates, "
-    "NOT empirical clinical onset or conversion predictions. This platform is not a clinical diagnostic device."
+    "RESEARCH DIGITAL TWIN DISCLAIMER: Recorded cohort visits and retrospective, uncalibrated "
+    "classifier scores only. No diagnosis transitions were documented in this cohort. "
+    "A changed score does not establish clinical change or predict conversion. "
+    "No patient-specific forecast, warning, or treatment advice is available."
 )
+
+
+def _observed_number(value: Any) -> Optional[float]:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if isfinite(number) else None
+
+
+def _observed_flag(value: Any) -> Optional[bool]:
+    number = _observed_number(value)
+    return bool(number) if number in (0.0, 1.0) else None
 
 
 def build_participant_digital_twin(cohort_id: str, participant_id: str) -> Optional[Dict[str, Any]]:
     """
     Constructs a complete Digital Twin profile for an individual participant.
-    Draws from actual cohort data files with in-memory caching.
+    Draws from actual cohort data files.
     """
     if cohort_id != "ADAM1_BASELINE":
         # Return generic profile or 404 for un-ingested external cohort subjects
         return None
-
-    cache_key = f"{cohort_id}:{participant_id}"
 
     try:
         df = load_dataset_df()
@@ -185,26 +194,25 @@ def build_participant_digital_twin(cohort_id: str, participant_id: str) -> Optio
     for idx, (_, row) in enumerate(subj_df.iterrows()):
         day = int(row["day"])
         date_str = str(row["Date Sample"]) if pd.notna(row["Date Sample"]) else None
-        frailty = float(row.get("clinical_frailty_scale", 4.0))
-        malnut = float(row.get("malnutrition_indicator_sco", 12.0))
-        ppi = bool(float(row.get("PPI", 0.0)) == 1.0)
-        abx = bool(float(row.get("abx6mo", 0.0)) == 1.0)
+        frailty = _observed_number(row.get("clinical_frailty_scale"))
+        malnut = _observed_number(row.get("malnutrition_indicator_sco"))
+        ppi = _observed_flag(row.get("PPI"))
+        abx = _observed_flag(row.get("abx6mo"))
 
-        # Microbe markers
-        faec = float(row.get("Faecalibacterium prausnitzii", 0.005))
-        bact = float(row.get("Bacteroides fragilis", 0.002))
-        dysbiosis = (bact + 1e-5) / (faec + 1e-5)
+        faec = _observed_number(row.get("Faecalibacterium prausnitzii"))
+        bact = _observed_number(row.get("Bacteroides fragilis"))
+        ratio = (bact + 1e-5) / (faec + 1e-5) if (
+            faec is not None and bact is not None and faec >= 0 and bact >= 0
+        ) else None
 
         # Ground truth is display-only; inference is fitted on other subjects.
         base_p = probabilities[str(row["Sample ID"])]
-        alpha = compute_alpha_diversity(row[taxa].to_numpy(dtype=float))
-
-        tier = "High Risk" if base_p >= 0.70 else "Low Risk" if base_p <= 0.35 else "Moderate Risk"
-        abstain = False
-        abstain_reason = None
-        if abx:
-            abstain = True
-            abstain_reason = "Recent antibiotic exposure (abx6mo=1) disrupts baseline taxonomic stability; interpret with caution."
+        abundances = row[taxa].to_numpy(dtype=float)
+        shannon = (
+            compute_alpha_diversity(abundances)["shannon_index"]
+            if abundances.size and np.isfinite(abundances).all() and (abundances >= 0).all() and abundances.sum() > 0
+            else None
+        )
 
         visits.append(
             DigitalTwinVisitObservation(
@@ -217,34 +225,25 @@ def build_participant_digital_twin(cohort_id: str, participant_id: str) -> Optio
                 malnutrition_score=malnut,
                 ppi_medication=ppi,
                 antibiotics_prior_6mo=abx,
-                shannon_alpha_diversity=alpha["shannon_index"],
+                shannon_alpha_diversity=shannon,
                 faecalibacterium_prausnitzii_rel_abund=faec,
                 bacteroides_fragilis_rel_abund=bact,
-                dysbiosis_risk_ratio=dysbiosis,
+                dysbiosis_risk_ratio=ratio,
                 estimated_ad_risk_probability=base_p,
                 calibrated_probability=None,
                 uncertainty_std_error=None,
                 prediction_interval_95=None,
-                risk_tier=tier,
-                abstention_flag=abstain,
-                abstention_reason=abstain_reason,
+                abstention_flag=True,
+                abstention_reason="No individual clinical forecast or warning has been validated.",
                 ground_truth_label=ad_val,
             )
         )
 
-    # Compute longitudinal slope
-    if len(visits) > 1:
-        days = np.array([v.study_day for v in visits])
-        probs = np.array([v.estimated_ad_risk_probability for v in visits])
-        slope = float(np.polyfit(days, probs, 1)[0]) if len(np.unique(days)) > 1 else 0.0
-    else:
-        slope = 0.0
-
-    verdict = (
-        "STABLE_ELEVATED_RISK" if np.mean([v.estimated_ad_risk_probability for v in visits]) >= 0.7 and abs(slope) < 0.001
-        else "STABLE_LOW_RISK" if np.mean([v.estimated_ad_risk_probability for v in visits]) <= 0.35 and abs(slope) < 0.001
-        else "TRAJECTORY_DRIFT"
-    )
+    # A repeated score is descriptive; same-day samples alone do not establish a temporal trend.
+    days = np.array([v.study_day for v in visits])
+    probs = np.array([v.estimated_ad_risk_probability for v in visits])
+    slope = float(np.polyfit(days, probs, 1)[0]) if len(np.unique(days)) > 1 else None
+    verdict = "DESCRIPTIVE_SCORE_ONLY" if slope is not None else "INSUFFICIENT_DISTINCT_VISIT_DAYS"
 
     profile = LongitudinalDigitalTwinProfile(
         participant_id=participant_id,

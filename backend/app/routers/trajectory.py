@@ -17,9 +17,10 @@ from app.core.logging import get_logger
 from app.ml.longitudinal import (
     get_trajectory_service,
     RiskModelArchitecture,
+    NoObservationsAtCutoff,
     RESEARCH_DISCLAIMER,
 )
-from app.rag.literature_store import search_literature
+from app.rag.versioned_evidence import evidence
 from app.schemas.trajectory import (
     SubjectListResponse,
     SubjectTrajectoryResponse,
@@ -137,8 +138,10 @@ async def get_subject_trajectory(
         )
         return SubjectTrajectoryResponse(**traj)
 
+    except NoObservationsAtCutoff as empty:
+        raise HTTPException(status_code=422, detail=str(empty)) from empty
     except ValueError as ve:
-        raise HTTPException(status_code=404, detail=str(ve))
+        raise HTTPException(status_code=404, detail=str(ve)) from ve
     except Exception as e:
         logger.error("Failed to compute trajectory", subject_id=subject_id, error=str(e))
         raise HTTPException(status_code=500, detail=str(e))
@@ -156,7 +159,9 @@ async def get_observation_literature(
 ) -> ObservationLiteratureResponse:
     svc = get_trajectory_service()
     try:
-        traj = svc.get_subject_trajectory(subject_id=subject_id, include_shap=True)
+        traj = svc.get_subject_trajectory(subject_id=subject_id, include_shap=False)
+        if traj["subject_id"] != subject_id.strip():
+            raise HTTPException(status_code=404, detail="Subject not found.")
         matching_obs = next((o for o in traj["observations"] if o["sample_id"].upper() == sample_id.strip().upper()), None)
         if not matching_obs:
             raise HTTPException(
@@ -164,18 +169,11 @@ async def get_observation_literature(
                 detail=f"Observation sample '{sample_id}' not found for subject '{subject_id}'",
             )
 
-        # Extract top SHAP biomarkers and construct evidence query
-        shap_feats = []
-        if matching_obs.get("shap_explanation"):
-            for feat_item in matching_obs["shap_explanation"].get("top_features", [])[:4]:
-                f_name = feat_item.get("feature", "")
-                if f_name:
-                    shap_feats.append(f_name)
-
-        query_terms = shap_feats if shap_feats else ["microbiome", "alpha diversity", "Alzheimer's"]
-        query_str = " ".join(query_terms)
-
-        articles = search_literature(query_str, top_k=4)
+        # Cohort-level context only: never use a participant identifier, profile,
+        # or imputed feature as a literature query.
+        query_str = "Alzheimer microbiome"
+        context = evidence(query_str, [], None, {})
+        articles = context["sources"]
 
         # Compute deterministic prompt hash
         prompt_hash = hashlib.sha256(f"{subject_id}:{sample_id}:{query_str}".encode("utf-8")).hexdigest()
@@ -187,11 +185,15 @@ async def get_observation_literature(
             query=query_str,
             prompt_hash=prompt_hash,
             articles=articles,
-            model_version="groq_or_hybrid_rag_v1",
+            model_version="versioned_lexical_context_v1",
+            index_status=context.get("index_status", "unavailable"),
+            index_version=context.get("index_version"),
             research_disclaimer=RESEARCH_DISCLAIMER,
         )
     except HTTPException:
         raise
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="Subject not found.") from exc
     except Exception as e:
         logger.error("Failed to retrieve literature for observation", subject_id=subject_id, sample_id=sample_id, error=str(e))
         raise HTTPException(status_code=500, detail=str(e))

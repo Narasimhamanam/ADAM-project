@@ -30,7 +30,7 @@ logger = get_logger(__name__)
 # Standard Research Disclaimers
 RESEARCH_DISCLAIMER = (
     "This longitudinal trajectory represents model-estimated AD-associated risk "
-    "based on observed research data. It is not a clinical diagnosis, prognosis, "
+    "based on observed research data. Classification scores are not future risk estimates. It is not a clinical diagnosis, prognosis, "
     "or validated prediction of future Alzheimer's disease onset."
 )
 
@@ -52,6 +52,25 @@ KEY_TAXA_OF_INTEREST = [
     "Catabacter hongkongensis",
     "Eubacterium rectale",
 ]
+
+
+class NoObservationsAtCutoff(ValueError):
+    """The requested historical cutoff predates this subject's first observation."""
+
+
+OBSERVED_CLINICAL_COLUMNS = {
+    "clinical_frailty_scale": "clinical_frailty_scale",
+    "malnutrition_indicator_sco": "malnutrition_indicator_sco",
+    "ppi": "PPI",
+    "abx6mo": "abx6mo",
+    "hopsn": "hopsn",
+}
+
+
+def observed_number(value: Any) -> Optional[float]:
+    """Preserve measured zero and omit an unrecorded or non-finite value."""
+    v = pd.to_numeric(value, errors="coerce")
+    return float(v) if pd.notna(v) and np.isfinite(v) else None
 
 
 class SubjectLeakageError(ValueError):
@@ -82,7 +101,7 @@ class LongitudinalTrajectoryService:
         self._model_data: Optional[Dict[str, Any]] = None
         self._feature_columns: Optional[List[str]] = None
         self._taxa_columns: Optional[List[str]] = None
-        self._subject_cache: Dict[str, Dict[str, Any]] = {}
+        self._subject_cache: Dict[Tuple[str, bool, Optional[int]], Dict[str, Any]] = {}
         self._subjects_summary_cache: Optional[List[Dict[str, Any]]] = None
 
     def _ensure_model(self) -> Tuple[Any, List[str]]:
@@ -137,7 +156,8 @@ class LongitudinalTrajectoryService:
         for study_id, group in grouped:
             sorted_grp = group.sort_values(by="day")
             days = sorted_grp["day"].tolist()
-            dates = sorted_grp["Date Sample"].dropna().tolist()
+            baseline_date = sorted_grp["Date Sample"].iloc[0]
+            latest_date = sorted_grp["Date Sample"].iloc[-1]
             sample_ids = sorted_grp["Sample ID"].tolist()
             diagnosis = int(sorted_grp["Alzheimers"].iloc[0])
             obs_count = len(sorted_grp)
@@ -149,8 +169,8 @@ class LongitudinalTrajectoryService:
                 "follow_up_days": follow_up,
                 "baseline_day": int(days[0]),
                 "latest_day": int(days[-1]),
-                "baseline_date": str(dates[0]) if dates else None,
-                "latest_date": str(dates[-1]) if dates else None,
+                "baseline_date": str(baseline_date) if pd.notna(baseline_date) else None,
+                "latest_date": str(latest_date) if pd.notna(latest_date) else None,
                 "sample_ids": sample_ids,
                 "diagnosis_label": diagnosis,
                 "diagnosis_status": "AD" if diagnosis == 1 else "Control",
@@ -173,7 +193,7 @@ class LongitudinalTrajectoryService:
         Uses in-memory cache to eliminate repeated re-computations and prevent OOM.
         """
         clean_id = subject_id.strip()
-        cache_key = f"{clean_id}_{include_shap}_{max_horizon_day}"
+        cache_key = (clean_id, include_shap, max_horizon_day)
         if cache_key in self._subject_cache:
             return self._subject_cache[cache_key]
 
@@ -181,20 +201,19 @@ class LongitudinalTrajectoryService:
         if subject_rows.empty:
             # Check if user passed sample_id instead of study_id
             sample_match = self.df[self.df["Sample ID"] == clean_id]
-            if not sample_match.empty:
-                clean_id = str(sample_match["study_id"].iloc[0])
+            owners = sample_match["study_id"].dropna().unique()
+            if len(owners) == 1:
+                clean_id = str(owners[0])
                 subject_rows = self.df[self.df["study_id"] == clean_id]
             else:
                 raise ValueError(f"Subject '{clean_id}' not found in cohort dataset.")
 
-        model, feature_cols = self._ensure_model()
-        taxa_cols = get_taxa_columns(self.df)
-
-        # Sort observations chronologically
-        sorted_rows = subject_rows.sort_values(by=["day", "Date Sample"]).reset_index(drop=True)
+        # Sort deterministically without making a missing date look observed.
+        sorted_rows = subject_rows.sort_values(by=["day", "Date Sample", "Sample ID"]).reset_index(drop=True)
         total_available_obs = len(sorted_rows)
         max_observed_day = int(sorted_rows["day"].max())
-        latest_observed_date = str(sorted_rows["Date Sample"].dropna().iloc[-1]) if len(sorted_rows["Date Sample"].dropna()) else None
+        last_date = sorted_rows["Date Sample"].iloc[-1]
+        latest_observed_date = str(last_date) if pd.notna(last_date) else "not recorded"
 
         # Check time horizon filter
         horizon_warning = None
@@ -210,9 +229,16 @@ class LongitudinalTrajectoryService:
             active_rows = sorted_rows
 
         if active_rows.empty:
-            active_rows = sorted_rows.iloc[[0]].reset_index(drop=True)
+            raise NoObservationsAtCutoff(
+                f"No observations at or before Day {max_horizon_day}. "
+                f"The first recorded study day is {int(sorted_rows['day'].iloc[0])}."
+            )
 
+        model, feature_cols = self._ensure_model()
+        taxa_cols = get_taxa_columns(self.df)
         observations = []
+        history_observations = []
+        previous_day = None
         baseline_taxa_vec: Optional[np.ndarray] = None
         background_X = self.df[feature_cols].values[:50]
 
@@ -220,21 +246,16 @@ class LongitudinalTrajectoryService:
             sample_id = str(row["Sample ID"])
             study_day = int(row["day"])
             sample_date_val = str(row["Date Sample"]) if not pd.isna(row.get("Date Sample")) else None
-            diagnosis = int(row["Alzheimers"]) if not pd.isna(row.get("Alzheimers")) else 0
 
             # Clinical measurements
             clinical = {
-                "age": float(row.get("age", 75.0)),
-                "male": float(row.get("male", 0.0)),
-                "clinical_frailty_scale": float(row.get("clinical_frailty_scale", 1.0)),
-                "malnutrition_indicator_sco": float(row.get("malnutrition_indicator_sco", 0.0)),
-                "ppi": float(row.get("PPI", 0.0)),
-                "abx6mo": float(row.get("abx6mo", 0.0)),
-                "hopsn": float(row.get("hopsn", 0.0)),
+                name: observed_number(row.get(column))
+                for name, column in {"age": "age", "male": "male", **OBSERVED_CLINICAL_COLUMNS}.items()
             }
 
             # Taxonomic abundance vector
-            taxa_vec = pd.to_numeric(row[taxa_cols], errors="coerce").fillna(0.0).values.astype(np.float64)
+            measured_taxa = pd.to_numeric(row[taxa_cols], errors="coerce")
+            taxa_vec = measured_taxa.fillna(0.0).values.astype(np.float64)
             if idx == 0:
                 baseline_taxa_vec = taxa_vec
 
@@ -294,6 +315,12 @@ class LongitudinalTrajectoryService:
                 "shap_explanation": shap_info,
             }
             observations.append(obs_data)
+            history_observations.append({
+                "days_since_previous_sample": None if previous_day is None else study_day - previous_day,
+                "clinical_values": {name: clinical[name] for name in OBSERVED_CLINICAL_COLUMNS},
+                "microbiome_taxa_recorded": int(np.isfinite(measured_taxa.to_numpy(dtype=float)).sum()),
+            })
+            previous_day = study_day
 
         # Compute trajectory-level statistics
         obs_count = len(observations)
@@ -363,6 +390,21 @@ class LongitudinalTrajectoryService:
                 f"Longitudinal temporal trend cannot be computed without repeated follow-up observations."
             )
 
+        study_days = sorted({obs["study_day"] for obs in observations})
+        gaps = [end - start for start, end in zip(study_days, study_days[1:])]
+        history = {
+            "requested_as_of_day": max_horizon_day,
+            "distinct_observed_days": len(study_days),
+            "dated_observations": sum(bool(obs["sample_date"]) for obs in observations),
+            "longest_gap_days": max(gaps) if gaps else None,
+            "days_since_last_observation": (
+                max_horizon_day - study_days[-1] if max_horizon_day is not None else None
+            ),
+            "later_samples_excluded": total_available_obs - obs_count,
+            "microbiome_taxa_total": len(taxa_cols),
+            "observations": history_observations,
+        }
+
         # Compatibility visits array mapping fields for frontend consumers
         visits_alias = []
         for o in observations:
@@ -406,11 +448,14 @@ class LongitudinalTrajectoryService:
             "horizon_warning": horizon_warning,
             "observations": observations,
             "visits": visits_alias,
+            "history": history,
             "model_version": "xgboost_adam_v1.0",
             "feature_schema_version": "adam_v1_1044",
         }
 
-        # Cache result for rapid subsequent retrievals
+        # A caller can choose arbitrary cutoffs, so keep the optional cache bounded.
+        if len(self._subject_cache) >= 256:
+            self._subject_cache.pop(next(iter(self._subject_cache)), None)
         self._subject_cache[cache_key] = result
         return result
 

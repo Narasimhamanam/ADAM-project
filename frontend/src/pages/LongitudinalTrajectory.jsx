@@ -1,8 +1,8 @@
 /**
- * LongitudinalTrajectory.jsx — Longitudinal AD Risk Trajectory Module
+ * LongitudinalTrajectory.jsx — Longitudinal Research History Module
  * ====================================================================
- * Visualizes patient-level chronological timelines, model-estimated AD risk
- * probability evolution across observed follow-up, multi-signal biomarker curves,
+ * Visualizes cohort participant timelines, retrospective classifier scores,
+ * observed biomarker curves,
  * SHAP factor progression, grounded RAG literature, and subject comparison.
  *
  * Strict Research Governance:
@@ -10,7 +10,7 @@
  * - No fabricated future diagnoses or arbitrary date extrapolation.
  * - Displays scientific disclaimers and exact model probability change wording.
  */
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import {
   Activity,
   Calendar,
@@ -56,10 +56,9 @@ const QUICK_SUBJECTS = ['CH1-003', 'CH1-011', 'CH1-017', 'CH1-009', 'CH1-020', '
 
 export default function LongitudinalTrajectory() {
   const [subjects, setSubjects] = useState([])
-  const [selectedSubjectId, setSelectedSubjectId] = useState('CH1-003')
-  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedSubjectId, setSelectedSubjectId] = useState('')
   const [trajectory, setTrajectory] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [subjectsLoading, setSubjectsLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -70,7 +69,9 @@ export default function LongitudinalTrajectory() {
   const [selectedVisitIndex, setSelectedVisitIndex] = useState(0)
 
   // Time horizon exploration state
-  const [horizonDay, setHorizonDay] = useState(null)
+  const requestSequence = useRef(0)
+  const [comparisonStart, setComparisonStart] = useState(-1)
+  const [cutoffError, setCutoffError] = useState(null)
   const [customHorizonInput, setCustomHorizonInput] = useState('')
 
   // Observation literature RAG state
@@ -102,9 +103,9 @@ export default function LongitudinalTrajectory() {
         if (subjRes.status === 'fulfilled') {
           const list = subjRes.value.subjects || []
           setSubjects(list)
-          if (list.length > 0 && !selectedSubjectId) {
-            setSelectedSubjectId(list[0].subject_id)
-          }
+          if (list.length > 0) setSelectedSubjectId(previous => previous || list[0].subject_id)
+        } else {
+          setError('The research subject list could not be loaded.')
         }
         if (capRes.status === 'fulfilled') {
           setCapabilities(capRes.value)
@@ -113,7 +114,7 @@ export default function LongitudinalTrajectory() {
           setCohortEvaluation(evalRes.value)
         }
       } catch (err) {
-        console.error('Failed to load initial trajectory metadata:', err)
+        setError(err.message || 'The research subject list could not be loaded.')
       } finally {
         setSubjectsLoading(false)
       }
@@ -124,27 +125,29 @@ export default function LongitudinalTrajectory() {
   // Load trajectory for active subject
   const loadTrajectory = useCallback(async (sid, horizon = null) => {
     if (!sid) return
+    const request = ++requestSequence.current
     setLoading(true)
+    setCutoffError(null)
+    setComparisonStart(-1)
     setError(null)
     setLiteratureData(null)
+    setLiteratureLoading(false)
+    setLiteratureError(null)
     try {
       const data = await fetchSubjectTrajectory(sid, true, horizon)
+      if (request !== requestSequence.current) return
       setTrajectory(data)
       // Default to latest visit
       if (data.observations && data.observations.length > 0) {
         setSelectedVisitIndex(data.observations.length - 1)
       }
-      if (horizon !== null) {
-        setHorizonDay(horizon)
-        setCustomHorizonInput(String(horizon))
-      } else {
-        setHorizonDay(data.max_observed_day)
-        setCustomHorizonInput(String(data.max_observed_day))
-      }
+      setCustomHorizonInput(String(horizon ?? data.max_observed_day))
     } catch (err) {
-      setError(err.message || `Failed to load trajectory for subject ${sid}`)
+      if (request === requestSequence.current) {
+        setError(err.response?.data?.detail || err.message || `Failed to load trajectory for subject ${sid}`)
+      }
     } finally {
-      setLoading(false)
+      if (request === requestSequence.current) setLoading(false)
     }
   }, [])
 
@@ -153,17 +156,6 @@ export default function LongitudinalTrajectory() {
       loadTrajectory(selectedSubjectId, null)
     }
   }, [selectedSubjectId, loadTrajectory])
-
-  // Filter subjects for selector
-  const filteredSubjects = useMemo(() => {
-    if (!searchQuery.trim()) return subjects
-    const q = searchQuery.toLowerCase().trim()
-    return subjects.filter(
-      (s) =>
-        s.subject_id.toLowerCase().includes(q) ||
-        s.sample_ids.some((smp) => smp.toLowerCase().includes(q))
-    )
-  }, [subjects, searchQuery])
 
   // Active observation detail
   const currentObs = useMemo(() => {
@@ -175,15 +167,16 @@ export default function LongitudinalTrajectory() {
   // Fetch literature for the current selected observation
   const handleFetchLiterature = async () => {
     if (!trajectory || !currentObs) return
+    const request = requestSequence.current
     setLiteratureLoading(true)
     setLiteratureError(null)
     try {
       const lit = await fetchTrajectoryLiterature(trajectory.subject_id, currentObs.sample_id)
-      setLiteratureData(lit)
+      if (request === requestSequence.current) setLiteratureData(lit)
     } catch (err) {
-      setLiteratureError(err.message || 'Failed to retrieve literature for this observation')
+      if (request === requestSequence.current) setLiteratureError(err.message || 'Failed to retrieve literature for this observation')
     } finally {
-      setLiteratureLoading(false)
+      if (request === requestSequence.current) setLiteratureLoading(false)
     }
   }
 
@@ -242,16 +235,16 @@ export default function LongitudinalTrajectory() {
             </span>
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-3">
-                Longitudinal AD Risk Trajectory
+                Longitudinal Research History
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-surface-800 border border-surface-700 text-surface-300 font-mono font-normal">
-                  Phase 3 Biomarker Engine
+                  Observed records
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono font-bold">
                   RESEARCH_ONLY
                 </span>
               </h1>
               <p className="text-sm text-surface-400">
-                Model-estimated AD probability tracking across repeated patient observations without extrapolating future diagnoses
+                Explore recorded visits and retrospective classifier scores. No patient-specific prognosis.
               </p>
             </div>
           </div>
@@ -280,7 +273,7 @@ export default function LongitudinalTrajectory() {
             Research-Only Analysis Notice
           </span>
           <p className="text-surface-300 leading-relaxed">
-            This longitudinal trajectory represents <strong>model-estimated AD-associated risk</strong> based on observed research data.
+            This longitudinal trajectory represents <strong>AD-associated classification scores</strong> based on observed research data.
             It is <strong>not</strong> a clinical diagnosis, prognosis, or validated prediction of future Alzheimer's disease onset.
             The current cohort contains repeated longitudinal measurements across 102 subjects, but zero observed Control → AD disease-transition events.
           </p>
@@ -302,6 +295,7 @@ export default function LongitudinalTrajectory() {
                 aria-label="Select Subject ID"
                 className="bg-surface-800 border border-surface-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-purple-500 pr-8 cursor-pointer"
               >
+                {!subjects.length && <option value="">No subjects available</option>}
                 {subjects.map((s) => (
                   <option key={s.subject_id} value={s.subject_id}>
                     {s.subject_id} ({s.observation_count} visits, {s.follow_up_days}d follow-up — {s.diagnosis_status})
@@ -314,7 +308,7 @@ export default function LongitudinalTrajectory() {
           {/* Quick Switch Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
             <span className="text-[11px] text-surface-400 font-mono mr-1">Top Cohorts:</span>
-            {QUICK_SUBJECTS.map((sid) => (
+            {QUICK_SUBJECTS.filter(sid => subjects.some(subject => subject.subject_id === sid)).map((sid) => (
               <button
                 key={sid}
                 onClick={() => setSelectedSubjectId(sid)}
@@ -337,13 +331,23 @@ export default function LongitudinalTrajectory() {
         <div className="p-16 flex flex-col items-center justify-center gap-3">
           <LoadingSpinner size="lg" />
           <p className="text-xs text-surface-400 font-mono animate-pulse">
-            Computing longitudinal AD risk trajectory & TreeSHAP explanations...
+            Loading recorded history and model explanations...
           </p>
         </div>
       ) : error ? (
-        <ErrorAlert message={error} />
+        <div className="space-y-2"><ErrorAlert message={error} /><button type="button" className="text-sm underline" onClick={() => loadTrajectory(selectedSubjectId)}>Reset to all observed visits</button></div>
       ) : trajectory ? (
         <div className="space-y-6">
+          {trajectory.history && (
+            <ObservedHistory
+              history={trajectory.history}
+              observations={trajectory.observations}
+              selectedVisitIndex={selectedVisitIndex}
+              comparisonStart={comparisonStart}
+              onCompare={setComparisonStart}
+              onSelect={setSelectedVisitIndex}
+            />
+          )}
           {/* ── TOP METRICS CARDS ───────────────────────────────────────── */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <StatCard
@@ -359,13 +363,13 @@ export default function LongitudinalTrajectory() {
               icon={Calendar}
             />
             <StatCard
-              label="Baseline AD Prob."
+              label="Baseline AD classifier score"
               value={`${(trajectory.baseline_probability * 100).toFixed(1)}%`}
               description={trajectory.baseline_date || 'Visit 1'}
               icon={Clock}
             />
             <StatCard
-              label="Latest AD Prob."
+              label="Latest AD classifier score"
               value={`${(trajectory.latest_probability * 100).toFixed(1)}%`}
               description={trajectory.latest_date || 'Final Visit'}
               icon={Activity}
@@ -489,7 +493,7 @@ export default function LongitudinalTrajectory() {
                         ? `${(v * 100).toFixed(0)}%`
                         : activeSignalTab === 'diversity'
                         ? (v * 4.5).toFixed(1)
-                        : (v * 100).toFixed(0)}
+                        : (v * 9).toFixed(1)}
                     </text>
                   </g>
                 ))}
@@ -499,22 +503,23 @@ export default function LongitudinalTrajectory() {
                   const obs = trajectory.observations
                   if (obs.length === 0) return null
 
-                  const maxDay = Math.max(1, trajectory.follow_up_days, trajectory.latest_day)
-                  const getX = (d) => 50 + (d / maxDay) * 710
+                  const span = Math.max(1, trajectory.follow_up_days)
+                  const getX = (d) => 50 + ((d - trajectory.baseline_day) / span) * 710
 
+                  const cfs = i => trajectory.history?.observations[i]?.clinical_values.clinical_frailty_scale
                   let getY = (o) => 210 - o.ad_probability * 180
                   if (activeSignalTab === 'diversity') {
                     getY = (o) => 210 - Math.min(1, o.diversity_metrics.shannon_index / 4.5) * 180
                   } else if (activeSignalTab === 'clinical') {
-                    getY = (o) => 210 - (o.clinical_features.clinical_frailty_scale / 9.0) * 180
+                    getY = (_, i) => cfs(i) == null ? null : 210 - (cfs(i) / 9.0) * 180
                   }
 
-                  const points = obs.map((o) => `${getX(o.study_day)},${getY(o)}`).join(' ')
+                  const points = obs.map((o, i) => getY(o, i) == null ? null : `${getX(o.study_day)},${getY(o, i)}`)
 
                   return (
                     <g>
                       {/* Trend path */}
-                      {obs.length > 1 && (
+                      {obs.length > 1 && points.every(Boolean) && (
                         <polyline
                           fill="none"
                           stroke={
@@ -527,7 +532,7 @@ export default function LongitudinalTrajectory() {
                           strokeWidth="2.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          points={points}
+                          points={points.join(' ')}
                         />
                       )}
 
@@ -548,7 +553,8 @@ export default function LongitudinalTrajectory() {
                       {/* Observation Nodes */}
                       {obs.map((o, idx) => {
                         const cx = getX(o.study_day)
-                        const cy = getY(o)
+                        const cy = getY(o, idx)
+                        if (cy == null) return null
                         const isSelected = idx === selectedVisitIndex
 
                         return (
@@ -594,7 +600,7 @@ export default function LongitudinalTrajectory() {
                                 ? `${(o.ad_probability * 100).toFixed(1)}%`
                                 : activeSignalTab === 'diversity'
                                 ? o.diversity_metrics.shannon_index.toFixed(2)
-                                : `CFS ${o.clinical_features.clinical_frailty_scale}`}
+                                : `CFS ${cfs(idx)}`}
                             </text>
                           </g>
                         )
@@ -638,8 +644,12 @@ export default function LongitudinalTrajectory() {
                   />
                   <button
                     onClick={() => {
-                      const val = parseInt(customHorizonInput, 10)
-                      if (!isNaN(val)) {
+                      const val = Number(customHorizonInput)
+                      if (!customHorizonInput.trim() || !Number.isSafeInteger(val)) {
+                        setCutoffError('Enter a whole study day.')
+                      } else if (val < trajectory.baseline_day) {
+                        setCutoffError(`No observations at or before Day ${val}. First recorded: Day ${trajectory.baseline_day}.`)
+                      } else {
                         loadTrajectory(selectedSubjectId, val)
                       }
                     }}
@@ -656,6 +666,7 @@ export default function LongitudinalTrajectory() {
                 </div>
               </div>
 
+              {cutoffError && <p role="alert" className="text-sm text-amber-300">{cutoffError}</p>}
               {/* Horizon warning banner if user requested beyond observed */}
               {trajectory.horizon_warning && (
                 <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 flex items-start gap-2.5 animate-pulse">
@@ -682,7 +693,7 @@ export default function LongitudinalTrajectory() {
                       Observation Detail: Sample <span className="font-mono text-purple-400">{currentObs.sample_id}</span>
                     </h3>
                     <p className="text-xs text-surface-400">
-                      Collection Date: {currentObs.sample_date || 'Baseline'} • Model-estimated AD Probability: {(currentObs.ad_probability * 100).toFixed(1)}%
+                      Collection Date: {currentObs.sample_date || 'Not recorded'} • Model-estimated AD Probability: {(currentObs.ad_probability * 100).toFixed(1)}%
                     </p>
                   </div>
                 </div>
@@ -694,7 +705,7 @@ export default function LongitudinalTrajectory() {
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40 transition font-mono"
                   >
                     <BookOpen size={13} />
-                    {literatureLoading ? 'Retrieving Evidence...' : 'Retrieve Literature (RAG)'}
+                    {literatureLoading ? 'Retrieving Evidence...' : 'Find cohort literature'}
                   </button>
                 </div>
               </div>
@@ -713,13 +724,13 @@ export default function LongitudinalTrajectory() {
                 </div>
                 <div className="p-3 rounded-lg bg-surface-800/60 border border-surface-700/60">
                   <span className="text-surface-400 block text-[10px] uppercase">Clinical Frailty Scale (CFS)</span>
-                  <span className="text-white text-sm font-bold">{currentObs.clinical_features.clinical_frailty_scale} / 9</span>
-                  <span className="text-surface-400 block text-[10px]">Malnutrition Score: {currentObs.clinical_features.malnutrition_indicator_sco}</span>
+                  <span className="text-white text-sm font-bold">{trajectory.history?.observations[selectedVisitIndex]?.clinical_values.clinical_frailty_scale ?? 'Not recorded'}</span>
+                  <span className="text-surface-400 block text-[10px]">Malnutrition Score: {trajectory.history?.observations[selectedVisitIndex]?.clinical_values.malnutrition_indicator_sco ?? 'Not recorded'}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface-800/60 border border-surface-700/60">
                   <span className="text-surface-400 block text-[10px] uppercase">AD Classification State</span>
                   <span className={clsx('text-sm font-bold', currentObs.ad_prediction === 1 ? 'text-rose-400' : 'text-emerald-400')}>
-                    {currentObs.ad_prediction === 1 ? 'High-Risk Profile' : 'Control-Like Profile'}
+                    {currentObs.ad_prediction === 1 ? 'AD-like model output' : 'Control-like model output'}
                   </span>
                   <span className="text-surface-400 block text-[10px]">Prob: {(currentObs.ad_probability * 100).toFixed(1)}%</span>
                 </div>
@@ -770,21 +781,26 @@ export default function LongitudinalTrajectory() {
               {literatureLoading && (
                 <div className="p-6 flex items-center justify-center gap-2 text-xs font-mono text-purple-300 animate-pulse">
                   <LoadingSpinner size="sm" />
-                  Querying indexed PubMed evidence for Day {currentObs.study_day} biomarkers...
+                  Querying the versioned index for cohort-level literature...
                 </div>
               )}
-              {literatureData && (
+              {literatureError && <p role="alert" className="text-sm text-amber-300">{literatureError}</p>}
+              {literatureData?.sample_id === currentObs.sample_id && (
                 <div className="p-4 rounded-xl border border-purple-500/30 bg-purple-500/5 space-y-3 animate-fade-in">
                   <div className="flex items-center justify-between text-xs font-mono">
                     <span className="font-bold text-purple-300 flex items-center gap-1.5">
                       <BookOpen size={14} />
-                      Grounded Scientific Evidence for Observation {literatureData.sample_id}
+                      Related literature (not individual evidence)
                     </span>
                     <span className="text-[10px] text-surface-400 truncate max-w-xs" title={`SHA-256: ${literatureData.prompt_hash}`}>
                       Hash: {literatureData.prompt_hash.slice(0, 12)}...
                     </span>
                   </div>
 
+                  <p className="text-xs text-surface-400">
+                    {literatureData.index_status === 'available' ? `Index: ${literatureData.index_version}. These excerpts do not validate an individual observation.` : 'The versioned literature index is unavailable.'}
+                    {literatureData.index_status === 'available' && literatureData.articles.length === 0 && ' No matching excerpt was found.'}
+                  </p>
                   <div className="space-y-2">
                     {literatureData.articles.map((art, idx) => (
                       <div
@@ -795,15 +811,13 @@ export default function LongitudinalTrajectory() {
                           <span className="font-bold text-white hover:text-purple-300 transition">
                             {art.title}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-surface-800 text-[10px] font-mono text-purple-300 shrink-0">
-                            {art.pmid}
-                          </span>
+                          {/^[0-9]+$/.test(art.pmid ?? '') && <a className="text-purple-300 underline shrink-0" href={`https://pubmed.ncbi.nlm.nih.gov/${art.pmid}/`} target="_blank" rel="noreferrer">PubMed {art.pmid}</a>}
                         </div>
                         <p className="text-[11px] text-surface-400 font-mono">
                           {art.authors} • {art.journal} ({art.year})
                         </p>
                         <p className="text-surface-300 text-[11px] line-clamp-2 leading-relaxed">
-                          {art.snippet || art.abstract}
+                          {art.claim || art.snippet || art.abstract}
                         </p>
                       </div>
                     ))}
@@ -860,7 +874,7 @@ export default function LongitudinalTrajectory() {
             </div>
           )}
         </div>
-      ) : null}
+      ) : !subjectsLoading ? <p className="text-sm text-surface-400">No recorded research history is available.</p> : null}
 
       {/* ── SIDE-BY-SIDE PATIENT COMPARISON MODAL ───────────────────────── */}
       {compareModalOpen && (
@@ -873,7 +887,7 @@ export default function LongitudinalTrajectory() {
                   Side-by-Side Subject Trajectory Comparison
                 </h3>
                 <p className="text-xs text-surface-400">
-                  Compare longitudinal model probabilities and slopes between subjects across follow-up
+                  Compare descriptive classifier scores and slopes during recorded follow-up.
                 </p>
               </div>
               <button
@@ -961,5 +975,73 @@ export default function LongitudinalTrajectory() {
         </div>
       )}
     </div>
+  )
+}
+
+
+const CLINICAL_HISTORY_LABELS = {
+  clinical_frailty_scale: 'Clinical Frailty Scale',
+  malnutrition_indicator_sco: 'Malnutrition indicator',
+  ppi: 'PPI recorded (0/1)',
+  abx6mo: 'Antibiotics in prior six months (0/1)',
+  hopsn: 'Hospitalization indicator',
+}
+
+function ObservedHistory({ history, observations, selectedVisitIndex, comparisonStart, onCompare, onSelect }) {
+  const target = observations[selectedVisitIndex]
+  const detail = history.observations[selectedVisitIndex]
+  const earlier = observations.map((obs, index) => ({ obs, index })).filter(({ obs }) => target && obs.study_day < target.study_day)
+  const earlierIndex = earlier.some(({ index }) => index === comparisonStart) ? comparisonStart : (earlier.at(-1)?.index ?? -1)
+  const prior = history.observations[earlierIndex]
+  const fmt = value => value == null ? 'Not recorded' : value
+  return (
+    <section aria-label="Observed visit history" className="rounded-xl border border-surface-800 bg-surface-900/60 p-5 space-y-4">
+      <div>
+        <h2 className="font-bold text-white">Observed visit history</h2>
+        <p className="text-xs text-surface-400">Source: recorded ADAM research cohort samples. A gap means no sample is shown, not that health stayed unchanged.</p>
+      </div>
+      <p className="text-sm text-surface-300">
+        {observations.length} samples across {history.distinct_observed_days} study days · {history.dated_observations} with collection dates
+        {history.longest_gap_days != null && ` · Longest gap: ${history.longest_gap_days} days`}
+      </p>
+      {history.requested_as_of_day != null && (
+        <p className="text-sm text-surface-400">As of Day {history.requested_as_of_day}: {history.later_samples_excluded} later samples excluded; {history.days_since_last_observation} days since the last included sample.</p>
+      )}
+      {target && detail && (
+        <>
+          <div className="flex flex-wrap gap-3">
+            <label className="text-sm text-surface-300">Recorded sample
+              <select value={selectedVisitIndex} onChange={e => { onSelect(Number(e.target.value)); onCompare(-1) }} className="ml-2 rounded bg-surface-800 p-1">
+                {observations.map((obs, i) => <option key={i} value={i}>Day {obs.study_day} · {obs.sample_id} · {obs.sample_date || 'date not recorded'}</option>)}
+              </select>
+            </label>
+            {earlier.length > 0 && <label className="text-sm text-surface-300">Compare to
+              <select value={earlierIndex} onChange={e => onCompare(Number(e.target.value))} className="ml-2 rounded bg-surface-800 p-1">
+                {earlier.map(({ obs, index }) => <option value={index} key={index}>Day {obs.study_day} · {obs.sample_id}</option>)}
+              </select>
+            </label>}
+          </div>
+          <p className="text-xs text-surface-400">
+            {detail.microbiome_taxa_recorded}/{history.microbiome_taxa_total} taxa values recorded for this sample.
+            {detail.days_since_previous_sample != null && ` Previous sample: ${detail.days_since_previous_sample} days earlier.`}
+            {!prior && ' No earlier distinct study day is available for comparison.'}
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm text-surface-300">
+              <thead><tr><th scope="col">Recorded measure</th>{prior && <th scope="col">Earlier</th>}<th scope="col">Selected</th>{prior && <th scope="col">Observed change</th>}</tr></thead>
+              <tbody>
+                {Object.entries(CLINICAL_HISTORY_LABELS).map(([key, label]) => {
+                  const current = detail.clinical_values[key]
+                  const before = prior?.clinical_values[key]
+                  const delta = current == null || before == null ? null : Math.round((current - before) * 1000) / 1000
+                  return <tr key={key} className="border-t border-surface-800"><th scope="row" className="py-1 font-medium">{label}</th>{prior && <td>{fmt(before)}</td>}<td>{fmt(current)}</td>{prior && <td>{delta == null ? 'Not comparable' : delta > 0 ? `+${delta}` : delta}</td>}</tr>
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-surface-400">Changes are differences between recorded values, not diagnoses, cause-and-effect evidence, or future warnings.</p>
+        </>
+      )}
+    </section>
   )
 }

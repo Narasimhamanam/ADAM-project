@@ -211,3 +211,27 @@ CREATE INDEX ix_subject_trajectory_sample_id ON subject_trajectory_observations(
 - **Maximum Longitudinal Follow-up:** 311.0 days (e.g. subjects followed up to ~10 months)
 - **Subject Leakage Checks:** 100% Passed (0 overlapping `study_id` across splits)
 - **Observed Disease Transitions:** 0
+
+## Observed-history review (research only)
+
+The longitudinal history panel compares recorded samples from the same subject.
+An as-of cutoff excludes later observations; a cutoff before the first sample
+returns HTTP 422 instead of substituting a future row. Distinct study days are
+counted separately from sample rows. The longest gap is computed between distinct
+observed days; it is not evidence of no change during the interval. A missing
+date is not filled from another visit. Exact study-day ties are ordered by
+collection date and sample ID; the comparison panel excludes same-day pairs.
+
+The additive `history` response reports counts, observed gaps and raw recorded
+clinical measures. Missing or non-finite clinical values are null, not zero or a
+model imputation. A numeric delta appears only when both visits recorded the
+same measure. The legacy score and diversity series are separate model/derived
+outputs and should not be interpreted as conversion risk. Taxa coverage counts
+finite recorded values, including measured zero, rather than inferring which
+taxa are biologically absent.
+
+The optional literature lookup uses a fixed cohort-level query against the
+configured, versioned evidence index. Subject IDs, sample IDs and observed
+clinical values are not part of the lookup query. Retrieved excerpts are context,
+not proof about the selected participant. No literature fixture is substituted
+when the production index is unavailable.
