@@ -3,6 +3,22 @@ import { useConversation } from '../context/Conversation'
 import Avatar, { OrbIcon } from '../components/Avatar'
 import { Send, Square, Copy, RefreshCw, ThumbsUp, ThumbsDown, ArrowDown } from 'lucide-react'
 
+function citationReference(source) {
+  if (/^[1-9]\d*$/.test(source.pmid ?? '')) {
+    return { label: `PMID ${source.pmid}`, url: `https://pubmed.ncbi.nlm.nih.gov/${source.pmid}/` }
+  }
+  const pmcid = /^PMCID:(PMC[1-9]\d*)$/.exec(source.source_id ?? '')?.[1]
+  if (pmcid) return { label: pmcid, url: `https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/` }
+  if (source.doi) return { label: `DOI ${source.doi}`, url: `https://doi.org/${source.doi}` }
+  return { label: source.source_id ?? 'Identifier unavailable' }
+}
+
+function CitationLink({ source, useTitle = false }) {
+  const { label, url } = citationReference(source)
+  const text = useTitle ? source.title : label
+  return url ? <a href={url} target="_blank" rel="noreferrer">{text}</a> : <span>{text}</span>
+}
+
 export default function ResearchAssistant({compact=false}) {
   const chat=useConversation(),[draft,setDraft]=useState(''),[copied,setCopied]=useState('')
   const area=useRef(null),log=useRef(null),follow=useRef(true)
@@ -26,10 +42,10 @@ export default function ResearchAssistant({compact=false}) {
             <div className="answer-title"><OrbIcon size={23}/><strong>AIRA</strong></div>
             <p>{m.data.answer.split(/(\[\d+\])/).map((part,i)=>/^\[\d+\]$/.test(part)?<a key={i} href={'#src-'+m.id+'-'+part.slice(1,-1)}>{part}</a>:part)}</p>
             <p>{m.data.explanation}</p>{m.data.index_version && <p>Evidence index {m.data.index_version} · {m.data.index_coverage?.documents} documents · {m.data.index_coverage?.chunks} chunks</p>}{m.data.project_source && <a href={m.data.project_source}>Saved study results</a>}{m.data.context && <p>Record {m.data.context.sample_id} � Study {m.data.context.study_id} � Day {m.data.context.visit_day}</p>}
-            {m.data.sources.map((s,i)=><details key={s.pmid} id={'src-'+m.id+'-'+(i+1)}><summary>[{i+1}] {s.title}</summary>
-              <p>{s.claim}</p>{s.pmid && /^\d+$/.test(s.pmid) ? <a href={'https://pubmed.ncbi.nlm.nih.gov/'+s.pmid+'/'} target="_blank" rel="noreferrer">PMID {s.pmid}</a> : s.doi ? <a href={'https://doi.org/'+s.doi} target="_blank" rel="noreferrer">DOI {s.doi}</a> : <span>{s.source_id}</span>}<p>Study design: {s.study_type||'unrecorded'} · Sample size: {s.sample_size??'unrecorded'}</p></details>)}
+            {m.data.sources.map((s,i)=><details key={`${s.chunk_id ?? s.source_id ?? s.pmid ?? s.doi}-${i}`} id={'src-'+m.id+'-'+(i+1)}><summary>[{i+1}] {s.title}</summary>
+              <p>{s.claim}</p><CitationLink source={s}/>{s.field && <small> · {s.field === 'full_text' ? 'Full-text excerpt' : 'Abstract excerpt'}</small>}<p>Study design: {s.study_type||'unrecorded'} · Sample size: {s.sample_size??'unrecorded'}</p></details>)}
             <p><strong>Caveats. </strong>{m.data.caveats}</p><small>{m.data.disclaimer}</small>
-            <div className="chat-actions"><button aria-label="Copy answer" onClick={async()=>{try{await navigator.clipboard.writeText([m.data.answer,m.data.explanation,...m.data.sources.map(s=>s.title+' PMID '+s.pmid),m.data.disclaimer].join('\n'));setCopied(m.id)}catch{setCopied('')}}}><Copy size={15}/>{copied===m.id?'Copied':''}</button>
+            <div className="chat-actions"><button aria-label="Copy answer" onClick={async()=>{try{await navigator.clipboard.writeText([m.data.answer,m.data.explanation,...m.data.sources.map(s=>s.title+' · '+citationReference(s).label),m.data.disclaimer].join('\n'));setCopied(m.id)}catch{setCopied('')}}}><Copy size={15}/>{copied===m.id?'Copied':''}</button>
               <button disabled={chat.busy} aria-label="Regenerate answer" onClick={()=>chat.ask(m.question)}><RefreshCw size={15}/></button>
               {[[1,ThumbsUp],[-1,ThumbsDown]].map(([value,Icon])=><button key={value} aria-label={value===1?'Helpful':'Unhelpful'} aria-pressed={m.feedback===value} onClick={()=>chat.feedback(m.id,value)}><Icon size={15}/></button>)}</div>
             {m.feedbackError && <p role="alert">Feedback could not be saved.</p>}
@@ -44,6 +60,6 @@ export default function ResearchAssistant({compact=false}) {
         <button type="button" aria-label="Scroll to latest" onClick={()=>{follow.current=true;log.current.scrollTop=log.current.scrollHeight}}><ArrowDown size={16}/></button></form>
       <small>Research use only, not a medical device.</small>
     </section>
-    {!compact && <aside className="card evidence-list"><h2>Evidence</h2>{sources.length?sources.map(s=><p key={s.pmid}><a href={'https://pubmed.ncbi.nlm.nih.gov/'+s.pmid+'/'}>{s.title}</a></p>):<p>Sources appear with a supported answer.</p>}</aside>}
+    {!compact && <aside className="card evidence-list"><h2>Evidence</h2>{sources.length?sources.map((s,i)=><p key={`${s.chunk_id ?? s.source_id ?? s.pmid ?? s.doi}-${i}`}><CitationLink source={s} useTitle/></p>):<p>Sources appear with a supported answer.</p>}</aside>}
   </div>
 }

@@ -25,6 +25,7 @@ import ErrorBoundary from './components/ui/ErrorBoundary';
 import Overview from './pages/Overview';
 import Analyze from './pages/Analyze';
 import PatientExplorer from './pages/PatientExplorer';
+import LongitudinalTrajectory from './pages/LongitudinalTrajectory';
 import ResearchValidation from './pages/ResearchValidation';
 import ReportsEvidence from './pages/ReportsEvidence';
 import RigorSuite from './pages/RigorSuite';
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="/overview" element={<Overview />} />
           <Route path="/analyze" element={<Analyze />} />
           <Route path="/patients" element={<PatientExplorer />} />
+          <Route path="/research/longitudinal" element={<LongitudinalTrajectory />} />
           <Route path="/assistant" element={<ResearchAssistant />} />
           <Route path="/research" element={<ResearchValidation />} />
           <Route path="/reports" element={<ReportsEvidence />} />

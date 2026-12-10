@@ -245,3 +245,70 @@ async def test_api_trajectory_endpoints():
         assert len(lit_data["prompt_hash"]) == 64  # SHA-256 hash length
         assert isinstance(lit_data["articles"], list)
         assert all(article["pmid"].isdigit() for article in lit_data["articles"])
+
+
+def test_as_of_history_keeps_unknown_values_and_true_zero_separate(sample_longitudinal_df):
+    rows = sample_longitudinal_df
+    same_subject = rows["study_id"] == "SUBJ_000"
+    rows.loc[same_subject & rows["day"].isin([0, 30]), "Date Sample"] = None
+    rows.loc[same_subject & rows["day"].eq(30), "clinical_frailty_scale"] = np.nan
+    svc = LongitudinalTrajectoryService(rows)
+    traj = svc.get_subject_trajectory("SUBJ_000", include_shap=False, max_horizon_day=45)
+    history = traj["history"]
+    assert [o["study_day"] for o in traj["observations"]] == [0, 30]
+    assert history["distinct_observed_days"] == 2
+    assert history["dated_observations"] == 0
+    assert history["longest_gap_days"] == 30
+    assert history["days_since_last_observation"] == 15
+    assert history["later_samples_excluded"] == 2
+    assert history["observations"][0]["days_since_previous_sample"] is None
+    assert history["observations"][1]["days_since_previous_sample"] == 30
+    assert history["observations"][1]["clinical_values"]["clinical_frailty_scale"] is None
+    assert history["observations"][1]["clinical_values"]["abx6mo"] == 0.0
+    assert next(s for s in svc.list_all_subjects() if s["subject_id"] == "SUBJ_000")["baseline_date"] is None
+
+
+def test_ambiguous_sample_alias_cannot_select_an_unrelated_subject(sample_longitudinal_df):
+    rows = sample_longitudinal_df
+    rows.loc[rows["Sample ID"].isin(["SMP_0_0", "SMP_1_0"]), "Sample ID"] = "DUPLICATE"
+    with pytest.raises(ValueError, match="not found"):
+        LongitudinalTrajectoryService(rows).get_subject_trajectory("DUPLICATE", include_shap=False)
+
+
+@pytest.mark.asyncio
+async def test_prebaseline_cutoff_never_returns_future_observation(monkeypatch, sample_longitudinal_df):
+    svc = LongitudinalTrajectoryService(sample_longitudinal_df)
+    monkeypatch.setattr("app.routers.trajectory.get_trajectory_service", lambda: svc)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get("/api/trajectory/subjects/SUBJ_000?include_shap=false&max_horizon_day=-1")
+        assert response.status_code == 422
+        assert "No observations at or before Day -1" in response.json()["detail"]
+        assert "observations" not in response.json()
+
+
+@pytest.mark.asyncio
+async def test_trajectory_context_rejects_wrong_subject_and_discloses_unavailable_index(monkeypatch, sample_longitudinal_df):
+    svc = LongitudinalTrajectoryService(sample_longitudinal_df)
+    monkeypatch.setattr("app.routers.trajectory.get_trajectory_service", lambda: svc)
+    monkeypatch.delenv("AIRA_INDEX_VERSION", raising=False)
+    monkeypatch.delenv("AIRA_READ_DSN", raising=False)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        wrong = await client.get("/api/trajectory/subjects/SUBJ_000/sample/SMP_1_0/literature")
+        assert wrong.status_code == 404
+        right = await client.get("/api/trajectory/subjects/SUBJ_000/sample/SMP_0_0/literature")
+        assert right.status_code == 200
+        assert right.json()["index_status"] == "unavailable"
+        assert right.json()["articles"] == []
+        assert right.json()["query"] == "Alzheimer microbiome"
+
+
+def test_same_day_rows_are_not_additional_days_of_follow_up(sample_longitudinal_df):
+    rows = sample_longitudinal_df
+    duplicate_day = rows.loc[rows["Sample ID"].eq("SMP_0_30")].copy()
+    duplicate_day["Sample ID"] = "SMP_0_30_B"
+    svc = LongitudinalTrajectoryService(pd.concat([rows, duplicate_day], ignore_index=True))
+    traj = svc.get_subject_trajectory("SUBJ_000", include_shap=False, max_horizon_day=30)
+    assert [o["sample_id"] for o in traj["observations"]] == ["SMP_0_0", "SMP_0_30", "SMP_0_30_B"]
+    assert traj["history"]["distinct_observed_days"] == 2
+    assert traj["history"]["observations"][-1]["days_since_previous_sample"] == 0
+    assert traj["history"]["longest_gap_days"] == 30

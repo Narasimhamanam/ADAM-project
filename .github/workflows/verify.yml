@@ -79,6 +79,18 @@ jobs:
       - run: node scripts/test_trajectory_frontend.cjs
   browser:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: adam_user
+          POSTGRES_PASSWORD: adam_ci_only
+          POSTGRES_DB: adam_enhanced
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U adam_user -d adam_enhanced"
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -96,18 +108,38 @@ jobs:
         working-directory: frontend
       - name: Exercise production bundle with real API
         run: |
-          (cd backend && python -m uvicorn app.main:app --host 127.0.0.1 --port 8000) > /tmp/adam-api.log 2>&1 &
-          for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then echo "Backend ready"; break; fi
-            sleep 1
-          done
+          set -euo pipefail
+          start_api() {
+            (cd backend && exec env -u AIRA_EVIDENCE_MODE "$@" python -m uvicorn app.main:app --host 127.0.0.1 --port 8000) > /tmp/adam-api.log 2>&1 &
+            API_PID=$!
+            for attempt in $(seq 1 30); do
+              if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1; then return; fi
+              sleep 1
+            done
+            cat /tmp/adam-api.log
+            return 1
+          }
+          stop_api() {
+            kill "$API_PID" 2>/dev/null || true
+            wait "$API_PID" 2>/dev/null || true
+          }
+          trap stop_api EXIT
+          start_api -u AIRA_READ_DSN -u AIRA_INDEX_VERSION
           (cd frontend && VITE_API_URL=http://127.0.0.1:8000 npm run preview) > /tmp/adam-web.log 2>&1 &
           for attempt in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:3000/api/ml/samples?limit=1 >/dev/null 2>&1; then echo "Frontend ready"; break; fi
+            if curl -fsS 'http://127.0.0.1:3000/api/ml/samples?limit=1' >/dev/null 2>&1; then break; fi
             sleep 1
           done
           node frontend/scripts/test_website.mjs
           node frontend/scripts/smoke_test.mjs
+          node frontend/scripts/test_research_twin.mjs
+          stop_api
+          # Repo-local synthetic evidence in the disposable Actions service only.
+          export AIRA_IMPORT_DSN=postgresql://adam_user:adam_ci_only@localhost:5432/adam_enhanced
+          SNAPSHOT_DIR="$(mktemp -d)"
+          python scripts/evidence/seed_browser_snapshot.py "$SNAPSHOT_DIR"
+          start_api AIRA_READ_DSN="$AIRA_IMPORT_DSN" AIRA_INDEX_VERSION=smoke-synthetic-v1
+          AIRA_BROWSER_CASE=snapshot node frontend/scripts/test_website.mjs
   manuscript:
     runs-on: ubuntu-latest
     steps:
