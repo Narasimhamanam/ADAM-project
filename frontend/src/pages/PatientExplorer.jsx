@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { Link } from 'react-router-dom'
+import ResearchTwinLab from '../components/ResearchTwinLab'
 import {
   Users,
   Search,
@@ -46,7 +48,7 @@ export default function PatientExplorer() {
   const [listError, setListError] = useState(null)
   const [detailError, setDetailError] = useState(null)
 
-  const [activeTab, setActiveTab] = useState('timeline') // 'timeline' | 'clinical' | 'imaging'
+  const [activeTab, setActiveTab] = useState('timeline')
 
   // 1. Load subjects list (Lightweight, single non-blocking call)
   const loadSubjectsList = useCallback(async () => {
@@ -196,8 +198,8 @@ export default function PatientExplorer() {
 
   const totalFollowUpSpan = useMemo(() => {
     if (timelineObservations.length > 1) {
-      const days = timelineObservations.map((o) => o.study_day)
-      return Math.max(...days) - Math.min(...days)
+      const days = timelineObservations.map((o) => o.study_day).filter(Number.isFinite)
+      if (days.length > 1) return Math.max(...days) - Math.min(...days)
     }
     return 0
   }, [timelineObservations])
@@ -212,13 +214,14 @@ export default function PatientExplorer() {
             <span>Participant &amp; Longitudinal History Explorer</span>
           </h1>
           <p className="text-xs text-surface-400 mt-0.5">
-            Inspect real cohort participants, repeat visit trajectories, and Personalized Research Digital Twins.
+            Explore recorded cohort visits, then try future scenarios in a separate synthetic lab.
           </p>
         </div>
 
         {/* View mode toggle */}
-        <div className="flex rounded-lg bg-surface-900 border border-surface-700 p-0.5 text-xs">
+        <div className="flex flex-wrap rounded-lg bg-surface-900 border border-surface-700 p-0.5 text-xs">
           <button
+            aria-pressed={activeTab === 'timeline'}
             onClick={() => setActiveTab('timeline')}
             className={`px-3 py-1.5 rounded-md font-semibold transition-colors ${
               activeTab === 'timeline'
@@ -229,6 +232,7 @@ export default function PatientExplorer() {
             Longitudinal Timeline
           </button>
           <button
+            aria-pressed={activeTab === 'clinical'}
             onClick={() => setActiveTab('clinical')}
             className={`px-3 py-1.5 rounded-md font-semibold transition-colors ${
               activeTab === 'clinical'
@@ -236,12 +240,24 @@ export default function PatientExplorer() {
                 : 'text-surface-400 hover:text-surface-200'
             }`}
           >
-            Digital Twin &amp; Biomarkers
+            Observed Biomarkers
+          </button>
+          <button
+            type="button"
+            aria-pressed={activeTab === 'lab'}
+            onClick={() => setActiveTab('lab')}
+            className={`px-3 py-1.5 rounded-md font-semibold transition-colors ${activeTab === 'lab' ? 'bg-primary-600 text-white' : 'text-surface-400 hover:text-surface-200'}`}
+          >
+            Research Twin Lab
           </button>
 
         </div>
       </div>
 
+      {activeTab === 'lab' ? <ResearchTwinLab /> : <>
+      <Link to="/research/longitudinal" className="inline-block text-sm font-semibold text-primary-300 underline">
+        Open detailed longitudinal history
+      </Link>
       {/* Global Connection / List Error Alert */}
       {listError && (
         <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 space-y-3">
@@ -412,7 +428,7 @@ export default function PatientExplorer() {
                         </span>
                       </h2>
                       <p className="text-xs text-surface-400">
-                        {timelineObservations.length || currentSubj?.observation_count || 1} documented stool metagenome visits
+                        {timelineObservations.length || currentSubj?.observation_count || 0} documented stool metagenome visits
                       </p>
                     </div>
                   </div>
@@ -425,7 +441,7 @@ export default function PatientExplorer() {
                           : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                       }`}
                     >
-                      {isADDiagnosis ? 'Alzheimer’s Disease (Stable)' : 'Non-AD Control (Stable)'}
+                      {(currentSubj || trajectoryData) ? (isADDiagnosis ? 'Recorded cohort label: AD' : 'Recorded cohort label: non-AD') : 'Cohort label unavailable'}
                     </span>
                   </div>
                 </div>
@@ -441,15 +457,13 @@ export default function PatientExplorer() {
                   <div className="p-2.5 rounded-lg bg-surface-900 border border-surface-700/60">
                     <span className="text-surface-400 block text-[11px]">Biological Sex:</span>
                     <span className="text-surface-100 font-semibold">
-                      {digitalTwinProfile?.clinical_baseline?.male === 1 || digitalTwinProfile?.sex === 'Male'
-                        ? 'Male'
-                        : 'Female'}
+                      {digitalTwinProfile?.sex ?? 'Unavailable'}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-surface-900 border border-surface-700/60">
                     <span className="text-surface-400 block text-[11px]">Observation Span:</span>
                     <span className="text-surface-100 font-semibold font-mono">
-                      {totalFollowUpSpan > 0 ? `${totalFollowUpSpan} days` : 'Single Baseline'}
+                      {totalFollowUpSpan > 0 ? `${totalFollowUpSpan} days` : 'Not measurable'}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-surface-900 border border-surface-700/60">
@@ -465,7 +479,7 @@ export default function PatientExplorer() {
                     <span>Scientific Governance &amp; Trajectory Limitation</span>
                   </div>
                   <p className="text-[11px] leading-relaxed text-surface-400">
-                    <strong>Zero Longitudinal Diagnosis Transitions:</strong> Across all 102 participants in the curated ADAM-1 dataset, disease classification remains static over time. The timeline below represents an <em>observed-history trajectory</em> evaluating model calibration and biomarker drift under stable diagnosis, <u>not a validated forecast of incident dementia conversion</u>.
+                    <strong>Zero Longitudinal Diagnosis Transitions:</strong> Across all 102 participants in the curated ADAM-1 dataset, disease classification remains static over time. The timeline below represents an <em>observed-history trajectory</em> showing recorded visits and retrospective classifier outputs, <u>not a validated forecast of incident dementia conversion</u>.
                   </p>
                 </div>
               </div>
@@ -479,7 +493,7 @@ export default function PatientExplorer() {
                       <span>Chronological Visit Observations</span>
                     </h3>
                     <span className="text-xs text-surface-400 font-mono">
-                      Follow-up Span: {totalFollowUpSpan > 0 ? `${totalFollowUpSpan} days` : 'Baseline only'}
+                      Follow-up Span: {totalFollowUpSpan > 0 ? `${totalFollowUpSpan} days` : 'Not measurable'}
                     </span>
                   </div>
 
@@ -509,7 +523,7 @@ export default function PatientExplorer() {
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                  <span className="text-[11px] text-surface-400">Model probability:</span>
+                                  <span className="text-[11px] text-surface-400">Retrospective classifier score:</span>
                                   <span className="font-mono font-bold text-surface-50">
                                     {Number.isFinite(prob) ? (prob * 100).toFixed(1) + '%' : 'Unavailable'}
                                   </span>
@@ -521,8 +535,8 @@ export default function PatientExplorer() {
                               {/* Model probability */}
                               <div className="w-full bg-surface-800 rounded-full h-1.5 overflow-hidden">
                                 <div
-                                  className={`h-full ${prob >= 0.5 ? 'bg-rose-500' : 'bg-emerald-500'}`}
-                                  style={{ width: `${Math.min(100, Math.max(0, prob * 100))}%` }}
+                                  className="h-full bg-sky-500"
+                                  style={{ width: `${Number.isFinite(prob) ? Math.min(100, Math.max(0, prob * 100)) : 0}%` }}
                                 />
                               </div>
 
@@ -565,10 +579,10 @@ export default function PatientExplorer() {
                   <div className="flex items-center justify-between">
                     <h3 className="text-xs font-bold text-surface-50 uppercase tracking-wider flex items-center gap-2">
                       <Brain size={15} className="text-purple-400" />
-                      <span>Research Digital Twin Calibration Profile</span>
+                      <span>Observed Participant Profile</span>
                     </h3>
                     <span className="text-xs px-2 py-0.5 rounded bg-purple-500/10 text-purple-400 font-mono border border-purple-500/20">
-                      Zero-Transition Architecture
+                      Research only
                     </span>
                   </div>
 
@@ -579,20 +593,20 @@ export default function PatientExplorer() {
                           <h4 className="font-bold text-surface-200">Patient Longitudinal Summary</h4>
                           <ul className="space-y-1 text-surface-400">
                             <li>Total visits observed: <strong className="text-surface-100 font-mono">{digitalTwinProfile.total_observed_visits ?? timelineObservations.length}</strong></li>
-                            <li>Incident progression observed: <strong className="text-surface-100">None (Static Cohort)</strong></li>
-                            <li>Static Diagnosis: <strong className="text-surface-100">{digitalTwinProfile.static_clinical_diagnosis || digitalTwinProfile.diagnosis_status || 'Unavailable'}</strong></li>
-                            <li>Mean calibrated probability: <strong className="text-surface-100 font-mono">{digitalTwinProfile.mean_predicted_probability ? `${(digitalTwinProfile.mean_predicted_probability * 100).toFixed(1)}%` : 'N/A'}</strong></li>
+                            <li>Recorded label transitions: <strong className="text-surface-100">None documented</strong></li>
+                            <li>Recorded cohort label: <strong className="text-surface-100">{digitalTwinProfile.static_clinical_diagnosis || digitalTwinProfile.diagnosis_status || 'Unavailable'}</strong></li>
+                            <li>Mean uncalibrated classifier score: <strong className="text-surface-100 font-mono">{Number.isFinite(digitalTwinProfile.mean_predicted_probability) ? `${(digitalTwinProfile.mean_predicted_probability * 100).toFixed(1)}%` : 'N/A'}</strong></li>
                             <li>Observation span: <strong className="text-surface-100 font-mono">{digitalTwinProfile.observation_span_days ?? totalFollowUpSpan} days</strong></li>
                           </ul>
                         </div>
 
                         <div className="p-3.5 rounded-lg bg-surface-900 border border-surface-700/60 space-y-2">
-                          <h4 className="font-bold text-surface-200">Biomarker Stability &amp; Governance</h4>
+                          <h4 className="font-bold text-surface-200">Evidence Limits</h4>
                           <p className="text-surface-400 leading-relaxed text-[11px]">
-                            Participant exhibits stable longitudinal trajectory with consistent Shannon diversity index across repeated sampling waves.
+                            Variation across visits is descriptive. Stable recorded labels do not prove stable cognition or biomarkers.
                           </p>
                           <div className="p-2 rounded bg-surface-800 text-[10px] text-surface-300 font-mono">
-                            Status Verdict: {digitalTwinProfile.longitudinal_stability_verdict || 'Unavailable'}
+                            Future conversion forecast and patient-specific warnings: unavailable.
                           </div>
                         </div>
                       </div>
@@ -609,6 +623,7 @@ export default function PatientExplorer() {
           )}
         </div>
       </div>
+      </>}
     </div>
   )
 }

@@ -14,10 +14,27 @@ class ObservationPointResponse(BaseModel):
     sample_date: Optional[str] = None
     ad_probability: float
     ad_prediction: int
-    clinical_features: Dict[str, float]
+    clinical_features: Dict[str, Optional[float]]
     diversity_metrics: Dict[str, float]
     key_species_abundance: Dict[str, float]
     shap_explanation: Optional[Dict[str, Any]] = None
+
+
+class ObservedHistoryPoint(BaseModel):
+    days_since_previous_sample: Optional[int]
+    clinical_values: Dict[str, Optional[float]]
+    microbiome_taxa_recorded: int
+
+
+class ObservedHistoryResponse(BaseModel):
+    requested_as_of_day: Optional[int]
+    distinct_observed_days: int
+    dated_observations: int
+    longest_gap_days: Optional[int]
+    days_since_last_observation: Optional[int]
+    later_samples_excluded: int
+    microbiome_taxa_total: int
+    observations: List[ObservedHistoryPoint]
 
 
 class SubjectTrajectoryResponse(BaseModel):
@@ -47,6 +64,7 @@ class SubjectTrajectoryResponse(BaseModel):
     horizon_warning: Optional[str] = None
     observations: List[ObservationPointResponse]
     visits: Optional[List[Dict[str, Any]]] = None
+    history: Optional[ObservedHistoryResponse] = None
     model_version: str
     feature_schema_version: str
 
@@ -106,6 +124,8 @@ class ObservationLiteratureResponse(BaseModel):
     query: str
     prompt_hash: str
     articles: List[Dict[str, Any]]
+    index_status: str = "unavailable"
+    index_version: Optional[str] = None
     model_version: str
     research_disclaimer: str
 

@@ -17,7 +17,9 @@ if (!fs.existsSync(trajPagePath)) {
 const trajPageContent = fs.readFileSync(trajPagePath, 'utf8');
 
 const requiredKeywords = [
-  'Longitudinal AD Risk Trajectory',
+  'Longitudinal Research History',
+  'Observed visit history',
+  'Not comparable',
   'RESEARCH_ONLY',
   'Research-Only Analysis Notice',
   'Multi-Signal Longitudinal Trajectory Curve',
@@ -28,7 +30,7 @@ const requiredKeywords = [
   'Extensible Risk Model Architecture & Time-to-Event Governance',
   'NOT AVAILABLE',
   'TreeSHAP',
-  'Retrieve Literature (RAG)',
+  'Find cohort literature',
 ];
 
 for (const kw of requiredKeywords) {
@@ -55,7 +57,7 @@ console.log('✓ LongitudinalRiskTrajectoryReport.jsx contains all clinical rese
 // 3. Verify App.jsx routes
 const appPath = path.join(__dirname, '..', 'src', 'App.jsx');
 const appContent = fs.readFileSync(appPath, 'utf8');
-if (!appContent.includes('path="/trajectory" element={<Navigate to="/patients"') || !appContent.includes('path="/patients" element={<PatientExplorer')) {
+if (!appContent.includes('path="/research/longitudinal" element={<LongitudinalTrajectory') || !appContent.includes('path="/trajectory" element={<Navigate to="/patients"') || !appContent.includes('path="/patients" element={<PatientExplorer')) {
   console.error('FAIL: App.jsx missing /trajectory route!');
   process.exit(1);
 }
