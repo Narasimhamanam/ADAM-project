@@ -2,14 +2,31 @@
 
 **AI-Powered Alzheimer's Disease and Microbiome Research Platform**
 
-[![Phase](https://img.shields.io/badge/Phase%204-AI%20%26%20Multi--Agent%20Complete-purple)](./docs/)
-[![Stack](https://img.shields.io/badge/Stack-FastAPI%20%7C%20React%20%7C%20PostgreSQL-green)](./docs/)
+**Live Demo:** [https://adam-enhanced-frontend.onrender.com/patients](https://adam-enhanced-frontend.onrender.com/patients)
 
 ---
 
 ## Overview
 
 ADAM-1 Enhanced is a full-stack research platform built on top of the original [ADAM-1 research framework](https://doi.org/10.1109/ACCESS.2025.3599857) (University of Massachusetts, 2025). It transforms the original Jupyter notebook-based pipeline into a modular, API-first web application for Alzheimer's Disease and microbiome data analysis with Explainable AI (TreeSHAP) and multi-agent reasoning (AIRA).
+
+> **Research Disclaimer:** ADAM-1 Enhanced is an academic research platform and is not intended for clinical diagnosis or medical decision-making.
+
+---
+
+## Core Features
+
+- **Hybrid CNNs & XGBoost Modeling:** Combine microbiome and clinical data modeling with Hybrid CNNs and XGBoost risk prediction, evaluated with 30-seed cross-validation benchmarks.
+- **Explainable AI (XAI):** Global and sample-level biomarker attributions using **SHAP / TreeSHAP**, along with **Grad-CAM**, **LIME**, and **Integrated Gradients** explainability workflows.
+- **PostgreSQL + pgvector PubMed RAG:** Semantic vector retrieval over verified, locally indexed PubMed publication summaries stored in PostgreSQL 16 with `pgvector`, `pg_trgm`, and `uuid-ossp`.
+- **AIRA Literature-Answering Pipeline:** 3-tier multi-agent reasoning framework grounded in retrieved PubMed literature to explain model predictions and longitudinal observations.
+- **Longitudinal AD-Associated Risk Trajectory:** Subject-grouped tracking across 102 subjects and 335 samples (up to 311 observed study days) with zero subject leakage.
+- **Subject-Level Conformal Benchmark & Rigor Suite:** File-backed evaluation comparing full vs. compact XGBoost predictors under subject-level conformal calibration, leakage audits, and SHAP-stability checks.
+- **Interactive Web Platform & PDF Reports:** Full React 18 interface covering dataset exploration, model comparison, SHAP explainability, literature RAG, AI agents, and automated PDF report generation.
+
+---
+
+## Architecture & Tech Stack
 
 ### Architecture
 
@@ -28,6 +45,17 @@ graph TD
     API --> STUDY["Subject-level conformal benchmark"]
     STUDY --> ML
 ```
+
+### Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 18, Node.js 20, Vite, Tailwind CSS, Lucide |
+| **Backend** | Python 3.11, FastAPI, Uvicorn, SQLAlchemy, `asyncpg` |
+| **Database & RAG** | PostgreSQL 16, `pgvector`, `pg_trgm`, `uuid-ossp`, PubMed RAG |
+| **ML & Explainable AI** | Hybrid CNNs, XGBoost, SHAP (TreeSHAP), Grad-CAM, LIME, Integrated Gradients |
+| **AI Reasoning** | AIRA 3-Tier Multi-Agent Framework (Groq LLM API) |
+| **Deployment** | Docker Compose, Render Blueprint (`render.yaml`) |
 
 ---
 
@@ -64,8 +92,8 @@ This repository includes a production-ready Render Blueprint specification ([`re
    ```
 
 2. **Create a Blueprint Instance in Render:**
-   - Log in to your [Render Dashboard](https://dashboard.render.com/).
-   - Click **New +** → **Blueprint**.
+   - Log in to your Render Dashboard.
+   - Click **New + → Blueprint**.
    - Connect your GitHub repository (`ADAM-project` or `ADAM-Enhanced`).
    - Render will parse `render.yaml` and display the 3 resources to be provisioned.
 
@@ -75,11 +103,11 @@ This repository includes a production-ready Render Blueprint specification ([`re
 
 4. **Automatic Deployment & Verification:**
    - Render provisions PostgreSQL, builds the FastAPI backend, and deploys the React frontend.
-   - Once deployment completes, your frontend URL (`https://adam-enhanced-frontend.onrender.com`) is live!
+   - Once deployment completes, your frontend URL ([https://adam-enhanced-frontend.onrender.com](https://adam-enhanced-frontend.onrender.com)) is live!
 
 ---
 
-## Local Development & Docker
+## Local Setup & Docker
 
 ### Run with Docker Compose (Recommended)
 
@@ -106,6 +134,7 @@ curl http://localhost:8000/api/health
 ### Local Manual Development
 
 **Backend:**
+
 ```bash
 cd backend
 python -m venv .venv
@@ -115,6 +144,7 @@ uvicorn app.main:app --reload --port 8000
 ```
 
 **Frontend:**
+
 ```bash
 cd frontend
 npm install
@@ -127,7 +157,7 @@ npm run dev
 ## API Reference
 
 | Method | Endpoint | Description |
-|---|---|---|
+| --- | --- | --- |
 | `GET` | `/api/health` | System health check (DB connectivity & uptime) |
 | `GET` | `/api/system/info` | Runtime environment information |
 | `GET` | `/api/datasets` | Paginated dataset metadata registry |
@@ -152,19 +182,19 @@ Full interactive API docs: `http://localhost:8000/docs` (Swagger UI)
 ## Application Pages & Phase Status
 
 | Page | Route | Status | Phase |
-|---|---|---|---|
-| **Dashboard** | `/dashboard` | ✅ Complete | Phase 1 |
-| **Settings** | `/settings` | ✅ Complete | Phase 1 |
-| **Dataset Explorer** | `/datasets` | ✅ Complete | Phase 2 |
-| **Alzheimer Analysis** | `/alzheimer` | ✅ Complete | Phase 3 |
-| **Risk Trajectory** | `/trajectory` | ✅ Complete | Phase 3 |
-| **ML Risk Prediction** | `/ml` | ✅ Complete | Phase 3 |
-| **Model Comparison** | `/models` | ✅ Complete | Phase 3 |
-| **SHAP Explainability** | `/shap` | ✅ Complete | Phase 3 |
-| **Reports & PDF** | `/reports` | ✅ Complete | Phase 3 |
-| **Research Assistant** | `/assistant` | ✅ Complete | Phase 4 |
-| **Literature / RAG** | `/literature` | ✅ Complete | Phase 4 |
-| **AI Agents** | `/agents` | ✅ Complete | Phase 4 |
+| --- | --- | --- | --- |
+| Dashboard | `/dashboard` | ✅ Complete | Phase 1 |
+| Settings | `/settings` | ✅ Complete | Phase 1 |
+| Dataset Explorer | `/datasets` | ✅ Complete | Phase 2 |
+| Alzheimer Analysis | `/alzheimer` | ✅ Complete | Phase 3 |
+| Risk Trajectory | `/trajectory` | ✅ Complete | Phase 3 |
+| ML Risk Prediction | `/ml` | ✅ Complete | Phase 3 |
+| Model Comparison | `/models` | ✅ Complete | Phase 3 |
+| SHAP Explainability | `/shap` | ✅ Complete | Phase 3 |
+| Reports & PDF | `/reports` | ✅ Complete | Phase 3 |
+| Research Assistant | `/assistant` | ✅ Complete | Phase 4 |
+| Literature / RAG | `/literature` | ✅ Complete | Phase 4 |
+| AI Agents | `/agents` | ✅ Complete | Phase 4 |
 
 ---
 
@@ -176,20 +206,11 @@ Run the backend tests from `backend/` after installing `requirements.txt`:
 python -m pytest tests -q
 ```
 
-From `frontend/`, run `npm ci`, `npm run lint`, `npm run build`, and
-`node scripts/test_trajectory_frontend.cjs`. If you only need the application
-build, set `PUPPETEER_SKIP_DOWNLOAD=true` before installing dependencies. PDF
-generation requires a browser. To check a running deployment, confirm
-`GET /api/health` reports both `status: healthy` and `database: connected`.
-Set `CORS_ORIGINS` to the actual frontend origin when deploying.
+From `frontend/`, run `npm ci`, `npm run lint`, `npm run build`, and `node scripts/test_trajectory_frontend.cjs`. If you only need the application build, set `PUPPETEER_SKIP_DOWNLOAD=true` before installing dependencies. PDF generation requires a browser. To check a running deployment, confirm `GET /api/health` reports both `status: healthy` and `database: connected`. Set `CORS_ORIGINS` to the actual frontend origin when deploying.
 
-## Subject-level conformal benchmark
+### Subject-level conformal benchmark
 
-The research API compares the full XGBoost predictor with a compact model and
-two ways of calibrating prediction sets. It fits and tests on disjoint subject
-groups, computes aggregate coverage and abstention, and does not need
-PostgreSQL or a language model key. Query the live comparison through Swagger
-or run the same evaluation locally:
+The research API compares the full XGBoost predictor with a compact model and two ways of calibrating prediction sets. It fits and tests on disjoint subject groups, computes aggregate coverage and abstention, and does not need PostgreSQL or a language model key. Query the live comparison through Swagger or run the same evaluation locally:
 
 ```bash
 curl "http://localhost:8000/api/research/benchmark/subject-conformal?mode=compact_subject"
@@ -197,40 +218,11 @@ cd backend
 python -m app.research.run_subject_benchmark --output research-benchmark.json
 ```
 
-The API also accepts `baseline`, `visit_conformal`, `subject_conformal`,
-`compact_only`, and `all` (default). The CLI runs all modes by default and
-accepts `--mode` to run one. See [research notes](RESEARCH_PAPER_NOTES.md) for
-the methods, measured results and limitations, and [changelog](CHANGELOG.md)
-for the repository audit.
+The API also accepts `baseline`, `visit_conformal`, `subject_conformal`, `compact_only`, and `all` (default). The CLI runs all modes by default and accepts `--mode` to run one. See [research notes](./RESEARCH_PAPER_NOTES.md) for the methods, measured results and limitations, and [changelog](./CHANGELOG.md) for the repository audit.
 
----
+### Rigor Suite on PR #2
 
-## Longitudinal Risk Trajectory & Research Governance
-
-The platform incorporates a **Longitudinal AD-Associated Risk Trajectory** module that tracks how model-estimated AD probability evolves over observed study days (up to 311 days):
-- **Subject-Level Integrity:** Observations are strictly partitioned and grouped by `study_id` (102 subjects, 335 samples).
-- **Zero Subject Leakage:** Evaluated with subject-level splitting to strictly eliminate longitudinal data leakage.
-- **Empirical Trajectory vs Future Forecasting:** The system characterizes changes across observed research visits. It **does not fabricate future onset dates** or clinical diagnoses. The cohort contains repeated measurements but exactly zero observed Control → AD disease transitions; validated survival forecasting will be added in future work when transition cohorts become available.
-- **Detailed Documentation:** See [`docs/LONGITUDINAL_AD_RISK_TRAJECTORY.md`](./docs/LONGITUDINAL_AD_RISK_TRAJECTORY.md).
-
----
-
-## Research Integrity & Citation
-
-This platform is inspired by and built upon:
-
-> Huang, Z., Sekhon, V. K., Sadeghian, R., Vaida, M. L., Jo, C., McCormick, B. A., Ward, D. V., Bucci, V., & Haran, J. P. (2025). ADAM-1: An AI reasoning and bioinformatics model for Alzheimer's disease detection and microbiome-clinical data integration. *IEEE Access, 13*, 145953–145967. https://doi.org/10.1109/ACCESS.2025.3599857
-
----
-
-© 2026 ADAM-1 Enhanced Project
-
-
-## Rigor Suite on PR #2
-
-Open `/rigor` for executed leakage, calibration and SHAP-stability artifacts.
-The supplied patch's visit-pooled conformal scores were corrected to subject maxima.
-Repeated full/compact comparisons distinguish feature compression from calibration.
+Open `/rigor` for executed leakage, calibration and SHAP-stability artifacts. The supplied patch's visit-pooled conformal scores were corrected to subject maxima. Repeated full/compact comparisons distinguish feature compression from calibration.
 
 ```bash
 cd backend
@@ -247,8 +239,50 @@ cd manuscript
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-See [results](docs/REPEATED_RESULTS.md), [verified literature and CFP dates](docs/RESEARCH_ROADMAP.md),
-[external validation limitations](docs/EXTERNAL_VALIDATION.md), and
-[optional DB/Render recovery](docs/OPTIONAL_DATABASE.md). Database unavailability
-does not prevent file-backed research; persistence still requires a working DB.
-The manuscript is an ACM-format research draft, not a promise of acceptance.
+See results, verified literature and CFP dates, external validation limitations, and optional DB/Render recovery. Database unavailability does not prevent file-backed research; persistence still requires a working DB. The manuscript is an ACM-format research draft, not a promise of acceptance.
+
+---
+
+## Longitudinal Risk Trajectory & Research Governance
+
+The platform incorporates a Longitudinal AD-Associated Risk Trajectory module that tracks how model-estimated AD probability evolves over observed study days (up to 311 days):
+
+- **Subject-Level Integrity:** Observations are strictly partitioned and grouped by `study_id` (102 subjects, 335 samples).
+- **Zero Subject Leakage:** Evaluated with subject-level splitting to strictly eliminate longitudinal data leakage.
+- **Empirical Trajectory vs Future Forecasting:** The system characterizes changes across observed research visits. It does not fabricate future onset dates or clinical diagnoses. The cohort contains repeated measurements but exactly zero observed Control → AD disease transitions; validated survival forecasting will be added in future work when transition cohorts become available.
+- **Detailed Documentation:** See [`docs/LONGITUDINAL_AD_RISK_TRAJECTORY.md`](./docs/LONGITUDINAL_AD_RISK_TRAJECTORY.md).
+
+---
+
+## Contributing
+
+Contributions are welcome! Please review our contributor documentation and templates before opening an issue or pull request:
+
+- [Contributing Guidelines (`CONTRIBUTING.md`)](./CONTRIBUTING.md)
+- [Pull Request Template (`.github/PULL_REQUEST_TEMPLATE.md`)](./.github/PULL_REQUEST_TEMPLATE.md)
+- [Bug Report Template (`.github/ISSUE_TEMPLATE/bug_report.md`)](./.github/ISSUE_TEMPLATE/bug_report.md)
+- [Feature Request Template (`.github/ISSUE_TEMPLATE/feature_request.md`)](./.github/ISSUE_TEMPLATE/feature_request.md)
+
+---
+
+## Maintainer
+
+- **Narasimha Manam**
+- **GitHub:** [https://github.com/Narasimhamanam](https://github.com/Narasimhamanam)
+- **Email:** [narasimhamanam6014@gmail.com](mailto:narasimhamanam6014@gmail.com)
+
+---
+
+## Research Integrity & Citation
+
+This platform is inspired by and built upon:
+
+> Huang, Z., Sekhon, V. K., Sadeghian, R., Vaida, M. L., Jo, C., McCormick, B. A., Ward, D. V., Bucci, V., & Haran, J. P. (2025). ADAM-1: An AI reasoning and bioinformatics model for Alzheimer's disease detection and microbiome-clinical data integration. *IEEE Access*, 13, 145953–145967. [https://doi.org/10.1109/ACCESS.2025.3599857](https://doi.org/10.1109/ACCESS.2025.3599857)
+
+---
+
+## License
+
+No `LICENSE` file is currently present in the repository root. Please check with the maintainer ([narasimhamanam6014@gmail.com](mailto:narasimhamanam6014@gmail.com)) regarding licensing and reuse terms until an explicit license file is added to the repository.
+
+© 2026 ADAM-1 Enhanced Project
