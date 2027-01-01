@@ -7,14 +7,14 @@ assert.ok(['unavailable', 'snapshot'].includes(evidenceCase))
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] })
 try {
   const page = await browser.newPage()
-  page.setDefaultTimeout(120000)
+  page.setDefaultTimeout(30000)
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto(origin + '/reports')
   await page.waitForFunction(() => document.querySelectorAll('form button[type="button"]').length >= 2)
   const ids = await page.$$eval('form button[type="button"]', buttons => buttons.slice(0, 2).map(b => b.textContent))
   for (const id of ids) {
-    await page.$eval('input', (input) => input.select())
+    await page.$eval('form input', (input) => input.select())
     await page.type('form input', id)
     await page.keyboard.press('Enter')
     await page.waitForFunction(id => document.querySelector('[aria-live] h2')?.textContent.startsWith('Sample ' + id + ' ·'), {}, id)
