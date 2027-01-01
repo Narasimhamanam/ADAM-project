@@ -28,6 +28,7 @@ import PatientExplorer from './pages/PatientExplorer';
 import LongitudinalTrajectory from './pages/LongitudinalTrajectory';
 import ResearchValidation from './pages/ResearchValidation';
 import ReportsEvidence from './pages/ReportsEvidence';
+import CausalLab from './pages/CausalLab';
 import RigorSuite from './pages/RigorSuite';
 import ResearchAssistant from './pages/ResearchAssistant';
 import Settings from './pages/Settings';
@@ -76,6 +77,7 @@ export default function App() {
           <Route path="/research" element={<ResearchValidation />} />
           <Route path="/reports" element={<ReportsEvidence />} />
           <Route path="/rigor" element={<RigorSuite />} />
+          <Route path="/causal" element={<CausalLab />} />
 
           {/* Platform Settings */}
           <Route path="/settings" element={<Settings />} />

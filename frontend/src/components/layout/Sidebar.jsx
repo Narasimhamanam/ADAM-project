@@ -62,6 +62,9 @@ const PRIMARY_DESTINATIONS = [
     description: 'Dossiers, RAG & citations',
   },
   {
+    to: '/causal', icon: Activity, label: 'Causal Audit Lab', description: 'Proxy sensitivity & simulations',
+  },
+  {
     to: '/rigor',
     icon: Scale,
     label: 'Rigor Suite',

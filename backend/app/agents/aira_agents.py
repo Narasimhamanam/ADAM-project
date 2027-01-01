@@ -96,6 +96,26 @@ class SummarizationAgent:
     name = "Summarization Agent"
     role = "Biomedical Literature Synthesizer"
 
+    def causal_sources(self, signals):
+        """Groq may select a summary, never author citations or change estimates."""
+        import json
+        from app.rag.causal_index import search
+        from app.rag.groq_client import get_groq_client
+        docs = search("Alzheimer microbiome " + " ".join(r["feature"] for r in signals["taxon"][:3]))
+        if not docs:
+            return [], "unavailable"
+        client = get_groq_client()
+        if client.is_available:
+            response = client.generate_text(
+                prompt=json.dumps(dict(groups=signals, sources=docs)),
+                system_instruction="Separate medication proxies from microbial signals. Select the most "
+                "relevant contextual summary. Return only its PMID or NONE. No causal inference.",
+                temperature=0, max_retries=1)
+            if response.is_success and response.content:
+                chosen = [d for d in docs if d["pmid"] == response.content.strip()]
+                return chosen, "selected" if chosen else "abstained"
+        return docs, "extractive"
+
     async def execute(self, query: str, context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         lit_query = "gut microbiome dysbiosis short-chain fatty acids barrier integrity Alzheimer's disease"
         docs = search_literature(lit_query, top_k=3)
@@ -136,6 +156,12 @@ class ClassificationAgent:
 
     name = "Classification Agent"
     role = "Diagnostic Reasoning & Biomarker Specialist"
+
+    def causal_groups(self, rows):
+        """Keep measured attributions separate from population contrasts."""
+        fields = ("feature", "tag", "raw_shap", "excluded_shap", "ate", "ci")
+        return {kind: [{k: row.get(k) for k in fields} for row in rows if row["group"] == kind]
+                for kind in ("proxy", "taxon", "core")}
 
     async def execute(self, query: str, context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         raw_sample_id = (context or {}).get("sample_id", "DC001")
