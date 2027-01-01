@@ -1,7 +1,8 @@
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/components.css';
-@import './styles/legacy.css';
+@import './styles/layout.css';
+@import './styles/pages.css';
 
 @tailwind base;
 @tailwind components;

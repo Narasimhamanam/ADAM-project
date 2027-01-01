@@ -1,5 +1,5 @@
-import React, { useRef } from 'react'
-import { NavLink } from 'react-router'
+import React, { useEffect, useRef } from 'react'
+import { NavLink, useLocation } from 'react-router'
 
 /** Switches a panel on the same page. items: [value, label] pairs. */
 export default function Tabs({ label, items, value, onChange, panel }) {
@@ -21,7 +21,14 @@ export default function Tabs({ label, items, value, onChange, panel }) {
 
 /** Tabs with their own addresses. items: [address, label] pairs. */
 export function TabLinks({ label, items, onPoint }) {
-  return <nav aria-label={label} className="tabs">
-    {items.map(([to, text]) => <NavLink key={to} to={to} className="tab" onPointerEnter={() => onPoint?.(to)} onFocus={() => onPoint?.(to)}>{text}</NavLink>)}
+  const nav = useRef(null)
+  const { pathname } = useLocation()
+  // On a phone the row is wider than the screen. Bring the current tab into it.
+  useEffect(() => {
+    const current = nav.current.querySelector('[aria-current="page"]')
+    if (current) nav.current.scrollLeft = current.offsetLeft - (nav.current.clientWidth - current.offsetWidth) / 2
+  }, [pathname])
+  return <nav ref={nav} aria-label={label} className="tabs">
+    {items.map(([to, text]) => <NavLink key={to} to={to} end className="tab" onPointerEnter={() => onPoint?.(to)} onFocus={() => onPoint?.(to)}>{text}</NavLink>)}
   </nav>
 }

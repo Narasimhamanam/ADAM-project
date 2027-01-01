@@ -6,9 +6,10 @@
  * on WEBSITE_URL and its API. Fails below 4.5 to 1, or 3 to 1 for large text (WCAG 2.2, 1.4.3).
  */
 import puppeteer from 'puppeteer'
+import { each, PAGES } from './pages.mjs'
 
 const base = process.env.WEBSITE_URL || 'http://127.0.0.1:3000'
-const pages = (process.env.PAGES || '/overview,/patients,/analyze,/reports?sample=DC071,/assistant,/research,/research?tab=benchmarks,/research?tab=linkage,/rigor,/causal,/settings,/research/longitudinal').split(',')
+const pages = process.env.PATHS?.split(' ') || PAGES
 const widths = (process.env.WIDTHS || '1440,390').split(',').map(Number)
 
 /** Runs in the page: every visible line of text, with its colour and the boxes it fills. */
@@ -23,18 +24,26 @@ function readText() {
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   while (walk.nextNode()) {
     const node = walk.currentNode, element = node.parentElement
-    if (!node.textContent.trim() || element.closest('script,style,option,[aria-disabled=true],:disabled')) continue
+    if (!node.textContent.trim() || element.closest('script,style,option,.sr-only,[aria-disabled=true],:disabled')) continue
     if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
     const style = getComputedStyle(element)
     let opacity = 1
     for (let e = element; e; e = e.parentElement) opacity *= getComputedStyle(e).opacity
     const range = document.createRange(); range.selectNodeContents(node)
-    const boxes = [...range.getClientRects()].filter(box => box.width > 2 && box.height > 2).filter(box => {
+    // Only what shows: cut off anything outside a scrolling or clipped parent.
+    const clips = []
+    for (let e = element; e; e = e.parentElement) if (getComputedStyle(e).overflowX !== 'visible') clips.push(e.getBoundingClientRect())
+    const visible = box => {
+      const left = Math.max(box.left, ...clips.map(clip => clip.left)), right = Math.min(box.right, ...clips.map(clip => clip.right))
+      // Letters fill the middle of a line. Its top and bottom edge can touch a border, which is not behind the text.
+      return { x: left, y: box.top + box.height * .15, width: right - left, height: box.height * .7 }
+    }
+    const boxes = [...range.getClientRects()].map(visible).filter(box => box.width > 2 && box.height > 2).filter(box => {
       // Skip text that is clipped away or covered by something else.
       const x = box.x + box.width / 2, y = box.y + box.height / 2
       const top = document.elementFromPoint(x, y)
       return top && (element.contains(top) || top.contains(element))
-    }).map(({ x, y, width, height }) => ({ x, y, width, height }))
+    })
     const size = parseFloat(style.fontSize)
     if (boxes.length) found.push({ text: node.textContent.trim().slice(0, 50), color: rgba(element.closest('svg') ? style.fill : style.color), opacity, boxes, large: size >= 24 || (size >= 18.66 && style.fontWeight >= 700) })
   }
@@ -79,7 +88,7 @@ async function check({ theme, width, path }) {
   const context = await browser.createBrowserContext()
   const page = await context.newPage()
   try {
-    await page.evaluateOnNewDocument(value => { localStorage.setItem('adam-theme', value); sessionStorage.setItem('aira-greeted', '1') }, theme)
+    await page.evaluateOnNewDocument(value => localStorage.setItem('adam-theme', value), theme)
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
     await page.setViewport({ width, height: 900 })
     await page.goto(base + path, { waitUntil: 'networkidle0' })
@@ -96,7 +105,7 @@ async function check({ theme, width, path }) {
   } catch (error) { throw new Error(`${path} at ${width} px in ${theme}: ${error.message}`) } finally { await context.close() }
 }
 
-await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await check(jobs.shift()) }))
+await each(jobs, check, 6)
 await browser.close()
 if (failures.length) console.table(failures.sort((a, b) => a.ratio - b.ratio).slice(0, 40))
 console.log(`${checked} pieces of text checked in both themes, ${failures.length} below the standard.`)

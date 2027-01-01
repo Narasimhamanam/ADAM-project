@@ -6,10 +6,10 @@ import React from 'react'
  *
  * rows: { label, detail, value, low, high }. low and high are left out when none were recorded.
  */
-export default function Interval({ name, rows, guess, domain = [0, 1], digits = 3 }) {
+export default function Interval({ name, rows, guess, guessLabel, domain = [0, 1], digits = 3 }) {
   const [start, end] = domain
   const at = value => `${Number(((value - start) / (end - start) * 100).toFixed(3))}%`
-  const show = value => value.toFixed(digits)
+  const show = value => value.toFixed(digits).replace('-', '−')
 
   return <div className="intervals">
     {rows.map(({ label, detail, value, low, high }) => {
@@ -17,7 +17,7 @@ export default function Interval({ name, rows, guess, domain = [0, 1], digits = 
       const sure = !ranged || guess == null || low > guess || high < guess
       const text = [
         `${name} ${show(value)}${ranged ? `, 95% range ${show(low)} to ${show(high)}.` : '. No range was recorded.'}`,
-        ranged && guess != null && `Guessing is ${guess}, which is ${sure ? 'outside' : 'inside'} the range.`,
+        ranged && guess != null && `${guessLabel ?? `Guessing is ${guess}`}, which is ${sure ? 'outside' : 'inside'} the range.`,
       ].filter(Boolean).join(' ')
       return <div key={label} className="interval">
         <div><strong className="font-semibold">{label}</strong>{detail && <span className="block text-sm text-muted">{detail}</span>}</div>
@@ -33,7 +33,7 @@ export default function Interval({ name, rows, guess, domain = [0, 1], digits = 
     })}
     <div className="interval" aria-hidden="true"><div className="hidden sm:block"/>
       <div className="interval-scale figure"><span style={{ '--at': at(start) }}>{start}</span>
-        {guess != null && <span style={{ '--at': at(guess) }}>{guess} is guessing</span>}
+        {guess != null && <span className="interval-scale-guess" style={{ '--at': at(guess) }}>{guessLabel ?? `${guess} is guessing`}</span>}
         <span style={{ '--at': at(end) }}>{end}</span></div></div>
   </div>
 }

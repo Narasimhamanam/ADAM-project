@@ -1,5 +1,19 @@
 # Changelog
 
+## Redesign phase 3: layout and pages
+
+| Finding | Resolution |
+| --- | --- |
+| Eight sidebar items overlapped in purpose, and Causal Lab and the longitudinal page were missing from it. | Four destinations with pages inside them. Old addresses still work. |
+| A participant was spread over two pages with two chart styles. | One record with visits, measurements and what-if. |
+| The record showed 0 for health values that were never recorded. | Read the values that keep gaps, and say "Not recorded". |
+| Single scores came from a model that had usually been fitted on the same participant, and nothing said so. | The API returns `fitted_with_participant`, and every score states it. |
+| Six different AUROC values appeared without an explanation. | One table on the Reliability page says what each measured and which to use. |
+| An unknown address opened Overview without a word. | A page says the address does not exist. |
+| Run a model played timed progress stages that did not match any work. | It shows what was asked and waits for the reply. |
+| Medicine results called a shrinking link "attenuated" and mixed kinds with verdicts. | State whether each link survives correction. |
+| The browser checks used two tools and covered seven pages. | One tool. Every page is opened at five widths and checked for errors, overflow, accessibility rules and contrast. |
+
 ## Redesign phase 2: design system and theme
 
 | Finding | Resolution |

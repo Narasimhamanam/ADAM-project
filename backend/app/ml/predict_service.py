@@ -51,6 +51,12 @@ def get_cached_split(seed: int = 42) -> Dict[str, Any]:
     return _CACHED_SPLIT
 
 
+def fitted_with(sample_id: Optional[str]) -> Optional[bool]:
+    """True when the single-sample models were fitted with this participant's samples. None if unknown."""
+    split = get_cached_split(seed=42)
+    return True if sample_id in split["train_sample_ids"] else False if sample_id in split["test_sample_ids"] else None
+
+
 def canonicalize_model_name(raw_name: Optional[str]) -> tuple[str, str]:
     key = normalize_model_name(raw_name or "xgboost")
     return key, {"xgboost": "XGBoost", "randomforest": "Random Forest", "logisticregression": "Logistic Regression"}[key]

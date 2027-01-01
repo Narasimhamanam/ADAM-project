@@ -24,6 +24,9 @@
   --case: 163 42 94;
   --control: 44 92 158;
   --unsure: 122 82 0;
+  /* The same two roles for bars and dots, which need more colour than text does. */
+  --case-mark: 163 42 94;
+  --control-mark: 44 92 158;
 
   /* Stained tissue behind the navigation, and the glass that floats over it. */
   --stain-rose: #f3dfe6;
@@ -62,6 +65,8 @@
     --case: 240 141 180;
     --control: 141 183 242;
     --unsure: 229 185 92;
+    --case-mark: 222 110 156;
+    --control-mark: 95 151 230;
 
     --stain-rose: #1b2230;
     --stain-rose-deep: #3a2338;

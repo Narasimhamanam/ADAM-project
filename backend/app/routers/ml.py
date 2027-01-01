@@ -37,7 +37,7 @@ from app.schemas.ml import (
     PerformanceComparisonResponse,
     SamplePredictionResponse,
 )
-from app.ml.predict_service import get_sample_prediction_details, get_or_load_model
+from app.ml.predict_service import fitted_with, get_sample_prediction_details, get_or_load_model
 from app.ml.performance import get_full_performance_comparison
 from app.ml.ablation import evaluate_ablation_run
 from app.ml.efficiency import profile_pipeline_efficiency
@@ -234,6 +234,7 @@ async def predict_risk(payload: PredictRequest) -> PredictResponse:
             risk_level=risk_level,
             confidence=confidence,
             feature_contributions=contributions,
+            fitted_with_participant=fitted_with(payload.sample_id),
         )
 
     except HTTPException:
@@ -422,6 +423,7 @@ async def execute_adam_workflow(payload: WorkflowExecuteRequest) -> Dict[str, An
                 cls_agent["final_decision"] = clean_dec
                 cls_agent["plain_text_decision"] = clean_dec
 
+        result["fitted_with_participant"] = fitted_with(payload.sample_id)
         return result
     except ValueError as ve:
         raise HTTPException(

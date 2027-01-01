@@ -13,20 +13,21 @@ function page(load, ...needs) {
   return Object.assign(lazy(ready), { preload: () => { ready().catch(() => {}) } })
 }
 
-export const Overview = page(() => import('./Overview'), recorded.rigor, recorded.datasets)
-export const Analyze = page(() => import('./Analyze'), recorded.datasets)
-export const PatientExplorer = page(() => import('./PatientExplorer'))
-export const LongitudinalTrajectory = page(() => import('./LongitudinalTrajectory'), recorded.followup)
-export const ResearchValidation = page(() => import('./ResearchValidation'), recorded.datasets, recorded.integrity, recorded.rigor, recorded.nested)
-export const ReportsEvidence = page(() => import('./ReportsEvidence'), recorded.rigor)
-export const CausalLab = page(() => import('./CausalLab'), recorded.causal, recorded.literature)
-export const RigorSuite = page(() => import('./RigorSuite'), recorded.rigor)
-export const ResearchAssistant = page(() => import('./ResearchAssistant'))
-export const Settings = page(() => import('./Settings'))
-
-const BY_PATH = {
-  '/overview': Overview, '/analyze': Analyze, '/patients': PatientExplorer, '/assistant': ResearchAssistant,
-  '/research': ResearchValidation, '/reports': ReportsEvidence, '/causal': CausalLab, '/rigor': RigorSuite, '/settings': Settings,
+/** address → page */
+export const PAGES = {
+  '/overview': page(() => import('./Overview')),
+  '/patients': page(() => import('./Participants')),
+  '/patients/compare': page(() => import('./Compare')),
+  '/analyze': page(() => import('./Analyze')),
+  '/reports': page(() => import('./Reports')),
+  '/evidence/reliability': page(() => import('./evidence/Reliability'), recorded.rigor, recorded.nested),
+  '/evidence/medicines': page(() => import('./evidence/Medicines'), recorded.causal),
+  '/evidence/published': page(() => import('./evidence/Published'), recorded.literature),
+  '/evidence/cohorts': page(() => import('./evidence/Cohorts'), recorded.rigor),
+  '/evidence/datasets': page(() => import('./evidence/Datasets'), recorded.datasets, recorded.integrity),
+  '/assistant': page(() => import('./Assistant')),
+  '/settings': page(() => import('./Settings')),
 }
+export const NotFound = page(() => import('./NotFound'))
 
-export const preload = path => BY_PATH[path]?.preload()
+export const preload = path => PAGES[path]?.preload()

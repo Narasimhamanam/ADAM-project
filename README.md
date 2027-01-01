@@ -210,7 +210,7 @@ Run the backend tests from `backend/` after installing `requirements.txt`:
 python -m pytest tests -q
 ```
 
-From `frontend/`, run `npm ci`, `npm run lint`, `npm run build`, `npm test`, and `node scripts/test_trajectory_frontend.cjs`. If you only need the application build, set `PUPPETEER_SKIP_DOWNLOAD=true` before installing dependencies. PDF generation requires a browser. To check a running deployment, confirm `GET /api/health` reports both `status: healthy` and `database: connected`. Set `CORS_ORIGINS` to the actual frontend origin when deploying.
+From `frontend/`, run `npm ci`, `npm run lint`, `npm run build` and `npm test`. With the site and API running, `node scripts/test_website.mjs`, `node scripts/check_pages.mjs` and `node scripts/contrast.mjs` check it in a browser. If you only need the application build, set `PUPPETEER_SKIP_DOWNLOAD=true` before installing dependencies. To check a running deployment, confirm `GET /api/health` reports both `status: healthy` and `database: connected`. Set `CORS_ORIGINS` to the actual frontend origin when deploying.
 
 Ingestion, training and data-request updates need an `X-Admin-Token` header that matches `ADMIN_TOKEN` on the server. See [the redesign notes](docs/REDESIGN.md) for the access rules, request limits and speed baseline.
 
@@ -228,7 +228,7 @@ The API also accepts `baseline`, `visit_conformal`, `subject_conformal`, `compac
 
 ### Rigor Suite on PR #2
 
-Open `/rigor` for executed leakage, calibration and SHAP-stability artifacts. The supplied patch's visit-pooled conformal scores were corrected to subject maxima. Repeated full/compact comparisons distinguish feature compression from calibration.
+Open `/evidence/reliability` for executed leakage, calibration and SHAP-stability artifacts. The supplied patch's visit-pooled conformal scores were corrected to subject maxima. Repeated full/compact comparisons distinguish feature compression from calibration.
 
 ```bash
 cd backend
@@ -238,7 +238,7 @@ python -m pytest tests -q
 cd ../frontend
 npm run lint
 npm run build
-node scripts/test_trajectory_frontend.cjs
+npm test
 cd ..
 python manuscript/generate.py
 cd manuscript

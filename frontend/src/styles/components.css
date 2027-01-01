@@ -34,10 +34,12 @@
   [data-tone='unsure'] { --tone: var(--unsure); }
   .hatch { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(var(--tone) / .16) 5px 7px); }
 
-  .notice { --tone: var(--brand); border-left: 3px solid rgb(var(--tone)); padding: .125rem 0 .125rem 1rem; max-width: 72ch; }
+  :where(.notice) { --tone: var(--brand); }
+  .notice { border-left: 3px solid rgb(var(--tone)); padding: .125rem 0 .125rem 1rem; max-width: 72ch; }
   .notice > strong { display: block; color: rgb(var(--tone)); }
 
   /* A sheet of solid data on the slide. Used for what a visitor works with, not for decoration. */
+  .sheet, .visit-detail { --back: var(--surface); }
   .sheet { background: rgb(var(--surface)); border-radius: 16px; box-shadow: var(--shadow-raised); padding: clamp(1rem, 2.5vw, 2rem); }
 
   .theme-picker { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgb(var(--soft)); }
@@ -56,9 +58,9 @@
   .tab:is([aria-selected='true'], [aria-current='page']):focus-visible { outline-color: rgb(var(--on-brand)); }
 
   /* Tables: no box, aligned figures, first column stays, edges fade when there is more to scroll to */
-  .table-wrap { --back: var(--surface); overflow-x: auto; background:
-      linear-gradient(to right, rgb(var(--back)) 40%, transparent) left / 48px 100% no-repeat local,
-      linear-gradient(to left, rgb(var(--back)) 40%, transparent) right / 48px 100% no-repeat local,
+  .table-wrap { overflow-x: auto; background:
+      linear-gradient(to right, rgb(var(--back, var(--ground))) 40%, transparent) left / 48px 100% no-repeat local,
+      linear-gradient(to left, rgb(var(--back, var(--ground))) 40%, transparent) right / 48px 100% no-repeat local,
       linear-gradient(to right, rgb(var(--ink) / .16), transparent) left / 14px 100% no-repeat scroll,
       linear-gradient(to left, rgb(var(--ink) / .16), transparent) right / 14px 100% no-repeat scroll; }
   .table { width: 100%; border-collapse: collapse; font-size: .875rem; line-height: 1.45; text-align: left; }
@@ -85,9 +87,11 @@
   .interval-scale span { position: absolute; left: var(--at); transform: translateX(-50%); white-space: nowrap; }
   .interval-scale span:first-child { transform: none; }
   .interval-scale span:last-child { transform: translateX(-100%); }
+  /* Starts at the line instead of centring on it, so it never runs into the lowest value. */
+  .interval-scale .interval-scale-guess { transform: translateX(-.25rem); }
 
   @media (max-width: 639px) {
-    .interval { grid-template-columns: minmax(0, 1fr) auto; }
+    .interval { grid-template-columns: minmax(0, 1fr) auto; gap: .625rem 1.5rem; }
     .interval-axis { grid-row: 2; grid-column: 1 / -1; }
     .interval-scale { grid-column: 1 / -1; }
     /* Short tables become one block per row, with each column's name beside its value. */
@@ -95,6 +99,52 @@
     .table[data-stack] tr { display: grid; padding-block: .625rem; border-bottom: 1px solid rgb(var(--line)); }
     .table[data-stack] :is(th, td) { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .75rem; padding: .1875rem 0; border: 0; text-align: left; white-space: normal; }
     .table[data-stack] tbody th { grid-template-columns: 1fr; font-size: 1rem; }
+    .table[data-stack] td > .tag { justify-self: start; }
     .table[data-stack] td::before { content: attr(data-label); color: rgb(var(--muted)); }
   }
+}
+
+@layer components {
+  /* Search field with a list of matches */
+  .combobox { position: relative; }
+  .combobox-list { position: absolute; z-index: 20; top: calc(1.6875rem + 44px); left: 0; right: 0; min-width: min(20rem, 88vw); padding: .375rem; border-radius: 12px; background: rgb(var(--surface)); box-shadow: inset 0 0 0 1px rgb(var(--line)), var(--shadow-overlay); }
+  .combobox-list li { padding: .625rem .75rem; border-radius: 8px; cursor: pointer; }
+  .combobox-list li:hover { background: rgb(var(--soft)); }
+  .combobox-list li[aria-selected='true'] { background: rgb(var(--brand) / .14); }
+  .combobox-note:not(:empty) { padding: .5rem .75rem; font-size: .875rem; color: rgb(var(--muted)); }
+
+  /* Space held for something on its way */
+  .placeholder { display: grid; place-content: center; border-radius: 10px; background: rgb(var(--soft)); color: rgb(var(--muted)); }
+  .placeholder > span { animation: appear 200ms 400ms both; }
+  @keyframes appear { from { opacity: 0; } }
+
+  /* One button that opens a short list */
+  .menu { position: relative; width: fit-content; }
+  .menu > summary { list-style: none; }
+  .menu > summary::-webkit-details-marker { display: none; }
+  .menu-list { position: absolute; z-index: 20; top: calc(100% + .25rem); right: 0; display: grid; min-width: 100%; padding: .375rem; border-radius: 12px; background: rgb(var(--surface)); box-shadow: inset 0 0 0 1px rgb(var(--line)), var(--shadow-overlay); }
+  .menu-list .btn { justify-content: flex-start; white-space: nowrap; }
+
+  /* More detail, opened on request */
+  .more { border-top: 1px solid rgb(var(--line)); }
+  .more > summary { min-height: 44px; padding-block: .625rem; font-weight: 600; color: rgb(var(--brand)); cursor: pointer; }
+  .more[open] { padding-bottom: 1rem; }
+
+  /* Short facts: name above value, no boxes */
+  .facts { display: flex; flex-wrap: wrap; gap: 1rem clamp(1.5rem, 4vw, 3rem); }
+  .facts dt { font-size: .875rem; color: rgb(var(--muted)); }
+  .facts dd { font-weight: 600; }
+
+  /* What pushed a score */
+  .contributions { display: grid; gap: .75rem; }
+  .contributions figcaption { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font-size: .875rem; }
+  .contributions [data-push='down'] { --mark: var(--control-mark); }
+  .contributions [data-push='up'] { --mark: var(--case-mark); }
+  .contributions figcaption span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-right: .5rem; border-radius: 3px; vertical-align: -1px; background: rgb(var(--mark)); }
+  .contributions li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 3.25rem; gap: .25rem 1rem; align-items: center; padding-block: .5rem; border-bottom: 1px solid rgb(var(--line)); }
+  .contribution-axis { position: relative; height: 16px; }
+  .contribution-axis::before { content: ''; position: absolute; left: 50%; inset-block: -4px; border-left: 1px solid rgb(var(--line-strong)); }
+  .contribution-axis span { position: absolute; inset-block: 0; width: var(--size); background: rgb(var(--mark)); print-color-adjust: exact; }
+  [data-push='up'] > .contribution-axis span { left: 50%; border-radius: 0 4px 4px 0; }
+  [data-push='down'] > .contribution-axis span { right: 50%; border-radius: 4px 0 0 4px; }
 }

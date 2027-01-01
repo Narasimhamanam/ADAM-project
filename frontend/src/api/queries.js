@@ -22,7 +22,6 @@ export const recorded = {
   literature: shipped('literature', () => import('../data/literature.json')),
   datasets: shipped('datasets', () => import('../data/datasets.json')),
   integrity: shipped('integrity', () => import('../data/integrity.json')),
-  followup: shipped('followup', () => import('../data/followup.json')),
 }
 
 const at = encodeURIComponent
@@ -41,7 +40,15 @@ export const queries = {
   profile: id => live(`/research/digital-twin/ADAM1_BASELINE/${at(id)}`),
   visitLiterature: (participant, sample) =>
     live(`/trajectory/subjects/${at(participant)}/sample/${at(sample)}/literature`),
+  /** One model's score for one sample. A question with a body, so it is a POST, but it only reads. */
+  prediction: (sample, model) => queryOptions({
+    queryKey: ['api', 'prediction', sample, model],
+    queryFn: ({ signal }) => request('/ml/predict', { body: { sample_id: sample, model_name: model }, signal }),
+  }),
+  comparison: ids => queryOptions({
+    queryKey: ['api', 'comparison', ids],
+    queryFn: ({ signal }) => request('/trajectory/compare', { body: { subject_ids: ids }, signal }),
+  }),
   heldOut: id => live(`/research/causal/sample/${at(id)}`),
-  capabilities: () => live('/trajectory/capabilities'),
   system: () => live('/system/info', { staleTime: 60_000 }),
 }

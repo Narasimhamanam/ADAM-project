@@ -7,14 +7,14 @@ The approved direction is **Slide glass**: glass for navigation and overlays, so
 | 0 | Baseline measurements, clean-up, protected admin routes | Done |
 | 1 | Core speed | Done |
 | 2 | Design system and theme | Done |
-| 3 | Layout and pages | Not started |
+| 3 | Layout and pages | Done |
 | 4 | Motion | Not started |
 | 5 | Features | Not started |
 | 6 | Mobile and accessibility | Not started |
 | 7 | Backend | Not started |
 | 8 | Testing and final polish | Not started |
 
-Phases 0 and 1 do not change how the site looks. Phase 2 changes its colours, type and controls.
+The phases up to 2 kept the old pages. Phase 3 replaced them.
 
 ## Baseline
 
@@ -37,7 +37,7 @@ To repeat the measurement, start the API on port 8000, then from `frontend/`:
 
 ```bash
 npm run build
-node scripts/measure.mjs --pages overview,patients,causal --runs 3
+node scripts/measure.mjs --pages overview,patients,evidence/medicines --runs 3
 ```
 
 Set `CHROME_PATH` if Chrome is not installed in a standard place. `--check` compares the result with `frontend/performance-budget.json` and fails if a page is worse. CI runs it on four pages. The budget covers only accessibility, best practices, SEO and download size, because speed scores vary on shared CI machines. Tighten it at the end of each phase.
@@ -50,6 +50,20 @@ Set `CHROME_PATH` if Chrome is not installed in a standard place. `--check` comp
 - **A sleeping server** is retried for about two minutes with a message on screen. If it never answers, the page offers Try again and looks again every 15 seconds while the tab is open. Nothing is polled while the server is fine.
 - **API replies** are compressed, except streamed answers, and carry a cache lifetime (`backend/app/core/delivery.py`).
 - **Fonts** are served from the site. No request goes to Google.
+
+## Pages
+
+Four destinations: Overview, Participants, Evidence and AIRA. They are defined once, in `frontend/src/components/layout/navigation.js`.
+
+| Group | Pages |
+|---|---|
+| Participants | Records, Compare, Run a model, Reports |
+| Evidence | Reliability, Medicines and causes, Published research, Other cohorts, Datasets |
+
+- **Addresses** from earlier versions still open the page that took over their content (`MOVED` in `frontend/src/App.jsx`). Any other address shows a page that says it does not exist.
+- **One participant, one page.** Visits, measurements and what-if were on two pages with two chart styles. The chosen participant, visit, tab and filters are in the address, so a view can be shared.
+- **Gaps stay gaps.** The model's own inputs hold 0 where nothing was recorded. The record reads health values from `history.observations[].clinical_values`, which keeps the gaps.
+- **Every single score says what it is worth.** `/api/ml/predict` and `/api/ml/workflow/execute` return `fitted_with_participant`. It is true when the model was fitted on samples from that person, which applies to about three quarters of the cohort, and the page says the score is flattering.
 
 ## Design system
 

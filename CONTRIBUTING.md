@@ -103,7 +103,7 @@ cd frontend
 npm ci
 npm run lint
 npm run build
-node scripts/test_trajectory_frontend.cjs
+npm test
 ```
 
 ### Research Benchmarks & Rigor Suite
