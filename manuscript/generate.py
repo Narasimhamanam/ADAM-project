@@ -8,6 +8,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 root = Path(__file__).resolve().parent
+import sys
+if sys.argv[1:] == ["--causal-only"]:
+    from causal_table import generate
+    generate(root)
+    raise SystemExit(0)
 artifacts = root.parent / 'backend/app/research/artifacts'
 source = artifacts / 'repeated_summary.json'
 report = json.loads(source.read_text())
@@ -33,7 +38,8 @@ for mode, result in report['nested'].items():
     lines.append(f"Nested {mode} XGBoost subject AUROC was {result['subject_auc']:.3f} (one outer seed, five trials per fold).")
 for name, delta in report['paired_coverage_deltas'].items():
     lo, hi = delta['ci95']
-    lines.append(name.replace('_', r'\_') + f": coverage difference {delta['estimate']:.3f}, bootstrap interval [{lo:.3f}, {hi:.3f}].")
+    label = name.replace('_minus_', ' minus ').replace('_', ' ')
+    lines.append(label[0].upper() + label[1:] + f": coverage difference {delta['estimate']:.3f}, bootstrap interval [{lo:.3f}, {hi:.3f}].")
 lines.append('Intervals and point estimates must be interpreted jointly with singleton acceptance; perfect coverage alone is achieved by the always-both baseline.')
 stability_path = artifacts / 'heldout_stability.json'
 stability = json.loads(stability_path.read_text())

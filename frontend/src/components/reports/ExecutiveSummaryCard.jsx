@@ -1,12 +1,10 @@
 import React from 'react';
+import { describeRisk } from './reportValues';
 import { Activity, Cpu, Sparkles, Shield, AlertCircle } from 'lucide-react';
 
-export default function ExecutiveSummaryCard({ predictionData, airaAnalysis }) {
-  const proba = predictionData?.alzheimers_risk_probability !== undefined && predictionData?.alzheimers_risk_probability !== null
-    ? (predictionData.alzheimers_risk_probability * 100).toFixed(1)
-    : '6.0';
-  const isHighRisk = Number(proba) >= 50;
-  const riskLabel = isHighRisk ? 'ELEVATED MODEL-PREDICTED RISK' : 'LOW MODEL-PREDICTED RISK';
+export default function ExecutiveSummaryCard({ predictionData }) {
+  const risk = describeRisk(predictionData);
+  const isHighRisk = risk.isHigh;
 
   return (
     <div className="rounded-xl border border-surface-700/80 bg-surface-850/80 p-5 md:p-6 print:bg-white print:border-slate-300 print:p-4 space-y-4 shadow-sm">
@@ -30,14 +28,14 @@ export default function ExecutiveSummaryCard({ predictionData, airaAnalysis }) {
           </p>
           <div className="flex items-baseline gap-2">
             <span className={`text-base sm:text-lg font-black tracking-tight ${
-              isHighRisk ? 'text-amber-500 dark:text-amber-400 print:text-amber-700' : 'text-emerald-500 dark:text-emerald-400 print:text-emerald-700'
+              !risk.available ? 'text-surface-400' : isHighRisk ? 'text-amber-500 dark:text-amber-400 print:text-amber-700' : 'text-emerald-500 dark:text-emerald-400 print:text-emerald-700'
             }`}>
-              {riskLabel}
+              {risk.label}
             </span>
           </div>
           <div className="pt-1 flex items-center justify-between text-xs">
             <span className="text-surface-400 print:text-slate-600 font-medium">XGBoost Probability</span>
-            <span className="font-mono font-extrabold text-surface-50 print:text-slate-900 text-sm">{proba}%</span>
+            <span className="font-mono font-extrabold text-surface-50 print:text-slate-900 text-sm">{risk.percent}</span>
           </div>
           <div className="flex items-center justify-between text-xs">
             <span className="text-surface-400 print:text-slate-600 font-medium">Primary Model</span>
@@ -50,12 +48,12 @@ export default function ExecutiveSummaryCard({ predictionData, airaAnalysis }) {
           <div>
             <p className="text-[10px] uppercase font-bold text-surface-400 print:text-slate-500 tracking-wider flex items-center gap-1.5">
               <Sparkles size={12} className="text-teal-500" />
-              AI Multi-Agent Interpretation
+              Interpretation
             </p>
             <p className="text-xs text-surface-200 print:text-slate-700 leading-relaxed mt-1.5 font-medium">
-              {isHighRisk
-                ? 'Model inference indicates elevated probability driven by multi-omic dysbiosis and host physiological vulnerability. Findings warrant ongoing research review.'
-                : 'Consistent with low-risk model output based on patient-specific microbiome relative abundances, clinical host indicators, and directional TreeSHAP feature attributions.'}
+              {risk.available
+                ? 'This is an uncalibrated XGBoost score computed from the sample’s microbiome abundances and clinical covariates. See the TreeSHAP section for the features behind it.'
+                : 'No model prediction was returned for this sample, so no assessment is shown.'}
             </p>
           </div>
 
@@ -66,7 +64,7 @@ export default function ExecutiveSummaryCard({ predictionData, airaAnalysis }) {
             </div>
             <div>
               <p className="text-[10px] uppercase font-bold text-surface-400 print:text-slate-500">Cohort Research Status</p>
-              <p className="font-semibold text-emerald-500 dark:text-emerald-400 print:text-emerald-700 mt-0.5">Validated cohort record</p>
+              <p className="font-semibold text-emerald-500 dark:text-emerald-400 print:text-emerald-700 mt-0.5">Retrospective cohort record</p>
             </div>
           </div>
         </div>

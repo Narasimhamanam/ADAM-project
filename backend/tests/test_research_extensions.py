@@ -413,8 +413,8 @@ def test_patient_overlap_dimensions_explicitly_distinguished():
         assert "disjoint" not in d["scientific_justification"].lower() or "pseudonym" in d["scientific_justification"].lower()
 
 
-def test_neuroimaging_modality_comparison_separates_literature_reference():
-    """Verify neuroimaging modality comparison separates local measured results from literature references."""
+def test_neuroimaging_modality_comparison_reports_no_unverified_metrics():
+    """Verify neuroimaging modality comparison reports no metrics for models that were never evaluated."""
     from app.research.neuroimaging import run_modality_comparison_benchmark
     comparisons = run_modality_comparison_benchmark()
     
@@ -428,13 +428,12 @@ def test_neuroimaging_modality_comparison_separates_literature_reference():
     mri = next(c for c in comparisons if "Structural MRI" in c["model_name"])
     assert mri["accuracy"] is None
     assert mri["roc_auc"] is None
-    assert mri["published_literature_reference"]["reported_accuracy"] == 0.8654
-    assert mri["published_literature_reference"]["reported_roc_auc"] == 0.9120
+    assert mri["published_literature_reference"] is None
 
     pet = next(c for c in comparisons if "PET" in c["model_name"])
     assert pet["accuracy"] is None
     assert pet["roc_auc"] is None
-    assert pet["published_literature_reference"]["reported_accuracy"] == 0.9143
+    assert pet["published_literature_reference"] is None
 
     gard = next(c for c in comparisons if "GARD" in c["cohort"])
     assert "UNKNOWN_NOT_VERIFIED" in gard["sample_size"]

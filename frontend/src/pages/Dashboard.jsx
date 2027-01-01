@@ -293,7 +293,7 @@ export default function Dashboard() {
           icon={TrendingUp}
           label="ML Experiments"
           value={activeDemoPhase >= 3 ? (mlData?.total_experiments ?? 30) : '—'}
-          sub={activeDemoPhase >= 3 ? '30 Experiment Seeds Benchmark' : 'Available in Phase 3'}
+          sub={activeDemoPhase >= 3 ? 'Recorded runs, 10 per model' : 'Available in Phase 3'}
           accent="primary"
         />
         <StatCard
@@ -372,7 +372,7 @@ export default function Dashboard() {
             icon={TrendingUp}
             title="ML Prediction Engine"
             phaseNumber={3}
-            description="XGBoost training pipeline, Optuna hyperparameter tuning, 30-seed benchmark cross-validation regime."
+            description="XGBoost training pipeline and recorded benchmark runs."
             activeDemoPhase={activeDemoPhase}
           />
           <PipelineCard

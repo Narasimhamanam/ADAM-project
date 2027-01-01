@@ -50,7 +50,8 @@ and author/affiliation check are still necessary.
 
 ## Remaining scientific work
 
-External frozen-model evaluation is unperformed; see EXTERNAL_VALIDATION.md.
+A genus-only frozen model was evaluated on AlzBiom (AUROC 0.561). External evaluation of
+the full species-plus-clinical model is unperformed; see EXTERNAL_VALIDATION.md.
 Increase nested tuning budget and repeated outer seeds, investigate home-level
 dependence and missingness, add conditional confounding analysis, and validate
 prospectively. Bootstrap intervals hold fitted models fixed and underestimate

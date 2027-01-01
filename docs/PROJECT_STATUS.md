@@ -1,5 +1,7 @@
 # ADAM-1 Enhanced — Project Status
 
+Phase entries below are historical. Test counts and features reflect each phase when it closed.
+
 ## Phase 1: Full-Stack Foundation
 **Status**: ✅ COMPLETE & VERIFIED
 - FastAPI async backend with SQLAlchemy, asyncpg, CORS, structured logging, request timing headers.
@@ -26,7 +28,7 @@
 **Status**: ✅ COMPLETE & VERIFIED
 - **Modeling Engine**: XGBoost, Random Forest, and Logistic Regression baseline classifiers implemented with subject-level stratified splitting on `study_id` to strictly prevent data leakage across longitudinal visits.
 - **Explainability**: TreeSHAP & LinearSHAP implementations for global feature importance (Mean |SHAP|) and local sample-level feature attribution force values.
-- **Biomarker Discovery**: Verified *Phocaeicola dorei* as top pro-inflammatory biomarker alongside Clinical Frailty Scale (CFS) and malnutrition indicators.
+- **Biomarker Discovery**: SHAP ranks *Phocaeicola dorei* highly alongside Clinical Frailty Scale (CFS) and malnutrition indicators.
 - **REST Endpoints**: `/api/ml/predict`, `/api/ml/models/benchmark`, `/api/ml/shap/global`, `/api/ml/shap/sample/{id}`.
 - **UI Pages**: Model Benchmark Comparison (`/models`), Live ML Inference (`/ml`), SHAP Explainability Dashboard (`/shap`), Alzheimer's Cohort Analysis (`/alzheimer`), and Clinical Reports generator (`/reports`).
 
@@ -53,7 +55,7 @@
 - **Total Backend Tests**: 38/38 passing (100%).
 - **Frontend Pages**: 9 fully functional interactive research pages.
 - **Docker Deployment**: 3 healthy containers (`adam_backend`, `adam_db`, `adam_frontend`).
-- **Research Integrity**: Original research files preserved as read-only; zero synthetic or fabricated metrics.
+- **Research Integrity**: Original research files preserved as read-only. A later audit removed unsupported citations and default values; see `CHANGELOG.md`.
 
 ---
 

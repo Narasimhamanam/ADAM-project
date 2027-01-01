@@ -269,7 +269,9 @@ def run_adam_pipeline(
         {
             "step": 8,
             "title": "Literature Context",
-            "content": normalize_final_text(f"Retrieved PubMed evidence ({citations[0]['pmid'] if citations else 'PMC8472911'}): Alterations in gut microbiota composition correlate with neuroinflammatory priming via circulating bacterial metabolites and LPS translocation."),
+            "content": normalize_final_text(
+                f"Retrieved background summary PMID {citations[0]['pmid']}: {citations[0]['title']}." if citations
+                else "No literature summary was retrieved."),
         },
         {
             "step": 9,

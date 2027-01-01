@@ -57,7 +57,7 @@ export default function AppendixValidation({ sampleData, formattedTimestamp }) {
         </div>
         <div className="p-2.5 rounded-lg bg-surface-850/80 border border-surface-700/60 print:bg-white print:border-slate-200">
           <p className="text-[10px] uppercase font-bold text-surface-400 print:text-slate-500">Optimization</p>
-          <p className="font-semibold text-surface-100 print:text-slate-900 text-xs mt-0.5">Optuna Bayesian</p>
+          <p className="font-semibold text-surface-100 print:text-slate-900 text-xs mt-0.5">Repository defaults</p>
         </div>
         <div className="p-2.5 rounded-lg bg-surface-850/80 border border-surface-700/60 print:bg-white print:border-slate-200">
           <p className="text-[10px] uppercase font-bold text-surface-400 print:text-slate-500">Explainability</p>
@@ -84,13 +84,13 @@ export default function AppendixValidation({ sampleData, formattedTimestamp }) {
             Cohort Dataset Context: 335 longitudinal samples across 102 subjects
           </p>
           <p className="text-[10px] text-surface-400 print:text-slate-500">
-            Validation Regime: Subject-level stratified cross-validation across 30 experiment seeds (Zero longitudinal leakage)
+            Validation Regime: Subject-grouped evaluation. See the Rigor Suite for recorded results.
           </p>
         </div>
         <div className="text-right font-mono text-[10px] space-y-0.5">
           <p className="text-surface-400 print:text-slate-500">Generated: {timestamp}</p>
-          <p className="text-emerald-500 dark:text-emerald-400 print:text-emerald-700 font-bold flex items-center justify-end gap-1">
-            <CheckCircle2 size={12} /> Electronic Integrity Verified
+          <p className="text-surface-300 print:text-slate-700 font-bold flex items-center justify-end gap-1">
+            <CheckCircle2 size={12} /> Research use only
           </p>
         </div>
       </div>

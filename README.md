@@ -16,8 +16,8 @@ ADAM-1 Enhanced is a full-stack research platform built on top of the original [
 
 ## Core Features
 
-- **Hybrid CNNs & XGBoost Modeling:** Combine microbiome and clinical data modeling with Hybrid CNNs and XGBoost risk prediction, evaluated with 30-seed cross-validation benchmarks.
-- **Explainable AI (XAI):** Global and sample-level biomarker attributions using **SHAP / TreeSHAP**, along with **Grad-CAM**, **LIME**, and **Integrated Gradients** explainability workflows.
+- **Subject-grouped Modeling:** XGBoost, Random Forest and Logistic Regression on microbiome and clinical data, with 30-seed repeated subject-level evaluation in the Rigor Suite.
+- **Explainability:** Global and sample-level attributions using **SHAP / TreeSHAP**.
 - **PostgreSQL + pgvector PubMed RAG:** Semantic vector retrieval over verified, locally indexed PubMed publication summaries stored in PostgreSQL 16 with `pgvector`, `pg_trgm`, and `uuid-ossp`.
 - **AIRA Literature-Answering Pipeline:** 3-tier multi-agent reasoning framework grounded in retrieved PubMed literature to explain model predictions and longitudinal observations.
 - **Longitudinal AD-Associated Risk Trajectory:** Subject-grouped tracking across 102 subjects and 335 samples (up to 311 observed study days) with zero subject leakage.
@@ -53,7 +53,7 @@ graph TD
 | **Frontend** | React 18, Node.js 20, Vite, Tailwind CSS, Lucide |
 | **Backend** | Python 3.11, FastAPI, Uvicorn, SQLAlchemy, `asyncpg` |
 | **Database & RAG** | PostgreSQL 16, `pgvector`, `pg_trgm`, `uuid-ossp`, PubMed RAG |
-| **ML & Explainable AI** | Hybrid CNNs, XGBoost, SHAP (TreeSHAP), Grad-CAM, LIME, Integrated Gradients |
+| **ML & Explainability** | XGBoost, scikit-learn, SHAP (TreeSHAP), Optuna (nested-CV experiments only) |
 | **AI Reasoning** | AIRA 3-Tier Multi-Agent Framework (Groq LLM API) |
 | **Deployment** | Docker Compose, Render Blueprint (`render.yaml`) |
 
@@ -162,7 +162,8 @@ npm run dev
 | `GET` | `/api/system/info` | Runtime environment information |
 | `GET` | `/api/datasets` | Paginated dataset metadata registry |
 | `GET` | `/api/samples/{id}` | Single patient clinical microbiome record |
-| `GET` | `/api/ml/benchmark` | 30-Seed cross-validation model benchmarks |
+| `GET` | `/api/ml/benchmark` | Recorded model benchmarks (10 runs per model) |
+| `GET` | `/api/research/causal/audit` | Medication-proxy audit and adjusted associations |
 | `POST` | `/api/ml/predict` | Live Alzheimer's risk prediction (XGBoost) |
 | `GET` | `/api/ml/shap/global` | Global Mean \|SHAP\| biomarker rankings |
 | `GET` | `/api/ml/shap/sample/{id}` | Sample-level local TreeSHAP attribution forces |
@@ -195,6 +196,8 @@ Full interactive API docs: `http://localhost:8000/docs` (Swagger UI)
 | Research Assistant | `/assistant` | ✅ Complete | Phase 4 |
 | Literature / RAG | `/literature` | ✅ Complete | Phase 4 |
 | AI Agents | `/agents` | ✅ Complete | Phase 4 |
+| Rigor Suite | `/rigor` | ✅ Complete | Research |
+| Causal Audit Lab | `/causal` | ✅ Complete | Research |
 
 ---
 
@@ -241,6 +244,17 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 
 See results, verified literature and CFP dates, external validation limitations, and optional DB/Render recovery. Database unavailability does not prevent file-backed research; persistence still requires a working DB. The manuscript is an ACM-format research draft, not a promise of acceptance.
 
+### Causal Audit Lab
+
+Open `/causal` to compare models with and without 71 medication fields, and to inspect adjusted associations with Holm-corrected p-values. After correction, no species association is significant. The results are exploratory associations, not causal effects. See [`docs/CAUSAL_ADAM.md`](./docs/CAUSAL_ADAM.md).
+
+```bash
+cd backend
+python -m app.research.run_causal_audit --output causal-audit.json
+cd ../manuscript
+python generate.py --causal-only
+```
+
 ---
 
 ## Longitudinal Risk Trajectory & Research Governance
@@ -283,6 +297,6 @@ This platform is inspired by and built upon:
 
 ## License
 
-No `LICENSE` file is currently present in the repository root. Please check with the maintainer ([narasimhamanam6014@gmail.com](mailto:narasimhamanam6014@gmail.com)) regarding licensing and reuse terms until an explicit license file is added to the repository.
+No `LICENSE` file is currently present in the repository root. Please check with the maintainer ([narasimhamanam6014@gmail.com](mailto:narasimhamanam6014@gmail.com)) regarding licensing and reuse terms until an explicit license file is added to the repository. Third-party sources and their terms are listed in [`THIRD_PARTY.md`](./THIRD_PARTY.md).
 
 © 2026 ADAM-1 Enhanced Project

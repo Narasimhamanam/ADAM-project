@@ -12,7 +12,7 @@ export default function TechnicalAuditView({
 }) {
   const [expandedSection, setExpandedSection] = useState('shap');
 
-  const sampleId = sampleData?.sample_id || 'FB100';
+  const sampleId = sampleData?.sample_id || 'unknown';
   const contributions = predictionData?.feature_contributions || [];
 
   function handleDownloadJsonAudit() {
@@ -25,9 +25,8 @@ export default function TechnicalAuditView({
       predictions: modelPredictions,
       tree_shap_local_attributions: contributions,
       global_shap_biomarkers: globalShap?.slice(0, 25),
-      benchmarks_30_seeds: benchmarks,
+      recorded_benchmarks: benchmarks,
       aira_multi_agent_telemetry: airaAnalysis,
-      verification_status: 'PASSED',
     };
 
     const blob = new Blob([JSON.stringify(auditObj, null, 2)], { type: 'application/json' });
@@ -115,11 +114,11 @@ export default function TechnicalAuditView({
             Decision Function &amp; Thresholds
           </h3>
           <div className="space-y-1.5 text-[11px] text-surface-300">
-            <p>· Primary Model: <span className="font-mono font-bold text-surface-100">XGBoost (Optuna Tuned)</span></p>
+            <p>· Primary Model: <span className="font-mono font-bold text-surface-100">XGBoost</span></p>
             <p>· Classification Decision Threshold: <span className="font-mono font-bold text-surface-100">0.5000</span></p>
             <p>· Model Loss Function: <span className="font-mono text-surface-200">binary:logistic</span></p>
             <p>· Total Cohort Input Features: <span className="font-mono text-surface-200">1,044 dimensions</span></p>
-            <p>· Cross-Validation Regime: <span className="font-mono text-surface-200">30-Seed Stratified Group-KFold (Group=Subject ID)</span></p>
+            <p>· Cross-Validation Regime: <span className="font-mono text-surface-200">Subject-grouped; see Rigor Suite</span></p>
           </div>
         </div>
 
@@ -130,9 +129,9 @@ export default function TechnicalAuditView({
           </h3>
           <div className="space-y-1.5 text-[11px] text-surface-300">
             <p>· Multi-Agent Pipeline: <span className="font-mono text-teal-400">AIRACoordinator</span></p>
-            <p>· LLM Provider: <span className="font-mono text-surface-200">{airaAnalysis?.thought_trace?.find(t => t.agent?.includes('Summarization'))?.provider || 'ADAM-1 Engine (Groq / Local RAG)'}</span></p>
+            <p>· LLM Provider: <span className="font-mono text-surface-200">{airaAnalysis?.thought_trace?.find(t => t.agent?.includes('Summarization'))?.provider || 'Not reported'}</span></p>
             <p>· Thought Trace Steps: <span className="font-mono text-surface-200">4 Sequential Stages</span></p>
-            <p>· RAG Similarity Metric: <span className="font-mono text-surface-200">Cosine Distance (MiniLM / BGE-small)</span></p>
+            <p>· RAG Similarity Metric: <span className="font-mono text-surface-200">Cosine similarity (TF-IDF)</span></p>
             <p>· Retrospective Label Independence: <span className="font-mono text-emerald-400">Strictly Isolated from Inference</span></p>
           </div>
         </div>

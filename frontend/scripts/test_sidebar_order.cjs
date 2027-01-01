@@ -14,6 +14,7 @@ const expectedOrder = [
   { to: '/assistant', label: 'AIRA' },
   { to: '/research', label: 'Research & Validation' },
   { to: '/reports', label: 'Reports & Evidence' },
+  { to: '/causal', label: 'Causal Audit Lab' },
   { to: '/rigor', label: 'Rigor Suite' }
 ];
 

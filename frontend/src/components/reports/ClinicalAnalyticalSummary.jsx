@@ -1,24 +1,15 @@
 import React from 'react';
+import { describeRisk, topContributions, orMissing } from './reportValues';
 import { FileCheck, CheckCircle2, AlertTriangle } from 'lucide-react';
 
 export default function ClinicalAnalyticalSummary({ sampleData, predictionData }) {
-  const proba = predictionData?.alzheimers_risk_probability !== undefined && predictionData?.alzheimers_risk_probability !== null
-    ? (predictionData.alzheimers_risk_probability * 100).toFixed(1)
-    : '6.0';
-  const isHighRisk = Number(proba) >= 50;
+  const risk = describeRisk(predictionData);
+  const isHighRisk = risk.isHigh;
 
-  // Extract top SHAP contributors dynamically
-  const contributions = predictionData?.feature_contributions || [];
-  const riskDecreasing = contributions
-    .filter((c) => c.shap_value < 0)
-    .slice(0, 3)
-    .map((c) => `${c.feature} (${c.shap_value.toFixed(3)})`);
-  const riskIncreasing = contributions
-    .filter((c) => c.shap_value > 0)
-    .slice(0, 3)
-    .map((c) => `${c.feature} (+${c.shap_value.toFixed(3)})`);
+  const riskDecreasing = topContributions(predictionData, 'decreasing');
+  const riskIncreasing = topContributions(predictionData, 'increasing');
 
-  const cfs = sampleData?.clinical_frailty_scale ?? sampleData?.covariates?.clinical_frailty_scale ?? 7;
+  const cfs = sampleData?.clinical_frailty_scale ?? sampleData?.covariates?.clinical_frailty_scale;
 
   return (
     <section className="space-y-3 print:space-y-2">
@@ -39,11 +30,16 @@ export default function ClinicalAnalyticalSummary({ sampleData, predictionData }
           <li className="flex items-start gap-2.5">
             <span className="w-1.5 h-1.5 rounded-full bg-teal-500 print:bg-teal-700 mt-1.5 shrink-0"></span>
             <span>
-              <strong>Model Assessment:</strong> Model-predicted risk is{' '}
-              <strong className={isHighRisk ? 'text-amber-500 dark:text-amber-400 print:text-amber-700' : 'text-emerald-500 dark:text-emerald-400 print:text-emerald-700'}>
-                {isHighRisk ? 'elevated' : 'low'} ({proba}%)
-              </strong>{' '}
-              based on the primary calibrated XGBoost classifier.
+              <strong>Model Assessment:</strong>{' '}
+              {risk.available ? (
+                <>
+                  Model-predicted risk is{' '}
+                  <strong className={isHighRisk ? 'text-amber-500 dark:text-amber-400 print:text-amber-700' : 'text-emerald-500 dark:text-emerald-400 print:text-emerald-700'}>
+                    {isHighRisk ? 'elevated' : 'low'} ({risk.percent})
+                  </strong>{' '}
+                  based on the uncalibrated XGBoost score.
+                </>
+              ) : 'No model prediction is available for this sample.'}
             </span>
           </li>
 
@@ -51,7 +47,7 @@ export default function ClinicalAnalyticalSummary({ sampleData, predictionData }
             <li className="flex items-start gap-2.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 print:bg-emerald-700 mt-1.5 shrink-0"></span>
               <span>
-                <strong>Primary Protective Contributions:</strong> Major risk-decreasing mathematical drivers include{' '}
+                <strong>Risk-Decreasing Contributions:</strong> Largest negative contributions to the model score:{' '}
                 <span className="font-mono text-[11px] text-surface-300 print:text-slate-700 font-semibold">
                   {riskDecreasing.join(', ')}
                 </span>.
@@ -63,7 +59,7 @@ export default function ClinicalAnalyticalSummary({ sampleData, predictionData }
             <li className="flex items-start gap-2.5">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 print:bg-amber-700 mt-1.5 shrink-0"></span>
               <span>
-                <strong>Primary Vulnerability Contributions:</strong> Risk-increasing drivers include{' '}
+                <strong>Risk-Increasing Contributions:</strong> Largest positive contributions to the model score:{' '}
                 <span className="font-mono text-[11px] text-surface-300 print:text-slate-700 font-semibold">
                   {riskIncreasing.join(', ')}
                 </span>.
@@ -74,15 +70,15 @@ export default function ClinicalAnalyticalSummary({ sampleData, predictionData }
           <li className="flex items-start gap-2.5">
             <span className="w-1.5 h-1.5 rounded-full bg-teal-500 print:bg-teal-700 mt-1.5 shrink-0"></span>
             <span>
-              <strong>Host Contextual Vulnerability:</strong> Clinical frailty is recorded at{' '}
-              <strong>CFS {cfs} / 9</strong> and is interpreted as a contextual physiological vulnerability within the multivariable framework rather than an independent clinical diagnosis.
+              <strong>Recorded Frailty:</strong> Clinical frailty is recorded at{' '}
+              <strong>CFS {orMissing(cfs, ' / 9')}</strong> and is a model input, not a diagnosis.
             </span>
           </li>
 
           <li className="flex items-start gap-2.5">
             <span className="w-1.5 h-1.5 rounded-full bg-teal-500 print:bg-teal-700 mt-1.5 shrink-0"></span>
             <span>
-              <strong>Literature Grounding:</strong> Vector-retrieved peer-reviewed literature corroborates associations between gut dysbiosis, bacterial endotoxin signaling, and neuroinflammatory pathways.
+              <strong>Literature:</strong> Retrieved summaries are background only. They do not validate this sample’s score.
             </span>
           </li>
         </ul>

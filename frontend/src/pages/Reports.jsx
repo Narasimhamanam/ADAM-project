@@ -22,6 +22,7 @@ import ResponsiveTable from '../components/ui/ResponsiveTable';
 
 // Hospital & Clinical Research Report Subcomponents
 import ReportHeader from '../components/reports/ReportHeader';
+import { describeRisk, formatReference, orMissing, topContributions } from '../components/reports/reportValues';
 import ExecutiveSummaryCard from '../components/reports/ExecutiveSummaryCard';
 import ResearchNotice from '../components/reports/ResearchNotice';
 import PatientProfile from '../components/reports/PatientProfile';
@@ -212,15 +213,14 @@ export default function Reports() {
       ? sampleData.alzheimers
       : sampleData.covariates?.alzheimers;
 
-    const probaXGB = modelPredictions.xgboost
-      ? `${(modelPredictions.xgboost.alzheimers_risk_probability * 100).toFixed(1)}%`
-      : '6.0%';
-    const probaRF = modelPredictions.randomforest
-      ? `${(modelPredictions.randomforest.alzheimers_risk_probability * 100).toFixed(1)}%`
-      : '21.2%';
-    const probaLR = modelPredictions.logisticregression
-      ? `${(modelPredictions.logisticregression.alzheimers_risk_probability * 100).toFixed(1)}%`
-      : '9.8%';
+    const xgb = describeRisk(modelPredictions.xgboost);
+    const rf = describeRisk(modelPredictions.randomforest);
+    const lr = describeRisk(modelPredictions.logisticregression);
+    const level = (prediction) => prediction?.risk_level || 'Unavailable';
+    const decreasing = topContributions(predictionData, 'decreasing').join(', ') || 'Unavailable';
+    const increasing = topContributions(predictionData, 'increasing').join(', ') || 'Unavailable';
+    const abundance = (name) => orMissing(sampleData.secondary_covariates?.[name] ?? sampleData.covariates?.[name]);
+    const step = (agent) => airaAnalysis?.thought_trace?.find((t) => t.agent?.includes(agent))?.result || 'No output returned.';
 
     const reportText = `# ADAM-1 ENHANCED
 # Multimodal Alzheimer’s & Microbiome Research
@@ -231,20 +231,20 @@ export default function Reports() {
 
 ## Institutional Metadata
 - **Sample ID:** ${sampleData.sample_id}
-- **Subject ID:** ${sampleData.study_id || 'CH1-112'}
-- **Collection Day:** Day ${sampleData.day ?? 0}
+- **Subject ID:** ${sampleData.study_id || 'Not recorded'}
+- **Collection Day:** Day ${orMissing(sampleData.day)}
 - **Analysis Date:** ${timestamp}
 - **Protocol:** ADAM-1 IEEE Access (2025)
-- **Status:** Validated Research Record
+- **Status:** Retrospective research record
 
 ---
 
 ## 1. Executive Summary
-- **Overall Model Assessment:** LOW MODEL-PREDICTED RISK (${probaXGB})
-- **Primary Model:** XGBoost (Optuna Hyperparameter Tuned)
-- **AI Interpretation:** Consistent with low-risk model output based on patient-specific microbiome relative abundances, clinical covariates, and TreeSHAP attributions.
+- **Overall Model Assessment:** ${xgb.label} (${xgb.percent})
+- **Primary Model:** XGBoost
+- **Interpretation:** Uncalibrated model score. It is not a probability of having or developing disease.
 - **Evidence Confidence:** Not calculated
-- **Research Status:** Validated cohort record
+- **Research Status:** Retrospective cohort record
 
 ---
 
@@ -257,14 +257,14 @@ All findings must be independently reviewed and interpreted by qualified healthc
 
 ## 3. Patient & Sample Profile
 ### Demographics
-- **Age:** ${age ?? '88'} years
+- **Age:** ${orMissing(age)} years
 - **Sex:** ${isMale ? 'Male' : 'Female'}
-- **Study / Subject ID:** ${sampleData.study_id || 'CH1-112'}
-- **Collection Day:** Day ${sampleData.day ?? 0}
+- **Study / Subject ID:** ${sampleData.study_id || 'Not recorded'}
+- **Collection Day:** Day ${orMissing(sampleData.day)}
 
 ### Relevant Host Factors
-- **Clinical Frailty Scale (CFS):** ${cfs ?? 7} / 9
-- **Malnutrition Indicator Score:** ${malnutrition ?? 1}
+- **Clinical Frailty Scale (CFS):** ${orMissing(cfs, ' / 9')}
+- **Malnutrition Indicator Score:** ${orMissing(malnutrition)}
 - **PPI Exposure:** ${ppi}
 - **Recent Antibiotics (6mo):** ${sampleData.abx6mo === 1 ? 'Reported' : 'None reported'}
 - **Hospitalization History:** ${sampleData.hopsn === 1 ? 'Prior admission' : 'None reported'}
@@ -274,48 +274,41 @@ All findings must be independently reviewed and interpreted by qualified healthc
 ---
 
 ## 4. Clinical-Style Analytical Summary
-- Model-predicted risk is low based on the primary calibrated XGBoost classifier (${probaXGB}).
-- Major risk-decreasing contributions include malnutrition indicator score (SHAP -1.446), Phocaeicola dorei (SHAP -0.414), and Dialister invisus (SHAP -0.343).
-- Major risk-increasing contributions include Clinical Frailty Scale (SHAP +0.470) and Neglecta timonensis (SHAP +0.256).
-- Host frailty is elevated at CFS ${cfs ?? 7}/9 and should be interpreted as a contextual host factor rather than an independent diagnosis.
-- Literature retrieval identified evidence relevant to microbiome diversity, frailty, and neuroinflammatory mechanisms.
+- Uncalibrated XGBoost score: ${xgb.percent}.
+- Largest risk-decreasing contributions: ${decreasing}.
+- Largest risk-increasing contributions: ${increasing}.
+- Recorded Clinical Frailty Scale: ${orMissing(cfs, '/9')}. This is a model input, not a diagnosis.
 
 ---
 
 ## 5. Comparative Machine Learning Model Suite
 | Model | Predicted Risk | Label | Role |
 | :--- | :---: | :--- | :--- |
-| **XGBoost Classifier** | **${probaXGB}** | Low Risk | Primary (Optuna Hyperparameter Tuned) |
-| **Random Forest** | **${probaRF}** | Low Risk | Ensemble Baseline (100 Estimators) |
-| **Logistic Regression** | **${probaLR}** | Low Risk | Standardized Baseline (LibLinear / Balanced) |
+| **XGBoost Classifier** | **${xgb.percent}** | ${level(modelPredictions.xgboost)} | Primary |
+| **Random Forest** | **${rf.percent}** | ${level(modelPredictions.randomforest)} | Baseline |
+| **Logistic Regression** | **${lr.percent}** | ${level(modelPredictions.logisticregression)} | Baseline |
 
 ---
 
 ## 6. Microbiome Profile (Species Relative Abundances)
-| Taxon Name | Observed Abundance | Functional / Literature Association | Evidence Status |
-| :--- | :---: | :--- | :--- |
-| **Phocaeicola dorei** | Data unavailable | Pro-inflammatory association | Literature-supported |
-| **Neglecta timonensis** | Data unavailable | Pro-inflammatory association | Literature-supported |
-| **Eubacterium rectale** | Data unavailable | Neuroprotective / SCFA Producer | Literature-supported |
-| **Faecalibacterium prausnitzii** | Data unavailable | Anti-inflammatory commensal | Literature-supported |
+| Taxon Name | Observed Abundance |
+| :--- | :---: |
+${['Phocaeicola dorei', 'Neglecta timonensis', 'Eubacterium rectale', 'Faecalibacterium prausnitzii'].map((name) => `| **${name}** | ${abundance(name)} |`).join('\n')}
 
 *INTERPRETATION NOTE: Microbial taxa are reported as associations within the multi-omic evidence framework and should not be interpreted as independent mono-causal drivers of Alzheimer's disease.*
 
 ---
 
 ## 7. Alpha & Beta Ecological Diversity Analysis
-- **Shannon Diversity Index (H'):** Not reported in cohort
-  - *Ecological Interpretation:* Quantifies species richness and equitable abundance distribution. Cohort benchmark investigations demonstrate that reduced alpha diversity associates with depletion of keystone butyrate synthesizers and accelerated physiological frailty.
-- **Beta Diversity (Bray-Curtis):** Not reported in cohort
-  - *Ecological Interpretation:* Evaluates compositional divergence from reference cohort centroids.
+- Diversity indices are not included in this export. See the ADAM workflow page for values computed from the sample.
 
 ---
 
 ## 7b. Longitudinal AD Risk Trajectory
 - **Subject Identifier:** ${sampleData.study_id || 'Retrospective Cohort Subject'}
-- **Current Study Day:** Day ${sampleData.day ?? 0}
+- **Current Study Day:** Day ${orMissing(sampleData.day)}
 - **Trajectory Status:** RESEARCH_ONLY
-- **Model Engine:** ADAM-1 XGBoost (Optuna Hyperparameter Tuned) / Schema adam_v1_1044
+- **Model Engine:** ADAM-1 XGBoost / Schema adam_v1_1044
 - **Longitudinal Disclaimer:** "This analysis is intended for research purposes only. The reported trajectory represents model-estimated AD-associated risk across observed longitudinal samples and should not be interpreted as a clinical diagnosis or validated prediction of future disease onset."
 
 ---
@@ -334,18 +327,24 @@ ${(airaAnalysis?.citations?.length > 0 ? airaAnalysis.citations : literatureArti
 ---
 
 ## 10. AIRA Multi-Agent Collaborative Analysis
-- **01 Computational Agent:** Quantitative evaluation confirms primary XGBoost inference across 1,044 multi-omic features.
-- **02 Summarization Agent:** Synthesized peer-reviewed findings linking mucosal barrier disruption and systemic endotoxemia with neuroinflammatory cascades.
-- **03 Classification Agent:** Integrated model prediction with host covariates, isolating protective nutritional status from frailty vulnerability.
-- **04 Final AIRA Consensus:** ${airaAnalysis?.final_synthesis || 'Consolidated multi-agent research interpretation generated.'}
+### Computation
+${step('Computation')}
+
+### Literature
+${step('Summarization')}
+
+### Classification
+${step('Classification')}
+
+### Synthesis
+${airaAnalysis?.final_synthesis || 'No synthesis returned.'}
 
 ---
 
 ## 11. Research & Contextual Considerations
-- **A. Observed Biological Data:** 940 sequenced metagenomic species abundances alongside verified host clinical indicators.
-- **B. Model Interpretation:** Mathematical risk calculated via calibrated gradient-boosted decision trees.
-- **C. Literature Context:** Peer-reviewed mechanistic evidence linking gut barrier integrity to neuroinflammation.
-- **D. Research Considerations:** Longitudinal tracking of taxonomic shifts and host frailty trajectory.
+- **Observed data:** 940 species abundances and recorded clinical covariates.
+- **Model:** Uncalibrated gradient-boosted decision trees.
+- **Literature:** Background from other cohorts only.
 - *Notice: No clinical therapy or prescription should be initiated without comprehensive medical evaluation.*
 
 ---
@@ -354,19 +353,14 @@ ${(airaAnalysis?.citations?.length > 0 ? airaAnalysis.citations : literatureArti
 - **Retrospective Cohort Label:** ${alzheimersVal === 1 ? 'Alzheimer\'s Disease Positive (+)' : 'Cognitive Normal (Control -)'}
 - *Label Status:* Retrospective research label. Not used as a clinical diagnosis.
 - **Protocol:** ADAM-1 IEEE Access (2025)
-- **Validation Regime:** 30-Seed Subject-Stratified Cross-Validation (Zero longitudinal leakage)
+- **Evaluation:** Subject-grouped. See the Rigor Suite for recorded results.
 - **Feature Dimension:** 1,044 features (940 microbiome species + clinical covariates)
 - **Cohort Participants:** 335 samples across 102 subjects
-- **Electronic Verification:** Passed (Integrity Checksum Verified)
 
 ---
 
 ## 13. Scientific References
-1. Nagpal R, et al. Gut Microbiota Composition and Its Association with Alzheimer’s Disease Pathology. Front. Cell. Infect. Microbiol. (2021) [PMC8472911].
-2. Marizzoni M, et al. The Gut-Brain Axis in Alzheimer’s Disease: Role of Bacterial Metabolites and Short-Chain Fatty Acids. J. Alzheimers Dis. (2020) [PMC7405781].
-3. ADAM Research Consortium. Machine Learning Identification of Gut Microbiome Biomarkers in Longitudinal Cohorts of Dementia. Nat. Sci. Rep. (2023) [PMC9284102].
-4. Valles-Colomer M, et al. Phocaeicola dorei and Bacterial Lipopolysaccharide Biosynthesis in Neurodegenerative Inflammatory Cascades. Nat. Microbiol. (2021) [PMC8112940].
-5. Alkasir R, et al. Depletion of Anti-Inflammatory Taxa Precedes Amyloid Pathogenesis. Front. Aging Neurosci. (2021) [PMC7893214].
+${literatureArticles.map((article, i) => `${i + 1}. ${formatReference(article)}`).join('\n') || 'The literature index could not be loaded.'}
 `;
 
     const blob = new Blob([reportText], { type: 'text/markdown' });
@@ -452,7 +446,7 @@ ${(airaAnalysis?.citations?.length > 0 ? airaAnalysis.citations : literatureArti
         {[
           { id: 'patient_dossier', label: '🏥 Patient Analytical Dossier' },
           { id: 'executive', label: '📊 Executive Findings Summary' },
-          { id: 'benchmarks', label: '⚡ 30-Experiment Benchmarks' },
+          { id: 'benchmarks', label: '⚡ Model Benchmarks' },
           { id: 'biomarkers', label: '🧬 Global SHAP Biomarkers' },
         ].map((tab) => (
           <button
@@ -636,7 +630,7 @@ ${(airaAnalysis?.citations?.length > 0 ? airaAnalysis.citations : literatureArti
                       <AppendixValidation sampleData={sampleData} />
 
                       {/* Section 14: Scientific References */}
-                      <ScientificReferences />
+                      <ScientificReferences articles={literatureArticles} />
 
                       {/* Section 15: Concluding Research Notice & Electronic Verification Seal */}
                       <div className="pt-4 border-t border-surface-700/60 print:border-slate-300 space-y-3">
@@ -645,8 +639,8 @@ ${(airaAnalysis?.citations?.length > 0 ? airaAnalysis.citations : literatureArti
                           <p className="font-bold text-surface-200 print:text-slate-800">
                             ADAM-1 Enhanced Biomedical Research Platform
                           </p>
-                          <p className="text-emerald-500 dark:text-emerald-400 print:text-emerald-700 font-bold">
-                            ✓ Electronic Verification Passed · Zero Longitudinal Leakage
+                          <p className="text-surface-300 print:text-slate-700 font-bold">
+                            Research use only · Subject-grouped evaluation
                           </p>
                         </div>
                       </div>
@@ -686,8 +680,8 @@ ${(airaAnalysis?.citations?.length > 0 ? airaAnalysis.citations : literatureArti
                 </div>
                 <div className="card-raised p-4 border-teal-500/30 bg-teal-500/10">
                   <p className="text-[10px] text-teal-400 uppercase font-bold">Top Performing Model</p>
-                  <p className="text-xl font-extrabold text-teal-400 mt-1">XGBoost (Optuna)</p>
-                  <p className="text-[11px] text-teal-400 mt-0.5 font-data">Mean AUC: 0.8211 (F1: 0.6509)</p>
+                  <p className="text-xl font-extrabold text-teal-400 mt-1">XGBoost</p>
+                  <p className="text-[11px] text-teal-400 mt-0.5 font-data">Mean AUC: {orMissing(benchmarks?.xgboost?.mean_auc?.toFixed(4))} (F1: {orMissing(benchmarks?.xgboost?.mean_f1?.toFixed(4))})</p>
                 </div>
                 <div className="card-raised p-4 bg-surface-900 border border-surface-700/60">
                   <p className="text-[10px] text-surface-400 uppercase font-bold">Species Profiled</p>
@@ -696,25 +690,25 @@ ${(airaAnalysis?.citations?.length > 0 ? airaAnalysis.citations : literatureArti
                 </div>
                 <div className="card-raised p-4 bg-surface-900 border border-surface-700/60">
                   <p className="text-[10px] text-surface-400 uppercase font-bold">Cross-Validation</p>
-                  <p className="text-xl font-extrabold text-surface-50 mt-1 font-data">30 Experiment Seeds</p>
-                  <p className="text-[11px] text-surface-400 mt-0.5">Zero Subject Leakage</p>
+                  <p className="text-xl font-extrabold text-surface-50 mt-1 font-data">30 Recorded Runs</p>
+                  <p className="text-[11px] text-surface-400 mt-0.5">10 per model, subject-grouped</p>
                 </div>
               </div>
 
               <div className="card-raised p-6 bg-surface-900 border border-surface-700/60 space-y-4 shadow-sm">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-surface-50 flex items-center gap-2">
                   <FileText size={16} className="text-teal-500" />
-                  Key Clinical &amp; Microbiological Insights
+                  Summary of Recorded Results
                 </h2>
                 <div className="space-y-3 text-xs text-surface-300 leading-relaxed">
                   <p>
-                    <strong>1. Model Superiority:</strong> The gradient-boosted decision tree architecture (<strong>XGBoost</strong>) consistently outperformed Random Forest and Logistic Regression baselines across the 30-experiment cross-validation regime, achieving a mean ROC-AUC of <strong className="font-data">0.8211</strong>.
+                    <strong>1. Model comparison:</strong> XGBoost had the highest mean AUROC in 10 recorded runs per model. The runs reuse the same 102 subjects, so this is a descriptive ranking, not proof of superiority.
                   </p>
                   <p>
-                    <strong>2. Gut Microbiome Dysbiosis:</strong> TreeSHAP feature attribution confirmed that specific gut microbiome species, particularly <strong className="text-teal-400">Phocaeicola dorei</strong>, <strong className="text-teal-400">Neglecta timonensis</strong>, and <strong className="text-teal-400">Eubacterium rectale</strong>, are strong drivers of Alzheimer's Disease risk probability.
+                    <strong>2. Species contributions:</strong> TreeSHAP ranks species such as <em>Phocaeicola dorei</em> and <em>Neglecta timonensis</em> among the larger contributors to the model score. No species association survived multiplicity correction in the Causal Audit Lab.
                   </p>
                   <p>
-                    <strong>3. Multi-Omic Interaction:</strong> Clinical comorbidities, including the <em>Clinical Frailty Scale</em> and <em>Malnutrition Indicator Score</em>, provide additive predictive power when integrated alongside metagenomic relative abundances.
+                    <strong>3. Clinical covariates:</strong> Frailty and malnutrition scores also rank highly. Predictive contribution does not establish a mechanism.
                   </p>
                 </div>
               </div>
@@ -728,7 +722,7 @@ ${(airaAnalysis?.citations?.length > 0 ? airaAnalysis.citations : literatureArti
             <div className="card-raised p-6 bg-surface-900 border border-surface-700/60 space-y-4 shadow-sm">
               <h2 className="text-sm font-bold uppercase tracking-wider text-surface-50 flex items-center gap-2">
                 <Cpu size={16} className="text-teal-500" />
-                Cross-Model Benchmark Comparison (30 Seeds)
+                Cross-Model Benchmark Comparison (10 Runs per Model)
               </h2>
 
               <ResponsiveTable>

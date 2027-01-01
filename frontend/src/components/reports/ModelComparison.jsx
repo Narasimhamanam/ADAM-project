@@ -1,5 +1,6 @@
 import React from 'react';
-import { Cpu, CheckCircle2 } from 'lucide-react';
+import { describeRisk } from './reportValues';
+import { Cpu } from 'lucide-react';
 import ResponsiveTable from '../ui/ResponsiveTable';
 
 export default function ModelComparison({ modelPredictions }) {
@@ -7,17 +8,13 @@ export default function ModelComparison({ modelPredictions }) {
     {
       name: 'XGBoost Classifier',
       data: modelPredictions?.xgboost,
-      defaultProba: '6.0%',
-      defaultLabel: 'Low Risk',
       role: 'Primary Model',
-      optimization: 'Optuna Hyperparameter Tuned',
+      optimization: '100 Trees, Depth 6',
       isPrimary: true,
     },
     {
       name: 'Random Forest Classifier',
       data: modelPredictions?.randomforest,
-      defaultProba: '21.2%',
-      defaultLabel: 'Low Risk',
       role: 'Ensemble Baseline',
       optimization: '100 Estimators (Bagging)',
       isPrimary: false,
@@ -25,8 +22,6 @@ export default function ModelComparison({ modelPredictions }) {
     {
       name: 'Logistic Regression',
       data: modelPredictions?.logisticregression,
-      defaultProba: '9.8%',
-      defaultLabel: 'Low Risk',
       role: 'Standardized Baseline',
       optimization: 'L2 Regularized (LibLinear)',
       isPrimary: false,
@@ -43,7 +38,7 @@ export default function ModelComparison({ modelPredictions }) {
           </h2>
         </div>
         <span className="text-[11px] text-surface-400 print:text-slate-500 font-mono">
-          30-Seed Cross-Validated Suite
+          Same sample, three models
         </span>
       </div>
 
@@ -60,12 +55,10 @@ export default function ModelComparison({ modelPredictions }) {
           </thead>
           <tbody className="divide-y divide-surface-700/60 bg-surface-850/40 print:bg-white print:divide-slate-200">
             {models.map((m, idx) => {
-              const probaNum = m.data?.alzheimers_risk_probability !== undefined && m.data?.alzheimers_risk_probability !== null
-                ? m.data.alzheimers_risk_probability * 100
-                : parseFloat(m.defaultProba);
-              const probaStr = `${probaNum.toFixed(1)}%`;
-              const label = m.data?.risk_level || m.defaultLabel;
-              const isHigh = probaNum >= 50;
+              const risk = describeRisk(m.data);
+              const isHigh = risk.isHigh;
+              const barWidth = risk.available ? m.data.alzheimers_risk_probability * 100 : 0;
+              const label = risk.available ? m.data.risk_level : 'Unavailable';
 
               return (
                 <tr key={idx} className={m.isPrimary ? 'bg-teal-500/5 print:bg-teal-50/40' : ''}>
@@ -80,7 +73,7 @@ export default function ModelComparison({ modelPredictions }) {
                     <span className="text-surface-400 print:text-slate-500 block text-[10px]">{m.optimization}</span>
                   </td>
                   <td className="p-3 print:p-2 font-mono font-extrabold text-surface-50 print:text-slate-900 text-center text-sm">
-                    {probaStr}
+                    {risk.percent}
                   </td>
                   <td className="p-3 print:p-2 min-w-[130px]">
                     <div className="space-y-1">
@@ -93,7 +86,7 @@ export default function ModelComparison({ modelPredictions }) {
                             isHigh ? 'prob-bar-fill-amber bg-amber-500' : 'prob-bar-fill-teal bg-teal-500'
                           }`}
                           style={{
-                            width: `${Math.min(Math.max(probaNum, 4), 100)}%`,
+                            width: `${barWidth}%`,
                             height: '8px',
                             backgroundColor: isHigh ? '#d97706' : '#0f766e',
                             WebkitPrintColorAdjust: 'exact',
@@ -110,7 +103,9 @@ export default function ModelComparison({ modelPredictions }) {
                   </td>
                   <td className="p-3">
                     <span className={`inline-block px-2.5 py-0.5 rounded text-[10px] font-bold ${
-                      isHigh
+                      !risk.available
+                        ? 'bg-surface-800 text-surface-400 border border-surface-700'
+                        : isHigh
                         ? 'bg-amber-500/15 text-amber-500 border border-amber-500/30 print:bg-amber-50 print:text-amber-800 print:border-amber-300'
                         : 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 print:bg-emerald-50 print:text-emerald-800 print:border-emerald-300'
                     }`}>

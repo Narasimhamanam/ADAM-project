@@ -1,4 +1,5 @@
 import React from 'react';
+import { describeRisk } from './reportValues';
 import { Cpu, BookOpen, Scale, Sparkles, ArrowDown, CheckCircle2, ShieldAlert } from 'lucide-react';
 
 // Utility to clean any stray markdown tokens like **, ***, ###
@@ -12,52 +13,21 @@ function cleanText(text) {
     .trim();
 }
 
-export default function AiraMultiAgentWorkflow({ airaAnalysis, predictionData, sampleData }) {
-  const proba = predictionData?.alzheimers_risk_probability !== undefined && predictionData?.alzheimers_risk_probability !== null
-    ? (predictionData.alzheimers_risk_probability * 100).toFixed(1)
-    : '6.0';
-  const isHighRisk = Number(proba) >= 50;
-  const assessmentLabel = isHighRisk ? 'ELEVATED MODEL-PREDICTED RISK' : 'LOW MODEL-PREDICTED RISK';
+export default function AiraMultiAgentWorkflow({ airaAnalysis, predictionData }) {
+  const risk = describeRisk(predictionData);
+  const isHighRisk = risk.isHigh;
 
-  // Extract structured agent traces or provide verified defaults
+  // Agent traces from the API. A missing trace is reported as missing.
   const trace = airaAnalysis?.thought_trace || [];
   const compTrace = trace.find((t) => t.agent?.includes('Computation'));
   const summTrace = trace.find((t) => t.agent?.includes('Summarization'));
   const classTrace = trace.find((t) => t.agent?.includes('Classification'));
 
-  // Fallback or cleaned text
-  const compSummary = compTrace?.result ? cleanText(compTrace.result) : (
-    `Primary Model: XGBoost (Optuna Hyperparameter Tuned)\n` +
-    `Model Prediction: ${proba}% risk probability across 1,044 multi-omic features.\n` +
-    `Cohort Benchmark: Mean ROC-AUC 0.8211 ± 0.061, Mean F1 0.6509 across 30 experiment seeds.\n` +
-    `Dataset Context: 335 samples across 102 subjects (940 species relative abundances).`
-  );
-
-  const summSummary = summTrace?.result ? cleanText(summTrace.result) : (
-    `Clinical Context: Host frailty and nutritional reserve modulate intestinal barrier vulnerability.\n` +
-    `Microbiome Context: Pro-inflammatory pathobionts (P. dorei) contrast with depleted neuroprotective SCFA producers (E. rectale).\n` +
-    `Literature Context: Peer-reviewed findings associate systemic endotoxemia and SCFA depletion with accelerated neuroinflammation.\n` +
-    `Evidence Synthesis: Microbial associations reflect multi-omic network interactions rather than isolated mono-causal drivers.`
-  );
-
-  const classSummary = classTrace?.result ? cleanText(classTrace.result) : (
-    `Model-Informed Assessment: ${assessmentLabel} (XGBoost Probability: ${proba}%).\n` +
-    `Supporting Evidence: Stable nutritional score (1) and absence of acute pathobiont blooms.\n` +
-    `Counter-Evidence: Host Clinical Frailty Scale (7/9) presents contextual physiological vulnerability.\n` +
-    `Final Determination: Calibrated low-risk research determination integrating clinical covariates and multi-omic taxonomic features.`
-  );
-
-  const finalConsensus = airaAnalysis?.final_synthesis ? cleanText(airaAnalysis.final_synthesis) : (
-    `Multimodal multi-agent consensus for sample ${sampleData?.sample_id || 'FB100'} integrates quantitative machine learning inference ` +
-    `with mechanistic literature and patient-specific host covariates. The primary gradient-boosted classifier (XGBoost) ` +
-    `yields a predicted risk probability of ${proba}%, classifying this profile as ${assessmentLabel.toLowerCase()}. ` +
-    `TreeSHAP explainability indicates that nutritional stability and the absence of acute pathobiont blooms exert protective, ` +
-    `risk-decreasing contributions to model prediction. While host frailty is elevated at CFS 7/9, multi-agent evaluation ` +
-    `interprets this as a contextual host vulnerability rather than an autonomous diagnostic determinant. ` +
-    `Retrieved scientific literature corroborates that maintaining mucosal barrier integrity and supporting short-chain fatty acid ` +
-    `homeostasis align with lower predicted neurodegenerative risk. All findings reflect research-use algorithmic associations and ` +
-    `do not constitute a clinical diagnosis.`
-  );
+  const missing = 'No output was returned by this step.';
+  const compSummary = cleanText(compTrace?.result) || missing;
+  const summSummary = cleanText(summTrace?.result) || missing;
+  const classSummary = cleanText(classTrace?.result) || missing;
+  const finalConsensus = cleanText(airaAnalysis?.final_synthesis) || 'No AIRA synthesis was returned for this sample.';
 
   return (
     <section className="space-y-4 print:space-y-3">
@@ -165,12 +135,12 @@ export default function AiraMultiAgentWorkflow({ airaAnalysis, predictionData, s
         <div className="space-y-2">
           <div className="flex items-baseline justify-between flex-wrap gap-2">
             <span className={`text-base font-black ${
-              isHighRisk ? 'text-amber-500 dark:text-amber-400 print:text-amber-700' : 'text-emerald-500 dark:text-emerald-400 print:text-emerald-700'
+              !risk.available ? 'text-surface-400' : isHighRisk ? 'text-amber-500 dark:text-amber-400 print:text-amber-700' : 'text-emerald-500 dark:text-emerald-400 print:text-emerald-700'
             }`}>
-              {assessmentLabel}
+              {risk.label}
             </span>
             <span className="text-xs font-mono text-surface-300 print:text-slate-700">
-              XGBoost Probability: <strong className="text-surface-100 print:text-slate-900 text-sm font-extrabold">{proba}%</strong>
+              XGBoost Probability: <strong className="text-surface-100 print:text-slate-900 text-sm font-extrabold">{risk.percent}</strong>
             </span>
           </div>
 

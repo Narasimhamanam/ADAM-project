@@ -3,6 +3,7 @@
  * and SHAP-stability results, rendered from the reproducible backend artifact
  * (python -m app.research.rigor). Nothing on this page is computed in the browser.
  */
+import { Link } from 'react-router-dom'
 import React, { useEffect, useState } from 'react'
 import { Scale, ShieldAlert, Target, Layers, Shuffle, Info } from 'lucide-react'
 import { fetchRigorReport } from '../api/client'
@@ -71,6 +72,7 @@ export default function RigorSuite() {
     <div className="space-y-6 animate-fade-in">
       <header>
         <h1 className="text-2xl font-bold text-surface-50 flex items-center gap-2"><Scale size={22} /> Rigor Suite</h1>
+        <Link className="text-accent-400" to="/causal">Compare medication proxy ablations →</Link>
         <p className="text-sm text-surface-400 mt-1">
           {pv.n_samples} samples · {pv.n_subjects} subjects · {pv.n_features} features. Internal cohort metrics and external transfer results are labeled separately.
         </p>
