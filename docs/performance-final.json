@@ -1,0 +1,163 @@
+{
+  "measured": "2027-01-01",
+  "lighthouse": "lighthouse@13.9.1",
+  "form": "mobile",
+  "apiDelayMs": 300,
+  "note": "Local production build on one machine, not the deployed site.",
+  "pages": {
+    "overview": {
+      "runs": 3,
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 773,
+      "largestContentMs": 1973,
+      "layoutShift": 0,
+      "downloadKb": 122
+    },
+    "patients": {
+      "runs": 3,
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 775,
+      "largestContentMs": 2125,
+      "layoutShift": 0.045,
+      "downloadKb": 135
+    },
+    "patients?participant=CH1-011": {
+      "runs": 1,
+      "performance": 98,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 63,
+      "firstContentMs": 771,
+      "largestContentMs": 2306,
+      "layoutShift": 0.043,
+      "downloadKb": 154
+    },
+    "patients/compare": {
+      "runs": 1,
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 776,
+      "largestContentMs": 1976,
+      "layoutShift": 0,
+      "downloadKb": 120
+    },
+    "analyze": {
+      "runs": 3,
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 783,
+      "largestContentMs": 2133,
+      "layoutShift": 0,
+      "downloadKb": 127
+    },
+    "reports": {
+      "runs": 1,
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 774,
+      "largestContentMs": 2124,
+      "layoutShift": 0,
+      "downloadKb": 140
+    },
+    "evidence/reliability": {
+      "runs": 1,
+      "performance": 98,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 781,
+      "largestContentMs": 2131,
+      "layoutShift": 0,
+      "downloadKb": 143
+    },
+    "evidence/medicines": {
+      "runs": 3,
+      "performance": 98,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 782,
+      "largestContentMs": 2132,
+      "layoutShift": 0,
+      "downloadKb": 134
+    },
+    "evidence/published": {
+      "runs": 1,
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 780,
+      "largestContentMs": 1830,
+      "layoutShift": 0,
+      "downloadKb": 120
+    },
+    "evidence/cohorts": {
+      "runs": 1,
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 789,
+      "largestContentMs": 1989,
+      "layoutShift": 0,
+      "downloadKb": 124
+    },
+    "evidence/datasets": {
+      "runs": 1,
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 786,
+      "largestContentMs": 1986,
+      "layoutShift": 0,
+      "downloadKb": 122
+    },
+    "assistant": {
+      "runs": 1,
+      "performance": 99,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 791,
+      "largestContentMs": 2001,
+      "layoutShift": 0,
+      "downloadKb": 124
+    },
+    "glossary": {
+      "runs": 1,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 799,
+      "largestContentMs": 1849,
+      "layoutShift": 0,
+      "downloadKb": 116
+    },
+    "settings": {
+      "runs": 1,
+      "performance": 100,
+      "accessibility": 100,
+      "bestPractices": 100,
+      "seo": 100,
+      "firstContentMs": 824,
+      "largestContentMs": 1874,
+      "layoutShift": 0.006,
+      "downloadKb": 117
+    }
+  }
+}

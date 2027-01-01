@@ -129,6 +129,7 @@ jobs:
           node frontend/scripts/test_website.mjs
           node frontend/scripts/check_pages.mjs
           node frontend/scripts/contrast.mjs
+          node frontend/scripts/check_visual.mjs
           geckodriver --port 4444 > geckodriver.log 2>&1 &
           GECKO_PID=$!
           sleep 2
@@ -142,6 +143,13 @@ jobs:
           python scripts/evidence/seed_browser_snapshot.py "$SNAPSHOT_DIR"
           start_api AIRA_READ_DSN="$AIRA_IMPORT_DSN" AIRA_INDEX_VERSION=smoke-synthetic-v1
           AIRA_BROWSER_CASE=snapshot node frontend/scripts/test_website.mjs
+      - name: Keep pictures of pages that look different
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: different-pages
+          path: frontend/visual/different
+          if-no-files-found: ignore
   manuscript:
     runs-on: ubuntu-latest
     steps:

@@ -2,7 +2,9 @@
 
 **AI-Powered Alzheimer's Disease and Microbiome Research Platform**
 
-**Live Demo:** [https://adam-enhanced-frontend.onrender.com/patients](https://adam-enhanced-frontend.onrender.com/patients)
+**Live Demo:** [https://adam-enhanced-frontend.onrender.com](https://adam-enhanced-frontend.onrender.com)
+
+![The Overview page in the dark theme](frontend/visual/overview-laptop-dark.png)
 
 ---
 
@@ -181,24 +183,24 @@ Full interactive API docs: `http://localhost:8000/docs` (Swagger UI)
 
 ---
 
-## Application Pages & Phase Status
+## Application Pages
 
-| Page | Route | Status | Phase |
-| --- | --- | --- | --- |
-| Dashboard | `/dashboard` | ✅ Complete | Phase 1 |
-| Settings | `/settings` | ✅ Complete | Phase 1 |
-| Dataset Explorer | `/datasets` | ✅ Complete | Phase 2 |
-| Alzheimer Analysis | `/alzheimer` | ✅ Complete | Phase 3 |
-| Risk Trajectory | `/trajectory` | ✅ Complete | Phase 3 |
-| ML Risk Prediction | `/ml` | ✅ Complete | Phase 3 |
-| Model Comparison | `/models` | ✅ Complete | Phase 3 |
-| SHAP Explainability | `/shap` | ✅ Complete | Phase 3 |
-| Reports & PDF | `/reports` | ✅ Complete | Phase 3 |
-| Research Assistant | `/assistant` | ✅ Complete | Phase 4 |
-| Literature / RAG | `/literature` | ✅ Complete | Phase 4 |
-| AI Agents | `/agents` | ✅ Complete | Phase 4 |
-| Rigor Suite | `/rigor` | ✅ Complete | Research |
-| Causal Audit Lab | `/causal` | ✅ Complete | Research |
+| Group | Page | Route |
+| --- | --- | --- |
+| Overview | The main result with its limits | `/overview` |
+| Participants | Records | `/patients` |
+| Participants | Compare | `/patients/compare` |
+| Participants | Run a model | `/analyze` |
+| Participants | Reports | `/reports` |
+| Evidence | Reliability | `/evidence/reliability` |
+| Evidence | Medicines and causes | `/evidence/medicines` |
+| Evidence | Published research | `/evidence/published` |
+| Evidence | Other cohorts | `/evidence/cohorts` |
+| Evidence | Datasets | `/evidence/datasets` |
+| AIRA | Ask the literature | `/assistant` |
+| Everywhere | Settings, and what the terms mean | `/settings`, `/glossary` |
+
+Addresses from earlier versions, such as `/rigor` and `/causal`, open the page that replaced them.
 
 ---
 
@@ -210,7 +212,7 @@ Run the backend tests from `backend/` after installing `requirements-dev.txt`:
 python -m pytest tests -q
 ```
 
-From `frontend/`, run `npm ci`, `npm run lint`, `npm run build` and `npm test`. With the site and API running, `node scripts/test_website.mjs`, `node scripts/check_pages.mjs` and `node scripts/contrast.mjs` check it in a browser. If you only need the application build, set `PUPPETEER_SKIP_DOWNLOAD=true` before installing dependencies. To check a running deployment, confirm `GET /api/health` reports both `status: healthy` and `database: connected`. Set `CORS_ORIGINS` to the actual frontend origin when deploying.
+From `frontend/`, run `npm ci`, `npm run lint`, `npm run build` and `npm test`. With the site and API running, `node scripts/test_website.mjs`, `node scripts/check_pages.mjs`, `node scripts/contrast.mjs` and `node scripts/check_visual.mjs` check it in a browser. The last one compares pages with the pictures in `frontend/visual/`; after an intended design change, run it with `--update` and review the new pictures. If you only need the application build, set `PUPPETEER_SKIP_DOWNLOAD=true` before installing dependencies. To check a running deployment, confirm `GET /api/health` reports both `status: healthy` and `database: connected`. Set `CORS_ORIGINS` to the actual frontend origin when deploying.
 
 Ingestion, training and data-request updates need an `X-Admin-Token` header that matches `ADMIN_TOKEN` on the server. See [the redesign notes](docs/REDESIGN.md) for the access rules, request limits and speed baseline.
 

@@ -12,7 +12,7 @@ The approved direction is **Slide glass**: glass for navigation and overlays, so
 | 5 | Features | Done |
 | 6 | Mobile and accessibility | Done |
 | 7 | Backend | Done |
-| 8 | Testing and final polish | Not started |
+| 8 | Testing and final polish | Done |
 
 The phases up to 2 kept the old pages. Phase 3 replaced them.
 
@@ -40,10 +40,45 @@ npm run build
 node scripts/measure.mjs --pages overview,patients,evidence/medicines --runs 3
 ```
 
-Set `CHROME_PATH` if Chrome is not installed in a standard place. `--check` compares the result with `frontend/performance-budget.json` and fails if a page is worse. CI runs it on four pages. The budget covers only accessibility, best practices, SEO and download size, because speed scores vary on shared CI machines. Tighten it at the end of each phase.
+Set `CHROME_PATH` if Chrome is not installed in a standard place. `--check` compares the result with `frontend/performance-budget.json` and fails if a page is worse. CI runs it on four pages. The budget covers only accessibility, best practices, SEO and download size, because speed scores vary on shared CI machines. Tighten it when the site improves.
+
+## Results
+
+The same Lighthouse version, settings and delay as the baseline, on 1 January 2027. Medians where there is more than one run. Raw numbers: [performance-final.json](performance-final.json).
+
+| Page | Performance | Accessibility | SEO | Largest content | Layout shift | Download | Runs |
+|---|---|---|---|---|---|---|---|
+| Overview | 99 | 100 | 100 | 1.97 s | 0.00 | 122 KB | 3 |
+| Participants | 99 | 100 | 100 | 2.12 s | 0.04 | 135 KB | 3 |
+| One participant's record | 98 | 100 | 63 | 2.31 s | 0.04 | 154 KB | 1 |
+| Compare | 99 | 100 | 100 | 1.98 s | 0.00 | 120 KB | 1 |
+| Run a model | 99 | 100 | 100 | 2.13 s | 0.00 | 127 KB | 3 |
+| Reports | 99 | 100 | 100 | 2.12 s | 0.00 | 140 KB | 1 |
+| Reliability | 98 | 100 | 100 | 2.13 s | 0.00 | 143 KB | 1 |
+| Medicines and causes | 98 | 100 | 100 | 2.13 s | 0.00 | 134 KB | 3 |
+| Published research | 99 | 100 | 100 | 1.83 s | 0.00 | 120 KB | 1 |
+| Other cohorts | 99 | 100 | 100 | 1.99 s | 0.00 | 124 KB | 1 |
+| Datasets | 99 | 100 | 100 | 1.99 s | 0.00 | 122 KB | 1 |
+| AIRA | 99 | 100 | 100 | 2.00 s | 0.00 | 124 KB | 1 |
+| Glossary | 100 | 100 | 100 | 1.85 s | 0.00 | 116 KB | 1 |
+| Settings | 100 | 100 | 100 | 1.87 s | 0.01 | 117 KB | 1 |
+
+Every page scores 100 for best practices. One participant's record scores 63 for SEO on purpose: `robots.txt` keeps single records out of search engines.
+
+| Target | Result | Met |
+|---|---|---|
+| Lighthouse 95 or more in every category | 98 to 100, except SEO on a participant's record, as explained above | Yes, with that exception |
+| Largest content under 2.5 s | 1.83 to 2.31 s | Yes |
+| Reaction to a tap or key under 200 ms | 112 ms at most in ten flows over two runs, with the processor slowed four times (`scripts/measure_interactions.mjs`) | Yes, in the lab |
+| Layout shift under 0.1 | 0.045 at most | Yes |
+| 60 frames a second during page changes | Phone width: 60. At 1,440 px: 35 to 44 on average, without a graphics card and with the processor slowed four times | Phone width yes. Desktop not shown |
+| No paid service | None added | Yes |
+
+Not checked: the deployed site, which could not be reached from the development machine; real phones; Safari itself (only its engine, in WebKitGTK); screen readers; AIRA with a language-model key. After deployment, run [PageSpeed Insights](https://pagespeed.web.dev/) on the live address and compare.
 
 ## How the site loads
 
+- **A page opened by its address** asks for its own files together with the main script. The build lists them in the HTML (`frontend/build/early-files.js`). This cut the largest content by 0.2 to 0.5 seconds on Medicines, Overview and a participant's record.
 - **Pages** load when opened, and start loading when someone points at their link (`frontend/src/pages/index.js`).
 - **Recorded results** (rigor, nested comparison, causal audit, published directions, datasets, integrity counts) ship with the site in `frontend/src/data/`, so they work while the server sleeps. After changing a research artifact, run `python -m app.research.export_recorded` from `backend/`. `tests/test_recorded_results.py` fails if the files differ from the API, or if they name a sample or participant.
 - **Participant records** come only from the API. All reads are defined in `frontend/src/api/queries.js` and shared between pages for the visit.
@@ -87,7 +122,7 @@ Every movement answers something the visitor did or something that arrived. Peop
 
 The old page stays until the next one is complete, and a thin line appears under the header if that takes longer than 0.3 seconds. Back returns to the same place on the page.
 
-Frame times were measured in a test browser without a graphics card, with the processor slowed four times. At phone width every page change held 16.7 ms a frame (60 a second). At 1,440 px it averaged 27 to 31 ms, because that browser draws without a graphics card. Desktop smoothness on real hardware has not been measured.
+Frame times were measured in a test browser without a graphics card, with the processor slowed four times. At phone width every page change held 16.7 ms a frame (60 a second). At 1,440 px it averaged 23 to 31 ms, because that browser draws without a graphics card. Desktop smoothness on real hardware has not been measured.
 
 ## Features
 
@@ -133,6 +168,20 @@ Measured on Linux with Python 3.11, one worker, `VmRSS` of the server process:
 - **A participant's record is half the size before compression.** `include_visits=false` leaves out `visits`, which repeats `observations`. Without it the reply is as before.
 - **Routes only handle requests.** Shared work is in `app/rag/answering.py`, `app/ml/predict_service.py` and `app/research/saved_reports.py`. A test stops other modules from importing a route.
 - **`requirements.txt` is what the server needs.** `requirements-dev.txt` adds the test tools and Optuna, which only the repeated-split analysis uses.
+
+## Checks
+
+| Check | What it covers |
+|---|---|
+| `npm test` | Components, pages and the built HTML, with made-up participants |
+| `scripts/test_website.mjs` | Eleven journeys through the real site and API, two of them on a phone |
+| `scripts/check_pages.mjs` | 18 pages at 5 widths: errors, headings, overflow, target size, WCAG 2.2 A and AA rules |
+| `scripts/contrast.mjs` | Every piece of text against the pixels behind it, in both themes |
+| `scripts/check_visual.mjs` | Eight pages against the pictures in `frontend/visual/`, on a phone in light and a laptop in dark. A shift of 4 px fails it |
+| `scripts/check_browsers.mjs` | The same pages in Firefox, and in WebKit by hand |
+| `scripts/measure.mjs --check` | Accessibility, best practices, SEO, layout shift and download size |
+
+All but WebKit run in CI. Link previews use `frontend/public/share.png`, which `scripts/share_image.mjs` draws from the site.
 
 ## Access rules
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## Redesign phase 8: testing and final polish
+
+| Finding | Resolution |
+| --- | --- |
+| A page opened by its address learned about its own files one round trip late. | List each page's files in the built HTML. |
+| Search engines found no valid `robots.txt`, and could list single participants' records. | Add one that leaves pages open and keeps records out. |
+| A shared link had no picture, and its description named the tools behind the site. | Add a picture and describe the site in plain words. |
+| A change in one place could move another page unnoticed. | Compare eight pages with saved pictures in CI. |
+| Charts, measurements and score breakdowns had no tests of their own. | Test them with made-up participants. |
+| The README listed pages that no longer exist. | List the current ones. |
+
 ## Redesign phase 7: backend
 
 | Finding | Resolution |

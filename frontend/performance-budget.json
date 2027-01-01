@@ -1,4 +1,4 @@
 {
-  "minimum": { "accessibility": 100, "bestPractices": 100, "seo": 91 },
+  "minimum": { "accessibility": 100, "bestPractices": 100, "seo": 100 },
   "maximum": { "downloadKb": 145, "layoutShift": 0.1 }
 }
