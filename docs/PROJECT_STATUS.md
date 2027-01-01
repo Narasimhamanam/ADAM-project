@@ -36,7 +36,7 @@ Phase entries below are historical. Test counts and features reflect each phase 
 
 ## Phase 4: Literature Retrieval & RAG / AI Agents (AIRA)
 **Status**: ✅ COMPLETE & VERIFIED
-- **Literature Store**: Curated corpus of 6 PubMed indexed studies covering the gut-brain axis, *P. dorei*, short-chain fatty acids (butyrate), and multi-omics machine learning.
+- **Literature search**: PubMed snapshot of the four ADAM topics, or live PubMed search (see `docs/AIRA_INDEX_RELEASE.md`). The six bundled summaries remain for tests and as the agents' fallback.
 - **Semantic Vector Engine**: High-performance cosine similarity retrieval with TF-IDF indexing.
 - **Provider-Independent LLM Integration**: Multi-provider client with Groq (`groq/compound-mini` default), OpenAI, and local biomedical heuristic engine fallback.
 - **AIRA Multi-Agent Architecture**: 3 specialized research agents:

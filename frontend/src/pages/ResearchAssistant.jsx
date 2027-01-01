@@ -13,6 +13,15 @@ function citationReference(source) {
   return { label: source.source_id ?? 'Identifier unavailable' }
 }
 
+function searchedText({ index_version, index_coverage, matching_documents, concepts }) {
+  const n = value => Number(value ?? 0).toLocaleString('en-US')
+  const scope = index_version === 'pubmed-live'
+    ? `Searched PubMed live · ${n(index_coverage?.documents)} papers in scope`
+    : `Evidence index ${index_version} · ${n(index_coverage?.documents)} documents · ${n(index_coverage?.chunks)} chunks`
+  return concepts?.length && matching_documents !== undefined
+    ? `${scope} · ${n(matching_documents)} mention all of: ${concepts.join(', ')}` : scope
+}
+
 function CitationLink({ source, useTitle = false }) {
   const { label, url } = citationReference(source)
   const text = useTitle ? source.title : label
@@ -40,10 +49,11 @@ export default function ResearchAssistant({compact=false}) {
         {chat.active.messages.map(m=><article className={'bubble '+m.role} key={m.id}>
           {m.role==='user'?m.text:m.role==='error'?<><p role="alert">{m.text}</p><button onClick={()=>chat.ask(m.question)}>Retry</button></>:<>
             <div className="answer-title"><OrbIcon size={23}/><strong>AIRA</strong></div>
-            <p>{m.data.answer.split(/(\[\d+\])/).map((part,i)=>/^\[\d+\]$/.test(part)?<a key={i} href={'#src-'+m.id+'-'+part.slice(1,-1)}>{part}</a>:part)}</p>
-            <p>{m.data.explanation}</p>{m.data.index_version && <p>Evidence index {m.data.index_version} · {m.data.index_coverage?.documents} documents · {m.data.index_coverage?.chunks} chunks</p>}{m.data.project_source && <a href={m.data.project_source}>Saved study results</a>}{m.data.context && <p>Record {m.data.context.sample_id} � Study {m.data.context.study_id} � Day {m.data.context.visit_day}</p>}
+            <p className="whitespace-pre-line">{m.data.answer.split(/(\[\d+\])/).map((part,i)=>/^\[\d+\]$/.test(part)?<a key={i} href={'#src-'+m.id+'-'+part.slice(1,-1)}>{part}</a>:part)}</p>
+            {m.data.correction_notice && <p>{m.data.correction_notice}</p>}
+            <p>{m.data.explanation}</p>{m.data.index_version && <p>{searchedText(m.data)}</p>}{m.data.project_source && <a href={m.data.project_source}>Saved study results</a>}{m.data.context && <p>Record {m.data.context.sample_id} · Study {m.data.context.study_id} · Day {m.data.context.visit_day}</p>}
             {m.data.sources.map((s,i)=><details key={`${s.chunk_id ?? s.source_id ?? s.pmid ?? s.doi}-${i}`} id={'src-'+m.id+'-'+(i+1)}><summary>[{i+1}] {s.title}</summary>
-              <p>{s.claim}</p><CitationLink source={s}/>{s.field && <small> · {s.field === 'full_text' ? 'Full-text excerpt' : 'Abstract excerpt'}</small>}<p>Study design: {s.study_type||'unrecorded'} · Sample size: {s.sample_size??'unrecorded'}</p></details>)}
+              {(s.authors || s.journal || s.year) && <p>{[s.authors, s.journal, s.year].filter(Boolean).join(' · ')}</p>}<p>{s.claim}</p><CitationLink source={s}/>{s.field && <small> · {s.field === 'full_text' ? 'Full-text excerpt' : 'Abstract excerpt'}</small>}<p>Study design: {s.study_type||'unrecorded'} · Sample size: {s.sample_size??'unrecorded'}</p></details>)}
             <p><strong>Caveats. </strong>{m.data.caveats}</p><small>{m.data.disclaimer}</small>
             <div className="chat-actions"><button aria-label="Copy answer" onClick={async()=>{try{await navigator.clipboard.writeText([m.data.answer,m.data.explanation,...m.data.sources.map(s=>s.title+' · '+citationReference(s).label),m.data.disclaimer].join('\n'));setCopied(m.id)}catch{setCopied('')}}}><Copy size={15}/>{copied===m.id?'Copied':''}</button>
               <button disabled={chat.busy} aria-label="Regenerate answer" onClick={()=>chat.ask(m.question)}><RefreshCw size={15}/></button>
@@ -58,7 +68,7 @@ export default function ResearchAssistant({compact=false}) {
       <form className="composer" onSubmit={e=>{e.preventDefault();send()}}><textarea ref={area} rows={1} maxLength={500} aria-label="Research question" placeholder="Ask a research question…" value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send()}}}/>
         {chat.busy?<button type="button" aria-label="Stop" onClick={chat.stop}><Square size={17}/></button>:<button disabled={!draft.trim()} aria-label="Send"><Send size={17}/></button>}
         <button type="button" aria-label="Scroll to latest" onClick={()=>{follow.current=true;log.current.scrollTop=log.current.scrollHeight}}><ArrowDown size={16}/></button></form>
-      <small>Research use only, not a medical device.</small>
+      <small>Research use only, not a medical device. Key terms from your question may be sent to PubMed, so leave out personal details.</small>
     </section>
     {!compact && <aside className="card evidence-list"><h2>Evidence</h2>{sources.length?sources.map((s,i)=><p key={`${s.chunk_id ?? s.source_id ?? s.pmid ?? s.doi}-${i}`}><CitationLink source={s} useTitle/></p>):<p>Sources appear with a supported answer.</p>}</aside>}
   </div>

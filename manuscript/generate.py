@@ -9,6 +9,10 @@ import numpy as np
 
 root = Path(__file__).resolve().parent
 import sys
+if sys.argv[1:] == ["--literature-only"]:
+    from literature_table import generate
+    generate(root)
+    raise SystemExit(0)
 if sys.argv[1:] == ["--causal-only"]:
     from causal_table import generate
     generate(root)

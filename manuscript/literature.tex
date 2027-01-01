@@ -1,0 +1,27 @@
+The corpus holds 285,151 PubMed records with abstracts entered by 2024-10-31 (topic matches, overlapping: Alzheimer's disease 202,543; Gut microbiome 79,414; Gut-brain axis 6,989; Immunosenescence 3,376). 531 retracted articles or notices were excluded. It was harvested for this study and is not the ADAM-1 archive of 76,751 publications.
+
+\begin{table}
+\caption{Known-item retrieval over 285,151 abstracts, 500 author-written title questions, titles hidden. Brackets: question-level bootstrap 95\% intervals.}\label{tab:retrieval}
+\centering\small\begin{tabular}{lrrrr}\toprule
+Method & Recall@1 & Recall@10 & Recall@20 & MRR@20 \\ \midrule
+All words required & 0.094 & 0.116 [0.088, 0.142] & 0.122 & 0.102 \\
+Concepts and synonyms & 0.338 & 0.536 [0.492, 0.578] & 0.568 & 0.402 \\
+Concepts, synonyms, sentence evidence & 0.354 & 0.530 [0.484, 0.572] & 0.550 & 0.412 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}
+\caption{Published direction in disease and participant-level direction in this cohort, for genera with at least 3 papers. Rank-biserial correlation is positive when abundance is higher in Alzheimer's disease; $p$ is nominal (Mann--Whitney).}\label{tab:concordance}
+\centering\small\begin{tabular}{lrrrrl}\toprule
+Genus & Higher & Lower & Rank-biserial & $p$ & Same direction \\ \midrule
+\textit{Bifidobacterium} & 3 & 3 & -0.065 & 0.584 & no majority \\
+\textit{Ruminococcus} & 2 & 3 & -0.161 & 0.176 & yes \\
+\textit{Bacteroides} & 1 & 3 & 0.154 & 0.197 & no \\
+\textit{Faecalibacterium} & 1 & 3 & -0.359 & 0.001 & yes \\
+\textit{Veillonella} & 1 & 3 & -0.030 & 0.758 & yes \\
+\textit{Blautia} & 2 & 1 & -0.236 & 0.047 & no \\
+\textit{Escherichia} & 3 & 0 & -0.193 & 0.101 & no \\
+\textit{Lactobacillus} & 2 & 1 & 0.063 & 0.550 & yes \\
+\textit{Prevotella} & 3 & 0 & 0.044 & 0.577 & yes \\
+\bottomrule\end{tabular}\end{table}
+
+Of 580 eligible abstracts, 31 stated a usable direction, giving 77 paper--genus votes. The cohort matched the majority published direction for 5 of 8 genera (Wilson 95\% interval 0.31--0.86; exact binomial $p=0.73$ against one half; Table~\ref{tab:concordance}). Papers contradicted each other for 7 of 9 genera. Requiring two papers gave 7 of 10; requiring five gave 1 of 1. In a check of every vote against its abstract, 76 of 77 were judged correct. The rules had been corrected on these same abstracts, so this does not estimate accuracy on new text.

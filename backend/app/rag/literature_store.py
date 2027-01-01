@@ -41,7 +41,12 @@ def get_literature_engine() -> SemanticSearchEngine:
 
 
 def search_literature(query: str, top_k: int = 5, min_threshold: float = 0.05) -> List[Dict[str, Any]]:
-    """Query the indexed scientific literature corpus with optional minimum relevance threshold."""
+    """Search the PubMed snapshot when one is configured, otherwise the small bundled set."""
+    if os.getenv("AIRA_EVIDENCE_MODE") != "regression-fixture":
+        from app.rag.versioned_evidence import documents
+        found = documents(query, top_k)
+        if found is not None:
+            return found
     engine = get_literature_engine()
     return engine.search(query, top_k=top_k, min_threshold=min_threshold)
 

@@ -1,5 +1,6 @@
 """Dedicated Causal-ADAM API. No reads or writes to baseline model caches."""
 from functools import lru_cache
+from pathlib import Path
 from threading import Lock
 
 from fastapi import APIRouter, HTTPException
@@ -52,6 +53,16 @@ class Change(Sample):
 @router.get("/audit")
 def audit():
     return engine().report
+
+
+@router.get("/literature")
+def literature():
+    """Recorded comparison of published genus directions with this cohort."""
+    from app.research.rigor import ARTIFACT_DIR, load_report
+    report = load_report(str(Path(ARTIFACT_DIR) / "literature_concordance.json"))
+    if not report:
+        raise HTTPException(404, "The literature comparison has not been generated")
+    return report
 
 
 @router.get("/sample/{sample_id}")

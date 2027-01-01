@@ -18,8 +18,9 @@ ADAM-1 Enhanced is a full-stack research platform built on top of the original [
 
 - **Subject-grouped Modeling:** XGBoost, Random Forest and Logistic Regression on microbiome and clinical data, with 30-seed repeated subject-level evaluation in the Rigor Suite.
 - **Explainability:** Global and sample-level attributions using **SHAP / TreeSHAP**.
-- **PostgreSQL + pgvector PubMed RAG:** Semantic vector retrieval over verified, locally indexed PubMed publication summaries stored in PostgreSQL 16 with `pgvector`, `pg_trgm`, and `uuid-ossp`.
-- **AIRA Literature-Answering Pipeline:** 3-tier multi-agent reasoning framework grounded in retrieved PubMed literature to explain model predictions and longitudinal observations.
+- **AIRA literature answers:** Ask in plain English and get direct quotations with PubMed links. AIRA searches a PostgreSQL snapshot of the four ADAM topics (285,151 abstracts when built as documented) or PubMed live. It says so when the evidence does not answer. See [how it works and how to build the index](docs/AIRA_INDEX_RELEASE.md).
+- **Literature concordance:** Compares the published direction of gut genera in Alzheimer's disease with this cohort, paper by paper.
+- **AIRA agents:** A three-step workflow that explains a sample's prediction with background from the same index.
 - **Longitudinal AD-Associated Risk Trajectory:** Subject-grouped tracking across 102 subjects and 335 samples (up to 311 observed study days) with zero subject leakage.
 - **Subject-Level Conformal Benchmark & Rigor Suite:** File-backed evaluation comparing full vs. compact XGBoost predictors under subject-level conformal calibration, leakage audits, and SHAP-stability checks.
 - **Interactive Web Platform & PDF Reports:** Full React 18 interface covering dataset exploration, model comparison, SHAP explainability, literature RAG, AI agents, and automated PDF report generation.

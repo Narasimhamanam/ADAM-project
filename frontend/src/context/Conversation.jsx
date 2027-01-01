@@ -52,7 +52,7 @@ export function ConversationProvider({children}) {
     const message=active.messages.find(m=>m.id===id)
     if(!message?.data)return
     try{
-      await apiClient.post('/ai/answers/feedback',{rating:value,audience:message.audience,pmids:message.data.sources.map(s=>s.pmid)})
+      await apiClient.post('/ai/answers/feedback',{rating:value,audience:message.audience,pmids:message.data.sources.map(s=>s.pmid).filter(Boolean)})
       update(active.id,rows=>rows.map(m=>m.id===id?{...m,feedback:value,feedbackError:false}:m))
     }catch{update(active.id,rows=>rows.map(m=>m.id===id?{...m,feedbackError:true}:m))}
   }

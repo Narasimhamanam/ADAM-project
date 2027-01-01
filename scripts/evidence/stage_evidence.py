@@ -3,8 +3,24 @@ import argparse
 from contextlib import closing
 import hashlib
 import json
+import re
 import sqlite3
 from pathlib import Path
+
+
+CHUNK = 2000
+
+
+def spans(text, size=CHUNK):
+    """Yield (offset, passage) without cutting a sentence unless one alone exceeds the size."""
+    start = 0
+    while len(text) - start > size:
+        window = text[start:start + size]
+        ends = [m.end() for m in re.finditer(r"[.!?]\s+", window)] or [window.rfind(" ") + 1]
+        end = start + (ends[-1] or size)
+        yield start, text[start:end]
+        start = end
+    yield start, text[start:]
 
 
 def build(source, manifest, output, batch=500):
@@ -41,7 +57,7 @@ def build(source, manifest, output, batch=500):
         for line in stream:
             record = json.loads(line)
             allowed = {"source_id","pmid","doi","title","publication_date","study_type",
-                       "provenance","abstract","full_text","full_text_rights"}
+                       "provenance","authors","journal","abstract","full_text","full_text_rights"}
             if record.keys() - allowed or any(not isinstance(v,str) for v in record.values()):
                 raise ValueError(f"invalid literature schema at row {count+1}")
             if not all(record.get(k,"").strip() for k in ("source_id","title","provenance")):
@@ -58,8 +74,7 @@ def build(source, manifest, output, batch=500):
                 db.execute("INSERT INTO docs VALUES (?,?,?)",(doc,json.dumps(metadata),fingerprint))
                 for field in ("title","abstract","full_text"):
                     value = record.get(field,"")
-                    for start in range(0,len(value),1200):
-                        excerpt = value[start:start+1200]
+                    for start, excerpt in spans(value):
                         if excerpt.strip():
                             chunk = hashlib.sha256(json.dumps([doc,field,start,excerpt]).encode()).hexdigest()
                             db.execute("INSERT INTO chunks VALUES (?,?,?,?,?)",(chunk,doc,field,start,excerpt))

@@ -57,6 +57,31 @@ function Effects({ effects, method }) {
   </section>
 }
 
+const arrow = d => d > 0 ? 'Higher' : d < 0 ? 'Lower' : 'Split'
+
+function Literature() {
+  const { data, error } = useReport('/literature')
+  if (!data) return <section className={panel}><p role="status">{error || 'Loading published directions…'}</p></section>
+  const s = data.summary
+  return <section className={panel}>
+    <h2 className="text-lg font-semibold">03 · Published findings against this cohort</h2>
+    <p>{data.corpus.records.toLocaleString('en-US')} PubMed abstracts screened to {data.corpus.cutoff} · {data.papers_with_direction} human
+      studies state a direction for at least one genus found here · genera reported by {data.min_papers} or more papers are shown.</p>
+    <p className="font-medium">This cohort matches the majority published direction for {s.agree} of {s.genera_with_direction} genera.
+      {' '}Studies contradict each other for {s.genera_with_conflicting_papers} of {s.genera_compared}.</p>
+    <table className={table}><thead><tr><th>Genus</th><th>Papers: higher in disease</th><th>Papers: lower</th>
+      <th>Majority</th><th>This cohort</th><th>Cohort p (nominal)</th><th>Direction</th></tr></thead>
+      <tbody>{data.genera.map(r => <tr key={r.genus}><td className="italic">{r.genus}</td><td>{r.higher}</td><td>{r.lower}</td>
+        <td>{arrow(r.literature_direction)}</td><td>{arrow(r.cohort_direction)}</td><td>{fmt(r.p_value)}</td>
+        <td>{r.agreement === null ? 'No majority' : r.agreement ? 'Same' : 'Opposite'}</td></tr>)}</tbody></table>
+    <details><summary>Papers counted</summary><ul className="mt-2 columns-2 md:columns-4">
+      {[...new Set(data.evidence.map(v => v.pmid))].map(id => <li key={id}>
+        <a className="text-teal-800 dark:text-teal-300 underline" target="_blank" rel="noreferrer"
+          href={'https://pubmed.ncbi.nlm.nih.gov/'+id+'/'}>PMID {id}</a></li>)}</ul></details>
+    <p>{data.notice}</p>
+  </section>
+}
+
 function Perturb({ row, id }) {
   const [value, setValue] = useState(String(row.value))
   const [result, setResult] = useState(null)
@@ -128,8 +153,8 @@ export default function CausalLab() {
       <p className="mt-2 text-teal-800 dark:text-teal-300">Academic research only · No diagnosis, treatment guidance or onset prediction.</p></header>
     {!data ? <p role="status">{error || 'Fitting paired subject-held-out models…'}</p> : <>
       <p>{data.subjects} subjects · {data.samples} visits · Seed {data.seed} · {data.version}</p>
-      <Comparison {...data.benchmark}/><Effects {...data}/>
-      <section className={panel}><h2 className="text-lg font-semibold">03 · Counterfactual simulator</h2>
+      <Comparison {...data.benchmark}/><Effects {...data}/><Literature/>
+      <section className={panel}><h2 className="text-lg font-semibold">04 · Counterfactual simulator</h2>
         <p>Held-out model scores describe hypothetical inputs. Individual effects and calibrated intervals are unavailable.</p>
         <label className="block">Sample <select className={control} value={id} onChange={e => choose(e.target.value)}>
           {data.sample_ids.map(s => <option key={s}>{s}</option>)}</select></label>

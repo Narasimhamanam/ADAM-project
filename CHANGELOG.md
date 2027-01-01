@@ -1,5 +1,18 @@
 # Changelog
 
+## Literature search and concordance
+
+| Finding | Resolution |
+| --- | --- |
+| AIRA's production path had no literature index, and its agents and literature page searched six bundled summaries. | Add a PubMed harvester, a PostgreSQL index of 285,151 abstracts and an optional live PubMed mode. |
+| The query required every word of a question, so most natural questions returned nothing. | Analyse questions into concepts with synonyms and spelling correction, and rank by the best sentence. |
+| Greetings, platform questions and benchmark questions reported an unavailable index in production. | Answer them before searching. |
+| Questions about ADAM10 were answered with the platform description. | Match platform phrases on whole words. |
+| Feedback on any paper outside the six bundled summaries was rejected. | Accept any valid PubMed identifier. |
+| Passages were cut every 1,200 characters, often inside a sentence. | Split only between sentences. |
+| The record line in AIRA answers showed broken characters. | Use a valid separator. |
+| The explanations never tested whether published findings agree with this cohort. | Add a genus-level concordance analysis to the Causal Audit Lab and manuscript. |
+
 ## Publication audit
 
 | Finding | Resolution |

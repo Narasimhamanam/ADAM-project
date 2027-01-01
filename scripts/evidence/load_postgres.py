@@ -9,6 +9,11 @@ import psycopg2
 from psycopg2.extras import execute_values
 
 
+def batches(cur, rows, version, statement, template):
+    while batch := rows.fetchmany(500):
+        execute_values(cur, statement, [(version,*row) for row in batch], template=template, page_size=500)
+
+
 def load(snapshot, dsn):
     with closing(sqlite3.connect(Path(snapshot).resolve().as_uri() + "?mode=ro", uri=True)) as src:
         src.execute("BEGIN")
@@ -27,29 +32,37 @@ def load(snapshot, dsn):
                 CREATE TABLE IF NOT EXISTS aira.document (
                     version text REFERENCES aira.snapshot, id text, metadata jsonb NOT NULL,
                     PRIMARY KEY(version,id));
-                CREATE TABLE IF NOT EXISTS aira.chunk (
+                CREATE TABLE IF NOT EXISTS aira.passage (
                     version text, id text, doc_id text, field text, start_char integer,
-                    excerpt text NOT NULL,
-                    terms tsvector GENERATED ALWAYS AS (to_tsvector('english',excerpt)) STORED,
+                    excerpt text NOT NULL, terms tsvector NOT NULL,
                     PRIMARY KEY(version,id), FOREIGN KEY(version,doc_id) REFERENCES aira.document);
-                CREATE INDEX IF NOT EXISTS chunk_terms ON aira.chunk USING gin(terms);
+                CREATE TABLE IF NOT EXISTS aira.lexeme (
+                    version text REFERENCES aira.snapshot, word text, ndoc integer NOT NULL,
+                    PRIMARY KEY(version,word));
+                CREATE INDEX IF NOT EXISTS passage_terms ON aira.passage USING gin(terms);
             """)
             cur.execute("INSERT INTO aira.snapshot(version,manifest) VALUES (%s,%s)", (version,json.dumps(manifest)))
-            for table, columns, select in [
-                ("document","id,metadata","SELECT id,metadata FROM docs"),
-                ("chunk","id,doc_id,field,start_char,excerpt","SELECT id,doc_id,field,start_char,excerpt FROM chunks")
-            ]:
-                rows = src.execute(select)
-                while batch := rows.fetchmany(500):
-                    execute_values(cur,f"INSERT INTO aira.{table}(version,{columns}) VALUES %s",
-                                   [(version,*row) for row in batch])
+            batches(cur, src.execute("SELECT id,metadata FROM docs"), version,
+                    "INSERT INTO aira.document(version,id,metadata) VALUES %s", "(%s,%s,%s)")
+            # Body passages also carry their title (weight A) and authors (weight C), so a passage can match on all three.
+            batches(cur, src.execute("""SELECT c.id,c.doc_id,c.field,c.start_char,c.excerpt,
+                        CASE c.field WHEN 'title' THEN '' ELSE json_extract(d.metadata,'$.title') END,c.excerpt,
+                        CASE c.field WHEN 'title' THEN '' ELSE coalesce(json_extract(d.metadata,'$.authors'),'') END
+                        FROM chunks c JOIN docs d ON d.id=c.doc_id"""), version,
+                    "INSERT INTO aira.passage(version,id,doc_id,field,start_char,excerpt,terms) VALUES %s",
+                    "(%s,%s,%s,%s,%s,%s,setweight(to_tsvector('english',%s),'A')"
+                    "||setweight(to_tsvector('english',%s),'B')||setweight(to_tsvector('english',%s),'C'))")
+            for table, staged, column in (("document", "docs", "docs"), ("passage", "chunks", "chunks")):
                 cur.execute(f"SELECT count(*) FROM aira.{table} WHERE version=%s",(version,))
                 actual = cur.fetchone()[0]
-                expected = src.execute("SELECT count(*) FROM " + ("docs" if table=="document" else "chunks")).fetchone()[0]
-                if actual != expected or actual == 0:
+                if actual != src.execute(f"SELECT count(*) FROM {staged}").fetchone()[0] or actual == 0:
                     raise ValueError("staged and destination counts differ or are empty")
-                column = "docs" if table=="document" else "chunks"
                 cur.execute(f"UPDATE aira.snapshot SET {column}=%s WHERE version=%s",(actual,version))
+            # Document frequencies drive term weighting and spelling correction at query time.
+            cur.execute("""INSERT INTO aira.lexeme SELECT %s, word, ndoc FROM ts_stat(format(
+                    $q$SELECT terms FROM aira.passage WHERE version=%%L AND field<>'title'$q$, %s::text))
+                WHERE length(word) <= 80""", (version, version))
+            cur.execute("ANALYZE aira.passage")
     return version
 
 

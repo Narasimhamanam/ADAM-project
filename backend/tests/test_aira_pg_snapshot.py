@@ -31,5 +31,10 @@ def test_pg_snapshot_and_excerpts(tmp_path, monkeypatch):
     assert answer["index_coverage"] == {"documents":1,"chunks":2}
     assert [s["claim"] for s in answer["sources"]] == [body]
     assert "tracerbeta" in answer["explanation"]
+    from app.rag.literature_store import search_literature
+    monkeypatch.delenv("AIRA_EVIDENCE_MODE", raising=False)
+    assert search_literature("traceralpha unrelated", 3) == []  # No PMID on the synthetic record.
+    found = evidence("How much synthetic traceralpha uptake?", [], None, {})
+    assert found["matching_documents"] == 1 and found["answer"] == body + " [1]"
     monkeypatch.setenv("AIRA_INDEX_VERSION", version+"-missing")
     assert evidence("traceralpha",[],None,{})["index_status"] == "unavailable"

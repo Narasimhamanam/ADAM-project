@@ -43,6 +43,10 @@ services:
       - key: CORS_ORIGINS
         value: "https://adam-enhanced-frontend.onrender.com"
 
+      # Answer literature questions from PubMed directly. Key terms of each question go to NCBI.
+      - key: AIRA_LIVE_PUBMED
+        value: "true"
+
       - key: LLM_PROVIDER
         value: "groq"
 
