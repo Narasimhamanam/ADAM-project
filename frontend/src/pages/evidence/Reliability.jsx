@@ -7,6 +7,7 @@ import ReliabilityCurve from '../../components/evidence/ReliabilityCurve'
 import Interval from '../../components/ui/Interval'
 import Notice from '../../components/ui/Notice'
 import Table from '../../components/ui/Table'
+import Term from '../../components/ui/Term'
 import { featureName, isSpecies } from '../../content/features'
 import { number, range, signed } from '../../content/format'
 
@@ -54,13 +55,13 @@ export default function Reliability() {
 
     <section className="sheet" aria-label="Main result">
       <Interval name="AUROC" domain={[.4, 1]} guess={.5} rows={[{ label: 'New people, same cohort', detail: `Full model, ${provenance.n_subjects} participants`, value: full.subject_auc_repeat_averaged_probability.estimate, low, high }]}/>
-      <p className="mt-5 prose text-sm text-muted">The Brier score, where lower is better, was {number(full.brier.estimate)} ({range(full.brier.ci95)}). The range comes from resampling people, and keeps the fitted models fixed. <Link className="link" to="/evidence/cohorts">See the test on a second cohort</Link></p>
+      <p className="mt-5 prose text-sm text-muted">The <Term term="brier"/>, where lower is better, was {number(full.brier.estimate)} ({range(full.brier.ci95)}). The range comes from resampling people, and keeps the fitted models fixed. <Link className="link" to="/evidence/cohorts">See the test on a second cohort</Link></p>
     </section>
 
     <WhyTheyDiffer leaky={leak.models.xgboost.auroc_sample_level_cv.mean}/>
 
     <section className="section"><h2>Counting the same person twice</h2>
-      <p>Each person&apos;s label never changes. If their visits land in both the fitting and the testing data, a model can score well by recognising the person. Splitting by person removes that advantage.</p>
+      <p>This is called <Term term="leakage">leakage</Term>. Each person&apos;s label never changes. If their visits land in both the fitting and the testing data, a model can score well by recognising the person. Splitting by person removes that advantage.</p>
       <div className="mt-5"><Table hideCaption caption="Effect of splitting by person" columns={['Model', figure('Visits split at random'), figure('People split'), figure('Advantage removed'), figure('People on both sides, per split')]}
         rows={Object.entries(leak.models).map(([model, row]) => [MODEL[model] ?? model, spread(row.auroc_sample_level_cv), spread(row.auroc_subject_grouped_cv), spread(row.auroc_inflation_from_leakage),
           `${row.mean_subjects_shared_between_train_and_test_per_fold.sample_level_cv} and ${row.mean_subjects_shared_between_train_and_test_per_fold.subject_grouped_cv}`])}/></div>
@@ -72,7 +73,7 @@ export default function Reliability() {
     </section>
 
     <section className="section"><h2>Does a score of 70% mean 70%?</h2>
-      <p>Not quite. Low scores were too low and high scores too high. Rescaling the scores on held-out people brought the average gap down.</p>
+      <p>Not quite. Low scores were too low and high scores too high. Rescaling the scores on held-out people brought the <Term term="ece">average gap</Term> down. This check is called <Term term="calibration">calibration</Term>.</p>
       <div className="split-section">
         <ReliabilityCurve bins={calibration.reliability_bins_raw_last_repeat}/>
         <Table hideCaption caption="Calibration before and after rescaling" columns={['Measure', figure('As produced'), figure('Rescaled')]}
@@ -81,7 +82,7 @@ export default function Reliability() {
     </section>
 
     <section className="section"><h2>Letting the model say &quot;either&quot;</h2>
-      <p>Conformal prediction lets a model answer with both labels when it cannot tell. To be right for 9 people in 10, it had to answer &quot;either&quot; {Math.round(both * 100)}% of the time.</p>
+      <p><Term term="conformal"/> lets a model answer with both labels when it cannot tell. To be right for 9 people in 10, it had to answer &quot;either&quot; {Math.round(both * 100)}% of the time.</p>
       <div className="mt-5"><Table hideCaption caption="Results when the model may answer either" columns={['Measure', figure('Result')]} rows={[
         ['Target: correct label included', number(conformal.config.target_coverage, 2)], ['Correct label included', spread(conformal.empirical_coverage)],
         ['For people with the control label', spread(conformal.coverage_given_true_class.control)], ["For people with the Alzheimer's label", spread(conformal.coverage_given_true_class.alzheimers)],

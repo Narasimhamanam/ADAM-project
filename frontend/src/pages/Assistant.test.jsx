@@ -12,6 +12,7 @@ let say, end
 const result = { answer: 'Lower butyrate went with more amyloid. [1]', sources: [{ chunk_id: 'c1', title: 'Made-up paper', claim: 'A made-up passage.', source_id: 'X1' }], followups: [] }
 
 beforeEach(() => {
+  localStorage.clear(); sessionStorage.clear()
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   vi.stubGlobal('scrollTo', () => {})
   Element.prototype.scrollIntoView = () => {}

@@ -4,7 +4,7 @@ export const PAGES = [
   '/patients', '/patients?participant=CH1-011', '/patients?participant=CH1-011&tab=measurements', '/patients?participant=CH1-011&tab=what-if',
   '/patients/compare?ids=CH1-011,CH1-173', '/analyze', '/reports', '/reports?sample=FB100',
   '/evidence/reliability', '/evidence/medicines', '/evidence/published', '/evidence/cohorts', '/evidence/datasets',
-  '/assistant', '/settings', '/no-such-page',
+  '/assistant', '/glossary', '/settings', '/no-such-page',
 ]
 
 /** Runs work on every item, a few at a time. */

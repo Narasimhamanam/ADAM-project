@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router'
 import { Brain, Settings2 } from 'lucide-react'
+import Search from '../search/Search'
 import ThemePicker from '../ui/ThemePicker'
 import { preload } from '../../pages'
 import { DESTINATIONS, destinationOf } from './navigation'
@@ -22,6 +23,7 @@ export default function SiteHeader() {
     <div className="glass-bar">
       <Link to="/overview" className="site-mark"><span className="site-brain"><Brain size={20} aria-hidden="true"/></span><span>ADAM-1 <span className="font-normal">Enhanced</span></span></Link>
       <Destinations className="site-nav" label="Main"/>
+      <Search/>
       <button type="button" className="icon-button" popovertarget="display-options" aria-label="Display options"><Settings2 size={20} aria-hidden="true"/></button>
       <div id="display-options" popover="auto" className="display-options">
         <p className="font-semibold">Theme</p>

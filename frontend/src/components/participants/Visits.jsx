@@ -35,7 +35,8 @@ function Until({ first, value, onChange }) {
 
 export default function Visits({ history }) {
   const [params, setParams] = useSearchParams()
-  const [measure, setMeasure] = useState('score')
+  const measure = Object.hasOwn(MEASURES, params.get('measure') ?? '') ? params.get('measure') : 'score'
+  const setMeasure = value => setParams(current => { const next = new URLSearchParams(current); if (value === 'score') next.delete('measure'); else next.set('measure', value); return next }, { replace: true })
   const visits = visitsOf(history)
   const visit = visits.find(({ id }) => id === params.get('visit')) ?? visits.at(-1)
   const link = id => { const next = new URLSearchParams(params); next.set('visit', id); return `?${next}` }

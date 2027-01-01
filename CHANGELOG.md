@@ -1,5 +1,14 @@
 # Changelog
 
+## Redesign phase 5: features
+
+| Finding | Resolution |
+| --- | --- |
+| Finding a participant meant going to one page first. | Search for a page, participant, sample or term from anywhere. |
+| Terms such as AUROC and conformal were not explained where they are used. | Open the meaning in place, and list all of them on one page. |
+| A reload lost the conversation with AIRA. | Keep it until the tab closes. |
+| The measure drawn and the chosen sample on the Medicines page were not in the address. | Put them there, and add Copy link to each record. |
+
 ## Redesign phase 4: motion
 
 | Finding | Resolution |

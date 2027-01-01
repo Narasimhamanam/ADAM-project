@@ -18,6 +18,7 @@ function open(path) {
 }
 
 beforeEach(() => {
+  localStorage.clear(); sessionStorage.clear()
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   vi.stubGlobal('scrollTo', () => {})
   Element.prototype.scrollIntoView = () => {}

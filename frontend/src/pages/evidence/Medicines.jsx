@@ -1,5 +1,6 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router'
 import { recorded } from '../../api/queries'
 import { Simulator } from '../../components/participants/WhatIf'
 import { SampleSearch } from '../../components/SampleSearch'
@@ -7,6 +8,7 @@ import Interval from '../../components/ui/Interval'
 import Notice from '../../components/ui/Notice'
 import Table from '../../components/ui/Table'
 import Tag from '../../components/ui/Tag'
+import Term from '../../components/ui/Term'
 import { featureName, isSpecies } from '../../content/features'
 import { number, range, signed } from '../../content/format'
 
@@ -21,7 +23,8 @@ const VERDICT = {
 
 export default function Medicines() {
   const { data } = useQuery(recorded.causal)
-  const [sample, setSample] = useState('')
+  const [params, setParams] = useSearchParams()
+  const sample = params.get('sample')?.toUpperCase() ?? ''
   if (!data) return null
   const { raw, excluded } = data.benchmark
   const surviving = data.effects.filter(row => row.p_holm < .05)
@@ -41,7 +44,8 @@ export default function Medicines() {
       <div className="mt-5"><Table hideCaption caption="Adjusted difference in how common Alzheimer's is" columns={['Input', 'Kind', figure('Adjusted difference'), figure('95% range'), figure('Corrected p'), figure('E-value'), 'Reading']}
         rows={data.effects.map(row => [<span key="name" className={isSpecies(row.feature) ? 'italic' : undefined}>{featureName(row.feature)}</span>, GROUP[row.group] ?? row.group, signed(row.ate), range(row.ci), number(row.p_holm), number(row.e_value, 2),
           <Tag key="tag" tone={row.p_holm < .05 ? 'brand' : 'unsure'}>{reading(row)}</Tag>])}/></div>
-      <details className="more mt-6"><summary>How this was calculated</summary><p className="prose">{data.method} The E-value says how strong a hidden factor would have to be to explain the link away. Larger is sturdier.</p></details>
+      <p className="mt-3 text-sm text-muted">What is a <Term term="correction">corrected p</Term>, or an <Term term="evalue"/>?</p>
+      <details className="more mt-4"><summary>How this was calculated</summary><p className="prose">{data.method}</p></details>
       <div className="mt-6"><Notice tone="unsure" title="A link is not a cause"><p>These are differences between groups of people at one moment. They cannot say what would happen to anyone who starts or stops a medicine.</p></Notice></div>
     </section>
 
@@ -53,7 +57,7 @@ export default function Medicines() {
 
     <section className="section"><h2>Change one value for a real sample</h2>
       <p>Choose a sample, change one input, and see how the two models respond. This describes the models, not the person.</p>
-      <SampleSearch className="my-6 max-w-sm" value={sample} onChoose={setSample}/>
+      <SampleSearch className="my-6 max-w-sm" value={sample} onChoose={value => setParams({ sample: value }, { replace: true })}/>
       {sample && <Simulator key={sample} sample={sample}/>}
     </section>
   </>

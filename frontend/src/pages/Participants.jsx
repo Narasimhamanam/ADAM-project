@@ -7,6 +7,7 @@ import Button from '../components/ui/Button'
 import { Select, TextField } from '../components/ui/Field'
 import Loaded from '../components/ui/Loaded'
 import Tag from '../components/ui/Tag'
+import { recent, useRecent } from '../hooks/useRecent'
 import { plural } from '../content/format'
 
 const FILTERS = ['q', 'label', 'visits']
@@ -24,6 +25,7 @@ export default function Participants() {
   const client = useQueryClient()
   const start = id => { client.prefetchQuery(queries.history(id, { explain: true })); client.prefetchQuery(queries.profile(id)) }
   const chosen = params.get('participant')?.trim().toUpperCase()
+  const viewed = useRecent()
   const filters = Object.fromEntries(FILTERS.map(name => [name, params.get(name) ?? '']))
 
   // Filters stay in the address, so a filtered list can be shared. Everything else belongs to one record.
@@ -41,6 +43,9 @@ export default function Participants() {
           <Select label="Recorded label" options={LABELS} value={filters.label} onChange={value => filter('label', value)}/>
           <Select label="Visits" options={VISITS} value={filters.visits} onChange={value => filter('visits', value)}/>
         </div>
+        {!chosen && !kept.length && viewed.length > 0 && <div className="recent">
+          <h2 id="recent-title">Recently viewed</h2><Button variant="quiet" aria-label="Clear recently viewed" onClick={recent.clear}>Clear</Button>
+          <ul aria-labelledby="recent-title">{viewed.map(id => <li key={id}><Link to={address({ participant: id })}>{id}</Link></li>)}</ul></div>}
       </div>
       <Loaded query={people} what="the participant list" height="24rem">{({ subjects }) => {
         const shown = subjects.filter(matches(filters))

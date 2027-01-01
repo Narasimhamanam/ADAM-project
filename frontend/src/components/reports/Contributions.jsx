@@ -1,9 +1,10 @@
 import React from 'react'
 import { featureName, isSpecies } from '../../content/features'
+import Term from '../ui/Term'
 import { MISSING, signed } from '../../content/format'
 
 /** What moved one score up or down, largest first. features: { feature, feature_value, shap_value }. */
-export default function Contributions({ features, method = 'TreeSHAP contributions in log odds', limit = 8 }) {
+export default function Contributions({ features, model = 'xgboost', limit = 8 }) {
   const rows = (features ?? []).slice(0, limit)
   if (!rows.length) return <p>No breakdown is available for this score.</p>
   const largest = Math.max(...rows.map(row => Math.abs(row.shap_value)))
@@ -17,6 +18,6 @@ export default function Contributions({ features, method = 'TreeSHAP contributio
         <span className="figure text-sm text-right">{signed(push, 2)}</span>
       </li>)}
     </ol>
-    <p className="text-sm text-muted">Values are {method}. They show how the model added up this score, not what causes Alzheimer&apos;s.</p>
+    <p className="text-sm text-muted">Values are {model === 'logisticregression' ? 'coefficient' : <Term term="shap"/>} contributions in {model === 'randomforest' ? 'probability' : <Term term="logodds">log odds</Term>}. They show how the model added up this score, not what causes Alzheimer&apos;s.</p>
   </figure>
 }

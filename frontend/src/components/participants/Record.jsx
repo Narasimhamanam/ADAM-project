@@ -1,9 +1,12 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Check, Link2 } from 'lucide-react'
 import { queries } from '../../api/queries'
 import { MISSING, plural, recorded } from '../../content/format'
+import { useCopy } from '../../hooks/useCopy'
+import { recent } from '../../hooks/useRecent'
+import Button from '../ui/Button'
 import Loaded from '../ui/Loaded'
 import Notice from '../ui/Notice'
 import Tabs from '../ui/Tabs'
@@ -23,6 +26,9 @@ export default function Record({ id, back }) {
   const profile = useQuery(queries.profile(id))
   const tab = TABS.some(([value]) => value === params.get('tab')) ? params.get('tab') : 'visits'
   const show = value => setParams(current => { const next = new URLSearchParams(current); if (value === 'visits') next.delete('tab'); else next.set('tab', value); return next }, { replace: true })
+  const [copied, copy] = useCopy()
+  const exists = Boolean(history.data)
+  useEffect(() => { if (exists) recent.add(id) }, [exists, id])
   const unknown = history.error?.status === 404
 
   return <article className="record" aria-label={`Participant ${id}`}>
@@ -30,7 +36,9 @@ export default function Record({ id, back }) {
     {unknown ? <Notice tone="case" role="alert" title={`There is no participant called ${id}`}><p>Check the ID, or choose someone from the list.</p></Notice>
       : <>
       <header className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2"><h2 className="text-2xl" data-person={id}>{id}</h2>
-        {history.data && <Tag diagnosis={history.data.diagnosis_label === 1}/>}</header>
+        {history.data && <><Tag diagnosis={history.data.diagnosis_label === 1}/>
+          <Button className="ml-auto" icon={copied === 'copied' ? Check : Link2} onClick={() => copy(location.href)}>{{ copied: 'Link copied', failed: 'Copying was blocked' }[copied] ?? 'Copy link'}</Button></>}</header>
+      <p className="sr-only" role="status">{copied === 'copied' ? 'Link copied' : ''}</p>
       <Loaded query={history} what={`the visits of ${id}`} height="32rem">{data => <>
         <dl className="facts">
           <div><dt>Visits</dt><dd>{data.total_available_observations ?? data.observation_count}</dd></div>

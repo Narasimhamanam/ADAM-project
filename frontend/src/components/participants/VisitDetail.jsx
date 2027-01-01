@@ -7,6 +7,7 @@ import Downloads from '../reports/Downloads'
 import Button from '../ui/Button'
 import { Select } from '../ui/Field'
 import Table from '../ui/Table'
+import Term from '../ui/Term'
 import { changeBetween, CLINICAL, YES_NO } from './visits'
 
 function Changes({ visit, earlier }) {
@@ -56,8 +57,8 @@ export default function VisitDetail({ participant, visit, earlier, taxaTotal }) 
     </header>
     <dl className="facts mt-5">
       <div><dt>Score</dt><dd className="text-figure">{percent(visit.score, 1)}</dd></div>
-      <div><dt>Shannon diversity</dt><dd className="text-figure">{recorded(visit.diversity.shannon_index, 2)}</dd></div>
-      <div><dt>Clinical frailty scale</dt><dd className={visit.clinical.clinical_frailty_scale == null ? '' : 'text-figure'}>{visit.clinical.clinical_frailty_scale ?? MISSING}</dd></div>
+      <div><dt><Term term="shannon"/></dt><dd className="text-figure">{recorded(visit.diversity.shannon_index, 2)}</dd></div>
+      <div><dt><Term term="frailty"/></dt><dd className={visit.clinical.clinical_frailty_scale == null ? '' : 'text-figure'}>{visit.clinical.clinical_frailty_scale ?? MISSING}</dd></div>
     </dl>
     <p className="mt-3 prose text-sm text-muted">This model never saw this participant. Its score is not calibrated, and no range exists for a single score.</p>
 

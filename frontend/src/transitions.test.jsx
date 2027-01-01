@@ -13,6 +13,7 @@ let reduced, transitions
 const named = () => [...document.querySelectorAll('[style*="view-transition-name"]')].map(element => element.textContent)
 
 beforeEach(() => {
+  localStorage.clear(); sessionStorage.clear()
   reduced = false
   transitions = []
   vi.stubGlobal('matchMedia', query => ({ matches: query.includes('reduce') && reduced, addEventListener() {}, removeEventListener() {} }))

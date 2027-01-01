@@ -15,6 +15,34 @@ const press = (page, name, role = 'button') => page.locator(`::-p-aria([name="${
 const ask = async (page, question) => { await page.locator('textarea[aria-label="Your question"]').fill(question); await page.keyboard.press('Enter') }
 
 const journeys = {
+  async 'search, read a term and come back, by keyboard'(page) {
+    await page.goto(origin + '/overview')
+    await page.waitForSelector('.finding')
+    await page.focus('.term')
+    await page.keyboard.press('Enter')
+    await page.waitForSelector('.term-meaning:popover-open')
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector(':popover-open') && document.activeElement.className === 'term')
+    const search = async text => {
+      await page.keyboard.down('Control'); await page.keyboard.press('k'); await page.keyboard.up('Control')
+      await page.waitForFunction(() => document.activeElement.matches('dialog[open] input'))
+      await page.keyboard.type(text)
+    }
+    await search('never mind')
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('dialog') && document.activeElement.className === 'term')
+    await search('FB100')
+    await page.waitForFunction(() => document.querySelector('[cmdk-item][aria-selected=true]')?.innerText.startsWith('FB100'))
+    await page.keyboard.press('Enter')
+    await shows(page, 'Day', '.visit-detail')
+    assert.match(page.url(), /participant=.+&visit=FB100$/)
+    await search('calibration')
+    await page.keyboard.press('Enter')
+    await page.waitForSelector('#calibration')
+    await page.waitForFunction(() => { const { top } = document.getElementById('calibration').getBoundingClientRect(); return top > 0 && top < innerHeight })
+    await page.goBack()
+    await page.waitForSelector('.visit-detail')
+  },
   async 'find a participant from Overview by keyboard'(page) {
     await page.goto(origin + '/overview')
     await page.locator('main [role=combobox]').click()
@@ -82,6 +110,9 @@ const journeys = {
       assert.match(answer, /production evidence index is unavailable/i)
       assert.deepEqual(citations, [])
     }
+    await page.reload()
+    await page.waitForSelector('.answer')
+    assert.equal(await page.$eval('.answer', element => element.innerText), answer, 'the conversation survives a reload')
   },
   async 'a busy AIRA says when to try again'(page) {
     await page.setRequestInterception(true)

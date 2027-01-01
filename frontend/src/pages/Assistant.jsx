@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ArrowUp, Check, Copy, RefreshCw, Square, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { useCopy } from '../hooks/useCopy'
 import { useConversation } from '../context/Conversation'
 import { SampleSearch } from '../components/SampleSearch'
 import Button from '../components/ui/Button'
@@ -40,12 +41,12 @@ function Source({ id, number, source }) {
 
 function Answer({ message, chat }) {
   const { data, question, feedback } = message
-  const [copied, setCopied] = useState(false)
+  const [state, copyText] = useCopy(), copied = state === 'copied'
   const sourceId = number => `source-${message.id}-${number}`
   const open = number => { const target = document.getElementById(sourceId(number)); target?.scrollIntoView({ block: 'nearest' }); target?.focus() }
-  async function copy() {
+  function copy() {
     const lines = [data.answer, data.explanation, ...data.sources.map((source, index) => `[${index + 1}] ${source.title}. ${reference(source).label}`), data.disclaimer]
-    try { await navigator.clipboard.writeText(lines.filter(Boolean).join('\n')); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { setCopied(false) }
+    copyText(lines.filter(Boolean).join('\n'))
   }
   return <div className="answer" data-sources={data.sources.length > 0 || undefined}>
     <div className="answer-text">
@@ -62,7 +63,7 @@ function Answer({ message, chat }) {
         <button type="button" className="icon-button" aria-label="Ask again" title="Ask again" disabled={chat.busy} onClick={() => chat.ask(question)}><RefreshCw size={18} aria-hidden="true"/></button>
         {[[1, 'Helpful', ThumbsUp], [-1, 'Not helpful', ThumbsDown]].map(([value, name, Icon]) => <button key={value} type="button" className="icon-button" aria-label={name} title={name}
           aria-pressed={feedback === value} onClick={() => chat.feedback(message.id, value)}><Icon size={18} aria-hidden="true"/></button>)}
-        <span role="status" className="sr-only">{copied ? 'Copied' : ''}</span>
+        <span role="status" className="sr-only">{copied ? 'Copied' : state === 'failed' ? 'Copying was blocked by the browser' : ''}</span>
       </div>
       {message.feedbackError && <p role="alert" className="field-error">Your rating could not be saved.</p>}
       {data.followups?.length > 0 && <div><p className="text-sm text-muted">You could ask next</p>
@@ -77,12 +78,20 @@ export default function Assistant() {
   const chat = useConversation()
   const [params, setParams] = useSearchParams()
   const sample = params.get('sample')?.toUpperCase() ?? ''
-  const [draft, setDraft] = useState(params.get('ask') ?? '')
+  const [draft, setDraft] = useState('')
   const field = useRef(null), lastQuestion = useRef(null)
   const { messages } = chat.active
   const last = messages.at(-1)
   const { setRecord } = chat
 
+  // A link or search can bring a question along. It waits in the field, so nothing is sent until the visitor says so.
+  const brought = params.get('ask')
+  useEffect(() => {
+    if (!brought) return
+    setDraft(brought.slice(0, 500))
+    field.current.focus()
+    setParams(current => { const next = new URLSearchParams(current); next.delete('ask'); return next }, { replace: true })
+  }, [brought, setParams])
   useEffect(() => setRecord(sample || null), [sample, setRecord])
   useEffect(() => { field.current.style.height = 'auto'; field.current.style.height = `${Math.min(field.current.scrollHeight, 160)}px` }, [draft])
   // A new question moves to the top, so its answer is read from the start.

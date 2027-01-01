@@ -45,7 +45,11 @@ export function useShownLocation() {
     if (location === shown) return
     const from = view(shown), to = view(location)
     const newPage = from.pathname !== to.pathname, newPerson = from.participant !== to.participant
-    if (!newPage && !newPerson && from.tab === to.tab) return setShown(location)
+    if (!newPage && !newPerson && from.tab === to.tab) {
+      setShown(location)
+      if (location.key !== shown.key) toAnchor(location.hash)
+      return
+    }
 
     let current = true
     const slow = setTimeout(() => { document.documentElement.dataset.loading = '' }, 300)

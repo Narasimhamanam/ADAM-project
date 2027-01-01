@@ -9,7 +9,7 @@ The approved direction is **Slide glass**: glass for navigation and overlays, so
 | 2 | Design system and theme | Done |
 | 3 | Layout and pages | Done |
 | 4 | Motion | Done |
-| 5 | Features | Not started |
+| 5 | Features | Done |
 | 6 | Mobile and accessibility | Not started |
 | 7 | Backend | Not started |
 | 8 | Testing and final polish | Not started |
@@ -88,6 +88,15 @@ Every movement answers something the visitor did or something that arrived. Peop
 The old page stays until the next one is complete, and a thin line appears under the header if that takes longer than 0.3 seconds. Back returns to the same place on the page.
 
 Frame times were measured in a test browser without a graphics card, with the processor slowed four times. At phone width every page change held 16.7 ms a frame (60 a second). At 1,440 px it averaged 27 to 31 ms, because that browser draws without a graphics card. Desktop smoothness on real hardware has not been measured.
+
+## Features
+
+- **Search** opens with Ctrl K, ⌘K or the header button, and is loaded only then (`frontend/src/components/search/`). It finds pages, participants, samples and terms. Anything else can be handed to AIRA, which waits for the visitor to send it.
+- **Terms** underlined with dots open their meaning. The wording is in `frontend/src/content/glossary.js`, and `/glossary` lists all of it.
+- **Shared views.** The participant, visit, tab, measure, filters and last day are in the address. Copy link is on each record.
+- **Kept in the browser only:** the last five participants opened (`localStorage`, with a Clear button) and AIRA's conversations (`sessionStorage`, gone when the tab closes).
+
+`cmdk` is the one library added. It is not part of the first download.
 
 ## Access rules
 

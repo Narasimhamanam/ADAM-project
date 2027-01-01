@@ -9,6 +9,7 @@ import { Select, TextField } from '../ui/Field'
 import Loaded from '../ui/Loaded'
 import Notice from '../ui/Notice'
 import Table from '../ui/Table'
+import Term from '../ui/Term'
 
 const MODELS = { raw: 'All inputs', excluded: 'Medicines left out' }
 
@@ -58,7 +59,7 @@ export function Simulator({ sample }) {
     return <div className="grid gap-6">
       <Select className="max-w-md" label="Value to change" value={row.feature} onChange={choose} options={rows.map(({ feature }) => [feature, featureName(feature)])}/>
       <dl className="facts">
-        <div><dt>Push on the score, all inputs</dt><dd>{signed(row.raw_shap)} log odds</dd></div>
+        <div><dt>Push on the score, all inputs</dt><dd>{signed(row.raw_shap)} <Term term="logodds">log odds</Term></dd></div>
         <div><dt>Push with medicines left out</dt><dd>{signed(row.excluded_shap)} log odds</dd></div>
         <div><dt>Difference across the cohort</dt><dd>{signed(row.ate)}</dd></div>
       </dl>

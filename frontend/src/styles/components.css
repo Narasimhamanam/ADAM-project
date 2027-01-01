@@ -151,3 +151,35 @@
   [data-push='up'] > .contribution-axis span { left: 50%; border-radius: 0 4px 4px 0; }
   [data-push='down'] > .contribution-axis span { right: 50%; border-radius: 4px 0 0 4px; }
 }
+
+@layer components {
+  /* A word whose meaning is one press away */
+  .term { display: inline; padding: 0; color: inherit; font: inherit; text-align: inherit; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: .25em; cursor: help; }
+  .term:hover { color: rgb(var(--brand)); }
+  .term-meaning { max-width: min(20rem, calc(100vw - 2rem)); margin: auto; padding: .875rem 1rem; border: 0; border-radius: 12px; background: rgb(var(--surface)); color: rgb(var(--ink)); font-size: .9375rem; font-weight: 400; font-style: normal; line-height: 1.45; text-align: left; box-shadow: inset 0 0 0 1px rgb(var(--line)), var(--shadow-overlay); }
+  .term-meaning strong { display: block; margin-bottom: .25rem; }
+  @supports (position-area: bottom) { .term-meaning { inset: auto; margin: .375rem 0; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; } }
+
+  .search-button { display: inline-flex; align-items: center; gap: .5rem; min-width: 44px; min-height: 44px; padding-inline: .75rem; border-radius: 10px; font-weight: 600; cursor: pointer; }
+  .search-button:hover { background: rgb(var(--ink) / .07); }
+  .search-button kbd { padding: .125rem .375rem; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(var(--ink) / .3); font: inherit; font-size: .8125rem; font-weight: 500; line-height: 1.2; }
+  @media (max-width: 1023px) { .search-button kbd { display: none; } }
+  @media (max-width: 767px) { .search-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+  .palette { width: min(40rem, calc(100vw - 1.5rem)); max-height: min(36rem, calc(100dvh - 2rem)); margin: clamp(1rem, 12vh, 8rem) auto auto; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: rgb(var(--surface)); color: rgb(var(--ink)); box-shadow: inset 0 0 0 1px rgb(var(--line)), var(--shadow-overlay); }
+  .palette::backdrop { background: rgb(10 21 23 / .45); }
+  .palette > [cmdk-root] { display: flex; flex-direction: column; max-height: inherit; }
+  .palette-field { display: flex; align-items: center; gap: .5rem; padding: .5rem; border-bottom: 1px solid rgb(var(--line)); }
+  .palette-field input { flex: 1; min-width: 0; min-height: 44px; padding-inline: .75rem; background: none; font-size: 1.125rem; outline: none; border-radius: 10px; }
+  .palette-field input:focus-visible { box-shadow: inset 0 0 0 2px rgb(var(--brand)); }
+  .palette-field input::placeholder { color: rgb(var(--muted)); }
+  .palette [cmdk-list] { overflow-y: auto; overscroll-behavior: contain; padding: .5rem; }
+  .palette [cmdk-group-heading] { padding: .75rem .75rem .25rem; font-size: .875rem; color: rgb(var(--muted)); }
+  .palette [cmdk-item] { display: flex; align-items: baseline; gap: .75rem; min-height: 44px; padding: .625rem .75rem; border-radius: 10px; cursor: pointer; }
+  .palette [cmdk-item] strong { flex: none; font-weight: 600; }
+  .palette [cmdk-item] span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; color: rgb(var(--muted)); }
+  .palette [cmdk-item][aria-selected='true'] { background: rgb(var(--brand)); color: rgb(var(--on-brand)); }
+  .palette [cmdk-item][aria-selected='true'] span { color: inherit; }
+  .palette-note { padding: 0 1.25rem; font-size: .875rem; color: rgb(var(--muted)); }
+  .palette-note:not(:empty) { padding-block: .5rem .75rem; }
+}

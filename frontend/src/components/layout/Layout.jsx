@@ -24,7 +24,7 @@ export default function Layout({ children }) {
     </main>
     <footer className="site-footer">
       <p>Research use only. ADAM-1 Enhanced is not a medical device and gives no diagnosis or advice.</p>
-      <p><Link className="link" to="/evidence/reliability">How reliable are the models?</Link> <Link className="link" to="/settings">Settings</Link></p>
+      <p><Link className="link" to="/evidence/reliability">How reliable are the models?</Link> <Link className="link" to="/glossary">What the terms mean</Link> <Link className="link" to="/settings">Settings</Link></p>
     </footer>
     <TabBar/>
   </ConversationProvider>

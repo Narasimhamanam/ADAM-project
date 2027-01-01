@@ -3,13 +3,14 @@ import { Link } from 'react-router'
 import { recorded, label, yesNo } from '../../content/format'
 import Loaded from '../ui/Loaded'
 import Table from '../ui/Table'
+import Term from '../ui/Term'
 import { CLINICAL, visitsOf, YES_NO } from './visits'
 
 const DIVERSITY = [
-  ['shannon_index', 'Shannon diversity', 2],
+  ['shannon_index', <Term key="term" term="shannon"/>, 2],
   ['simpson_index', 'Simpson diversity', 3],
   ['berger_parker_dominance', 'Share of the largest species', 3],
-  ['bray_curtis_to_baseline', 'Distance from first visit (Bray–Curtis)', 3],
+  ['bray_curtis_to_baseline', <Term key="term" term="braycurtis">Distance from first visit</Term>, 3],
 ]
 
 /** Recorded measurements, one column per visit, then people with similar health values. */

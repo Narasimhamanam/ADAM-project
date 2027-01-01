@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import summary from '../data/summary.json'
 import { ParticipantSearch } from '../components/SampleSearch'
 import Interval from '../components/ui/Interval'
+import Term from '../components/ui/Term'
 import { preload } from './index'
 
 const { cohort, internal, external } = summary
@@ -19,7 +20,7 @@ export default function Overview() {
         row('New people, same cohort', `Full model, ${internal.participants} participants`, internal),
         row('A second cohort', `Bacteria-only model, ${external.participants} people`, external),
       ]}/>
-      <p className="mt-6 prose text-sm text-muted">AUROC is the chance that a person with Alzheimer&apos;s scores higher than a person without. The bar is the 95% range. The two rows use different models, because the second cohort has no health records, so read each against the guessing line and not against the other.</p>
+      <p className="mt-6 prose text-sm text-muted"><Term term="auroc"/> is the chance that a person with Alzheimer&apos;s scores higher than a person without. The bar is the <Term term="range"/>. The two rows use different models, because the second cohort has no health records, so read each against the guessing line and not against the other.</p>
     </section>
 
     <section className="next-steps" aria-label="Where to go next">

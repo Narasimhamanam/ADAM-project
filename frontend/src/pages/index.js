@@ -31,6 +31,7 @@ export const PAGES = {
   '/evidence/cohorts': page(() => import('./evidence/Cohorts'), recorded.rigor),
   '/evidence/datasets': page(() => import('./evidence/Datasets'), recorded.datasets, recorded.integrity),
   '/assistant': page(() => import('./Assistant')),
+  '/glossary': page(() => import('./Glossary')),
   '/settings': page(() => import('./Settings')),
 }
 export const NotFound = page(() => import('./NotFound'))

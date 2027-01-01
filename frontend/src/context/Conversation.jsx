@@ -5,11 +5,28 @@ const Context = createContext(null)
 export const useConversation = () => useContext(Context)
 const fresh = () => ({ id: crypto.randomUUID(), messages: [] })
 
+// Conversations last as long as the browser tab, and never leave it.
+const KEY = 'adam-aira'
+function restore() {
+  let saved
+  try { saved = JSON.parse(sessionStorage.getItem(KEY)) } catch { /* damaged or blocked: start afresh */ }
+  if (!Array.isArray(saved?.threads) || !saved.threads.length || !saved.threads.every(thread => thread?.id && Array.isArray(thread.messages))) return { threads: [fresh()] }
+  const threads = saved.threads.map(thread => {
+    const last = thread.messages.at(-1)
+    return last?.role !== 'user' ? thread : { ...thread, messages: [...thread.messages, { id: crypto.randomUUID(), role: 'error', question: last.text, text: 'The page was closed or reloaded before the answer arrived.' }] }
+  })
+  return { ...saved, threads }
+}
+function store(state) {
+  try { if (state.threads.some(({ messages }) => messages.length)) sessionStorage.setItem(KEY, JSON.stringify(state)); else sessionStorage.removeItem(KEY) } catch { /* full or blocked: keep it in memory */ }
+}
+
 /** Keeps AIRA's conversations while someone moves between pages, and reads answers as they stream in. */
 export function ConversationProvider({ children }) {
-  const [threads, setThreads] = useState(() => [fresh()])
-  const [selected, select] = useState(null)
-  const [audience, setAudience] = useState('patient')
+  const [saved] = useState(restore)
+  const [threads, setThreads] = useState(saved.threads)
+  const [selected, select] = useState(saved.selected ?? null)
+  const [audience, setAudience] = useState(saved.audience === 'clinician' ? 'clinician' : 'patient')
   const [busy, setBusy] = useState(false)
   const [stages, setStages] = useState([]) // as reported by the server, oldest first
   const [partial, setPartial] = useState('')
@@ -18,6 +35,7 @@ export function ConversationProvider({ children }) {
   const active = threads.find(thread => thread.id === selected) ?? threads[0]
   const update = (id, change) => setThreads(list => list.map(thread => thread.id === id ? { ...thread, messages: change(thread.messages) } : thread))
 
+  useEffect(() => store({ threads, selected, audience }), [threads, selected, audience])
   useEffect(() => () => controller.current?.abort(), [])
   function stop() { controller.current?.abort(); controller.current = null; setBusy(false) }
   function newChat() {

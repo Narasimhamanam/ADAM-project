@@ -115,3 +115,17 @@
   .composer-note { padding-inline: .75rem; font-size: .8125rem; color: rgb(var(--muted)); }
   @media (max-width: 639px) { .composer { bottom: calc(4.5rem + env(safe-area-inset-bottom)); margin-inline: -.5rem; } }
 }
+
+@layer components {
+  .recent { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .recent h2 { font-size: .875rem; letter-spacing: 0; }
+  .recent ul { display: flex; flex-wrap: wrap; gap: .375rem; width: 100%; }
+  .recent a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .75rem; border-radius: 10px; background: rgb(var(--ink) / .06); font-weight: 600; }
+  .recent a:hover { background: rgb(var(--ink) / .12); }
+
+  .glossary { max-width: 64rem; }
+  .glossary > div { display: grid; gap: .25rem 2rem; padding-block: 1rem; border-top: 1px solid rgb(var(--line)); scroll-margin-top: 6rem; }
+  .glossary dt { font-weight: 600; }
+  .glossary dd { max-width: 64ch; }
+  @media (min-width: 640px) { .glossary > div { grid-template-columns: 14rem 1fr; } }
+}

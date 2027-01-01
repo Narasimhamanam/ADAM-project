@@ -15,7 +15,6 @@ import { exposure, MODELS, trust } from '../content/models'
 const CHOICES = [['adam_workflow', 'ADAM workflow (score, summary and papers)'], ...MODELS]
 
 // How the server breaks a score down depends on the model (backend/app/ml/shap_engine.py).
-const METHODS = { randomforest: 'TreeSHAP contributions in probability', logisticregression: 'coefficient contributions in log odds' }
 
 /** Runs the workflow or one model, and returns the parts the page shows. */
 async function analyze(client, { sample, model, papers }) {
@@ -59,7 +58,7 @@ function Result({ run, known }) {
     </header>
     <Notice tone="unsure" title={fitted ? 'This score flatters the model' : fitted === false ? 'A fair test' : 'How far to trust this'}><p>{exposure(fitted)} {trust}</p></Notice>
     {breakdown && <section><h3 className="mb-3 text-xl">What moved this score</h3>
-      <Contributions features={features} method={METHODS[model]}/></section>}
+      <Contributions features={features} model={model}/></section>}
     {summary && <section><h3 className="text-xl">Summary</h3>
       {template && <p className="mt-1 text-sm text-muted">No language model was used. This text comes from a fixed template filled with the recorded values.</p>}
       <p className="prose mt-2 whitespace-pre-line">{summary}</p></section>}
