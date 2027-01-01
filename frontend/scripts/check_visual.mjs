@@ -17,8 +17,9 @@ const SHOTS = [
   ['assistant', '/assistant'], ['settings', '/settings'],
 ].flatMap(([name, path]) => [{ name: `${name}-phone-light`, path, width: 390, theme: 'light' }, { name: `${name}-laptop-dark`, path, width: 1280, theme: 'dark' }])
 // Machines draw the edges of letters differently, so small blocks are compared by their average colour.
-// Moving the header by 4 px changes at least 4% of the blocks on every picture.
-const BLOCK = 4, CLEARLY = 45, MOST = 0.01
+// Measured: another machine changes up to 1.5% of the blocks, and moving the header by 4 px at least 4%.
+// A smaller change can pass. The printed numbers show it, and are 0 on the machine that saved the pictures.
+const BLOCK = 4, CLEARLY = 45, MOST = 0.025
 const base = process.env.WEBSITE_URL || 'http://127.0.0.1:3000'
 const folder = join(import.meta.dirname, '../visual'), different = join(folder, 'different')
 const update = process.argv.includes('--update')

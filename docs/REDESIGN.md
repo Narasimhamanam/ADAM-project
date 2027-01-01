@@ -177,7 +177,7 @@ Measured on Linux with Python 3.11, one worker, `VmRSS` of the server process:
 | `scripts/test_website.mjs` | Eleven journeys through the real site and API, two of them on a phone |
 | `scripts/check_pages.mjs` | 18 pages at 5 widths: errors, headings, overflow, target size, WCAG 2.2 A and AA rules |
 | `scripts/contrast.mjs` | Every piece of text against the pixels behind it, in both themes |
-| `scripts/check_visual.mjs` | Eight pages against the pictures in `frontend/visual/`, on a phone in light and a laptop in dark. Moving the header by 4 px fails it |
+| `scripts/check_visual.mjs` | Eight pages against the pictures in `frontend/visual/`, on a phone in light and a laptop in dark. Moving the header by 4 px fails it. A change to less than 2.5% of a picture passes, because machines draw letters differently |
 | `scripts/check_browsers.mjs` | The same pages in Firefox, and in WebKit by hand |
 | `scripts/measure.mjs --check` | Accessibility, best practices, SEO, layout shift and download size |
 
