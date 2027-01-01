@@ -19,6 +19,13 @@ try {
     await page.keyboard.press('Enter')
     await page.waitForFunction(id => document.querySelector('[aria-live] h2')?.textContent.startsWith('Sample ' + id + ' ·'), {}, id)
   }
+  await page.goto(origin + '/reports?sample=NOPE1')
+  await page.waitForFunction(() => document.querySelector('[aria-live]')?.textContent === 'Record not found.')
+  const icon = await page.evaluate(async () => {
+    const response = await fetch(document.querySelector('link[rel="icon"]').href)
+    return response.headers.get('content-type')
+  })
+  assert.match(icon, /^image\/svg/)
   await page.goto(origin + '/analyze')
   assert.equal(await page.$$eval('select', els => els[1].value), 'adam_workflow')
   await page.goto(origin + '/assistant')
@@ -40,6 +47,16 @@ try {
   }
   await page.goto(origin + '/research?tab=linkage')
   await page.waitForFunction(() => document.body.innerText.includes('Duplicate sample ID rows'))
+  // A throttled visitor is told to wait, not that the evidence service is broken.
+  await page.setRequestInterception(true)
+  page.on('request', request => request.url().endsWith('/ai/answers/stream')
+    ? request.respond({ status: 429, contentType: 'application/json', body: JSON.stringify({ detail: 'Too many requests. Try again in 20 seconds.' }) })
+    : request.continue())
+  await page.goto(origin + '/assistant')
+  await page.waitForSelector(inputSelector)
+  await page.type(inputSelector, 'butyrate')
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => document.querySelector('.chat-log')?.textContent.includes('Try again in 20 seconds.'), { timeout: 10000 })
   assert.deepEqual(errors, [])
   console.log('Report switch, Studio default, AIRA ' + evidenceCase + ' path and integrity panel passed.')
 } finally { await browser.close() }

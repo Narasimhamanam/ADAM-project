@@ -123,7 +123,7 @@ The pipeline is invoked automatically on FastAPI startup (`main.py` lifespan). I
 | `GET` | `/api/samples/{sample_id}` | Single sample detail |
 | `GET` | `/api/species` | Paginated taxonomy list (searchable) |
 | `GET` | `/api/alpha-diversity` | Paginated Shannon index values |
-| `POST` | `/api/ingest` | Trigger ingestion pipeline (idempotent) |
+| `POST` | `/api/ingest` | Trigger ingestion pipeline (idempotent, needs `X-Admin-Token`) |
 
 All list endpoints support `page` and `page_size` query parameters.
 
@@ -193,7 +193,7 @@ cd frontend && npm run build
 
 ### Trigger Ingestion via API
 ```bash
-curl -X POST http://localhost:8000/api/ingest
+curl -X POST -H "X-Admin-Token: $ADMIN_TOKEN" http://localhost:8000/api/ingest
 ```
 
 ### Start Full Stack (Docker)

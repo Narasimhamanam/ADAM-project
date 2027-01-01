@@ -1,0 +1,63 @@
+# Website redesign
+
+The approved direction is **Slide glass**: glass for navigation and overlays, solid surfaces for data, and every score drawn with its uncertainty range. The work is split into phases, each shipped and tested separately.
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Baseline measurements, clean-up, protected admin routes | Done |
+| 1 | Core speed | Not started |
+| 2 | Design system and theme | Not started |
+| 3 | Layout and pages | Not started |
+| 4 | Motion | Not started |
+| 5 | Features | Not started |
+| 6 | Mobile and accessibility | Not started |
+| 7 | Backend | Not started |
+| 8 | Testing and final polish | Not started |
+
+Phase 0 does not change how the site looks.
+
+## Baseline
+
+Medians of three Lighthouse 13.9.1 mobile runs on a local production build, with 300 ms added to every API reply. They are lab results from one machine, not measurements of the deployed site. Raw numbers: [performance-baseline.json](performance-baseline.json).
+
+| Page | Performance | Accessibility | First content | Largest content | Layout shift | Download |
+|---|---|---|---|---|---|---|
+| Overview | 79 | 96 | 1.79 s | 1.79 s | 0.42 | 294 KB |
+| Patient Explorer | 94 | 90 | 1.75 s | 3.00 s | 0.01 | 273 KB |
+| Causal Audit Lab | 89 | 96 | 1.74 s | 3.63 s | 0.00 | 270 KB |
+| Analyze | 99 | 89 | 1.73 s | 1.73 s | 0.02 | 266 KB |
+| AIRA | 100 | 95 | 1.52 s | 1.52 s | 0.00 | 173 KB |
+| Research & Validation | 99 | 95 | 1.70 s | 1.70 s | 0.00 | 228 KB |
+| Rigor Suite | 92 | 95 | 1.64 s | 3.32 s | 0.00 | 229 KB |
+| Reports & Evidence | 90 | 96 | 1.77 s | 3.48 s | 0.00 | 230 KB |
+
+Every page scores 100 for best practices and 91 for SEO. Lighthouse cannot judge text over gradients, so its accessibility score misses many light-theme contrast failures. Phase 2 fixes those.
+
+To repeat the measurement, start the API on port 8000, then from `frontend/`:
+
+```bash
+npm run build
+node scripts/measure.mjs --pages overview,patients,causal --runs 3
+```
+
+Set `CHROME_PATH` if Chrome is not installed in a standard place. `--check` compares the result with `frontend/performance-budget.json` and fails if a page is worse. CI runs it on four pages. The budget covers only accessibility, best practices, SEO and download size, because speed scores vary on shared CI machines. Tighten it at the end of each phase.
+
+## Access rules
+
+These calls need the `ADMIN_TOKEN` value in an `X-Admin-Token` header. Without `ADMIN_TOKEN` on the server they always answer 403.
+
+- `POST /api/ingest`
+- `POST /api/ml/train`
+- `POST /api/research/gard/status`
+- `GET /api/ml/performance/comparison` with `refresh=true` or a seed other than 42
+- `GET /api/ml/performance/ablation` with `seeds`
+
+Costly public routes are limited in any 60 seconds, and answer 429 with `Retry-After` once the limit is passed:
+
+| Group | Routes | One visitor | Everyone |
+|---|---|---|---|
+| Answers | AIRA questions, feedback and literature search | 30 | 120 |
+| Predictions | Predictions, explanations, simulations and report downloads | 120 | 300 |
+| Training | Default ablation and efficiency runs | 3 | 6 |
+
+Counts are kept in memory by the single server process, so they reset on restart. The values are in `backend/app/core/access.py`.

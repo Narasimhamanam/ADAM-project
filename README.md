@@ -210,7 +210,9 @@ Run the backend tests from `backend/` after installing `requirements.txt`:
 python -m pytest tests -q
 ```
 
-From `frontend/`, run `npm ci`, `npm run lint`, `npm run build`, and `node scripts/test_trajectory_frontend.cjs`. If you only need the application build, set `PUPPETEER_SKIP_DOWNLOAD=true` before installing dependencies. PDF generation requires a browser. To check a running deployment, confirm `GET /api/health` reports both `status: healthy` and `database: connected`. Set `CORS_ORIGINS` to the actual frontend origin when deploying.
+From `frontend/`, run `npm ci`, `npm run lint`, `npm run build`, `npm test`, and `node scripts/test_trajectory_frontend.cjs`. If you only need the application build, set `PUPPETEER_SKIP_DOWNLOAD=true` before installing dependencies. PDF generation requires a browser. To check a running deployment, confirm `GET /api/health` reports both `status: healthy` and `database: connected`. Set `CORS_ORIGINS` to the actual frontend origin when deploying.
+
+Ingestion, training and data-request updates need an `X-Admin-Token` header that matches `ADMIN_TOKEN` on the server. See [the redesign notes](docs/REDESIGN.md) for the access rules, request limits and speed baseline.
 
 ### Subject-level conformal benchmark
 

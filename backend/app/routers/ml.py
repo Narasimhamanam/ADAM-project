@@ -11,8 +11,9 @@ import asyncio
 from typing import Dict, Any, List, Optional
 import numpy as np
 import pandas as pd
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 
+from app.core.access import check_admin_token, limited, require_admin
 from app.core.logging import get_logger
 from app.ml.data_loader import load_dataset_df, preprocess_and_split
 from app.ml.models import train_and_evaluate, get_model_instance, load_saved_model
@@ -95,6 +96,7 @@ async def get_benchmarks() -> BenchmarkSummaryResponse:
 
 @router.post(
     "/train",
+    dependencies=[Depends(require_admin)],
     response_model=TrainResponse,
     summary="Train a machine learning model",
     description="Trains an XGBoost, Random Forest, or Logistic Regression model on the dataset with subject-level splitting.",
@@ -146,6 +148,7 @@ async def train_model(payload: TrainRequest) -> TrainResponse:
 
 @router.post(
     "/predict",
+    dependencies=[Depends(limited("predictions"))],
     response_model=PredictResponse,
     summary="Predict Alzheimer's risk for a patient profile",
     description="Calculates Alzheimer's disease probability and SHAP feature contributions for a given sample or feature vector.",
@@ -245,6 +248,7 @@ async def predict_risk(payload: PredictRequest) -> PredictResponse:
 
 @router.get(
     "/samples/{sample_id}/prediction",
+    dependencies=[Depends(limited("predictions"))],
     response_model=SamplePredictionResponse,
     summary="Get dynamic model prediction, ground truth, and patient explainability",
     description="Returns genuine ground truth, dynamic inference by model, confusion status, and sample-specific SHAP explanation.",
@@ -287,6 +291,7 @@ async def get_global_shap(
 
 @router.get(
     "/shap/sample/{sample_id}",
+    dependencies=[Depends(limited("predictions"))],
     summary="Sample-level local SHAP explanation",
     description="Returns individual biomarker SHAP contributions explaining prediction for a single patient sample.",
 )
@@ -307,8 +312,11 @@ async def get_sample_shap(
 async def get_performance_comparison(
     protocol: str = Query("full_cohort", description="Evaluation protocol: full_cohort | paper_reconstructed"),
     seed: int = Query(42, description="Random seed for data split"),
-    refresh: bool = Query(False, description="Force re-evaluation of models on current test cohort"),
+    refresh: bool = Query(False, description="Force re-evaluation of models on current test cohort (admin)"),
+    x_admin_token: Optional[str] = Header(default=None),
 ) -> PerformanceComparisonResponse:
+    if refresh or seed != 42:  # Anything but the recorded evaluation trains models and writes files.
+        check_admin_token(x_admin_token)
     try:
         data = await asyncio.to_thread(
             get_full_performance_comparison,
@@ -334,13 +342,17 @@ async def get_performance_comparison(
 
 @router.get(
     "/performance/ablation",
+    dependencies=[Depends(limited("training"))],
     summary="7-Condition Scientific Multi-Modal Ablation Study",
     description="Returns evaluation across 7 conditions (XGBoost, Random Forest, Logistic Regression, Clinical-only, Taxa-only, Diversity, Full Multi-Agent) with mean and standard deviation.",
 )
 async def get_ablation_study(
     protocol: str = Query("full_cohort", description="full_cohort | paper_reconstructed"),
-    seeds: Optional[str] = Query(None, description="Comma-separated seeds, e.g., '42,123,456'"),
+    seeds: Optional[str] = Query(None, description="Comma-separated seeds, e.g., '42,123,456' (admin)"),
+    x_admin_token: Optional[str] = Header(default=None),
 ) -> Dict[str, Any]:
+    if seeds:  # A caller-chosen list has no upper bound on training work.
+        check_admin_token(x_admin_token)
     try:
         seed_list = [int(s.strip()) for s in seeds.split(",") if s.strip()] if seeds else [42, 123, 456]
         result = await asyncio.to_thread(evaluate_ablation_run, protocol=protocol, seeds=seed_list)
@@ -355,6 +367,7 @@ async def get_ablation_study(
 
 @router.get(
     "/performance/efficiency",
+    dependencies=[Depends(limited("training"))],
     summary="Computational Efficiency & Resource Profiling",
     description="Returns profiling metrics: single-sample latency, execution duration, peak memory delta, and agent steps.",
 )
@@ -375,6 +388,7 @@ async def get_efficiency_metrics(
 
 @router.post(
     "/workflow/execute",
+    dependencies=[Depends(limited("predictions"))],
     summary="Execute Complete Multi-Agent ADAM Framework Workflow",
     description="Executes the full ADAM diagnostic sequence on a real patient record: Computational Agent (ML + TreeSHAP + Alpha/Beta Diversity), Summarization Agent (10 Checkpoints), Classification Agent (10 Checkpoints), and Final Consensus Decision.",
 )

@@ -40,6 +40,10 @@ services:
       - key: SECRET_KEY
         generateValue: true
 
+      # Sent as X-Admin-Token to run ingestion, training or a data-request update.
+      - key: ADMIN_TOKEN
+        generateValue: true
+
       - key: CORS_ORIGINS
         value: "https://adam-enhanced-frontend.onrender.com"
 

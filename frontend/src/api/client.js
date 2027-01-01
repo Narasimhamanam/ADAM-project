@@ -25,6 +25,10 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error),
 )
 
+// FastAPI sends a string, or a list of field errors for invalid input.
+const readableDetail = (detail) =>
+  Array.isArray(detail) ? detail.map((item) => item.msg).filter(Boolean).join('. ') : typeof detail === 'string' ? detail : ''
+
 // ── Response interceptor with retry for cold starts ─────────────────────
 apiClient.interceptors.response.use(
   (response) => response,
@@ -39,11 +43,9 @@ apiClient.interceptors.response.use(
       }
     }
 
-    const message =
-      error.response?.data?.detail ||
-      error.message ||
-      'An unexpected error occurred'
-    return Promise.reject(new Error(message))
+    // Keep the original error: pages read error.response.status to tell "not found" from "unavailable".
+    error.message = readableDetail(error.response?.data?.detail) || error.message || 'An unexpected error occurred'
+    return Promise.reject(error)
   },
 )
 
@@ -62,64 +64,6 @@ export const fetchHealth = () =>
  */
 export const fetchSystemInfo = () =>
   apiClient.get('/system/info').then((r) => r.data)
-
-/**
- * Fetch dataset metadata list.
- * @returns {Promise<{total: number, datasets: Array}>}
- */
-export const fetchDatasets = () =>
-  apiClient.get('/datasets').then((r) => r.data)
-
-/**
- * Fetch ML benchmarks across models and seeds.
- * @returns {Promise<{total_experiments: number, models: object}>}
- */
-export const fetchMlBenchmark = () =>
-  apiClient.get('/ml/benchmark').then((r) => r.data)
-
-/**
- * Fetch AI and Literature RAG status.
- * @returns {Promise<{status: string, active_provider: string, indexed_articles: number, agents_available: Array<string>}>}
- */
-export const fetchAiStatus = () =>
-  apiClient.get('/ai/status').then((r) => r.data)
-
-/**
- * Fetch ADAM vs traditional ML performance comparison.
- *
- * Uses a 90-second timeout exclusively for this endpoint because:
- *   - Normal response (cache hit): < 20 ms
- *   - Cold-start fresh compute (first-ever request): 5–15 s
- *   - Results are persisted to disk after first run; all subsequent requests hit cache.
- *
- * @param {boolean} refresh - Force re-evaluation of models
- * @param {string} protocol - 'full_cohort' or 'paper_reconstructed'
- * @param {number} seed - Random seed for evaluation split
- * @returns {Promise<{published_benchmark: object, current_evaluation: object, ablation_study: object, efficiency_metrics: object}>}
- */
-export const fetchPerformanceComparison = (refresh = false, protocol = 'full_cohort', seed = 42) =>
-  apiClient
-    .get(`/ml/performance/comparison?refresh=${refresh}&protocol=${protocol}&seed=${seed}`, {
-      timeout: 90_000, // 90 s — handles rare cold-start; cached loads respond in < 20 ms
-    })
-    .then((r) => r.data)
-
-/**
- * Fetch 7-condition ablation study results.
- * @param {boolean} refresh
- * @param {string} protocol
- * @returns {Promise<object>}
- */
-export const fetchAblationStudy = (refresh = false, protocol = 'full_cohort') =>
-  apiClient.get(`/ml/performance/ablation?refresh=${refresh}&protocol=${protocol}`).then((r) => r.data)
-
-/**
- * Fetch computational efficiency and resource profiling metrics.
- * @param {number} sampleCount
- * @returns {Promise<object>}
- */
-export const fetchEfficiencyMetrics = (sampleCount = 5) =>
-  apiClient.get(`/ml/performance/efficiency?sample_count=${sampleCount}`).then((r) => r.data)
 
 /**
  * Execute end-to-end multi-agent ADAM diagnostic workflow on a patient record.
@@ -214,53 +158,22 @@ export const fetchResearchDatasets = (category = null) => {
   return apiClient.get(url).then((r) => r.data)
 }
 
-export const fetchResearchDatasetById = (datasetId) =>
-  apiClient.get(`/research/datasets/${encodeURIComponent(datasetId)}`).then((r) => r.data)
-
-export const auditResearchDataset = (datasetId) =>
-  apiClient.post(`/research/datasets/${encodeURIComponent(datasetId)}/audit`).then((r) => r.data)
-
 export const fetchCrosswalkAudit = () =>
   apiClient.get('/research/id-matching/audit').then((r) => r.data)
 
-export const checkMultimodalEligibility = (cohortId, subjectId, requestedModalities) =>
-  apiClient.post('/research/multimodal/eligibility', {
-    cohort_id: cohortId,
-    subject_id: subjectId,
-    requested_modalities: requestedModalities,
-  }).then((r) => r.data)
-
 export const fetchBenchmarkRuns = () =>
   apiClient.get('/research/benchmark/runs').then((r) => r.data)
-
-export const fetchBenchmarkRunById = (runId) =>
-  apiClient.get(`/research/benchmark/runs/${encodeURIComponent(runId)}`).then((r) => r.data)
 
 export const fetchNeuroimagingSubjects = (cohortId = null) => {
   const url = cohortId ? `/research/neuroimaging/subjects?cohort_id=${encodeURIComponent(cohortId)}` : '/research/neuroimaging/subjects'
   return apiClient.get(url).then((r) => r.data)
 }
 
-export const fetchSubjectNeuroimaging = (subjectId) =>
-  apiClient.get(`/research/neuroimaging/subjects/${encodeURIComponent(subjectId)}/sessions`).then((r) => r.data)
-
-export const fetchModalityComparison = () =>
-  apiClient.get('/research/neuroimaging/modality-comparison').then((r) => r.data)
-
-export const fetchDigitalTwinParticipants = (cohortId = 'ADAM1_BASELINE') =>
-  apiClient.get(`/research/digital-twin/participants?cohort_id=${encodeURIComponent(cohortId)}`).then((r) => r.data)
-
 export const fetchDigitalTwinProfile = (cohortId, participantId) =>
   apiClient.get(`/research/digital-twin/${encodeURIComponent(cohortId)}/${encodeURIComponent(participantId)}`).then((r) => r.data)
 
-export const fetchDigitalTwinTimeline = (cohortId, participantId) =>
-  apiClient.get(`/research/digital-twin/${encodeURIComponent(cohortId)}/${encodeURIComponent(participantId)}/timeline`).then((r) => r.data)
-
 export const fetchGardStatus = () =>
   apiClient.get('/research/gard/status').then((r) => r.data)
-
-export const updateGardStatus = (status, notes, user = 'Researcher') =>
-  apiClient.post('/research/gard/status', { status, notes, user }).then((r) => r.data)
 
 // Rigor suite: leakage audit, calibration, conformal uncertainty, SHAP stability
 export const fetchRigorReport = () =>

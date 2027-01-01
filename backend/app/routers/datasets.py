@@ -25,6 +25,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.access import limited, require_admin
 from app.database import get_db
 from app.models import (
     Dataset,
@@ -330,6 +331,7 @@ async def get_sample(
 
 @router.get(
     "/samples/{sample_id}/prediction",
+    dependencies=[Depends(limited("predictions"))],
     response_model=SamplePredictionResponse,
     summary="Get dynamic model prediction, ground truth, and patient explainability",
     description="Returns genuine ground truth, dynamic inference by model, confusion status, and sample-specific SHAP explanation.",
@@ -413,6 +415,7 @@ async def list_alpha_diversity(
 
 @router.post(
     "/ingest",
+    dependencies=[Depends(require_admin)],
     response_model=IngestionResponse,
     summary="Trigger dataset ingestion pipeline",
     status_code=status.HTTP_202_ACCEPTED,
