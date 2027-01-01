@@ -1,3 +1,8 @@
+@font-face { font-family: 'Instrument Sans'; src: url('./assets/fonts/instrument-sans.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('./assets/fonts/jetbrains-mono.woff2') format('woff2'); font-weight: 100 800; font-display: swap; }
+/* Arial, resized to take the same space as Instrument Sans, so nothing moves when the font arrives. */
+@font-face { font-family: 'Instrument Sans Fallback'; src: local('Arial'), local('Liberation Sans'); size-adjust: 101.9%; ascent-override: 95.2%; descent-override: 24.5%; line-gap-override: 0%; }
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -611,3 +616,6 @@ html, body {
 .glass-tab-active{background-color:color-mix(in srgb,var(--glass-tint) 20%,transparent)!important;color:var(--glass-tint)!important;border-color:color-mix(in srgb,var(--glass-tint) 40%,transparent)!important}
 .composer textarea{min-height:48px!important;line-height:1.4!important;padding:.65rem .8rem!important}
 @media(max-width:850px){.overview-columns{grid-template-columns:1fr}}
+
+.server-notice { padding: .5rem 1rem; font-size: .875rem; background: rgb(var(--surface-800)); color: rgb(var(--surface-100)); }
+.server-notice button { text-decoration: underline; font-weight: 600; }

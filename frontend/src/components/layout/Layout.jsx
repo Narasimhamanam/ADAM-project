@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router'
 import ResearchAssistant from '../../pages/ResearchAssistant'
 import Avatar from '../Avatar'
 import { ConversationProvider } from '../../context/Conversation'
 import Header from './Header'
 import Sidebar from './Sidebar'
+import ServerNotice from './ServerNotice'
 
-export default function Layout({ children, backendStatus }) {
+export default function Layout({ children }) {
   const [sidebarOpen,setSidebarOpen]=useState(false),[opened,setOpened]=useState(false)
   const [greeting,setGreeting]=useState(()=>{try{return !sessionStorage.getItem('aira-greeted')}catch{return false}})
   const [position,setPosition]=useState(null)
@@ -23,7 +24,8 @@ export default function Layout({ children, backendStatus }) {
   useEffect(()=>{if(opened && dialog.current && !dialog.current.open)dialog.current.showModal()},[opened])
   return <ConversationProvider><div className="glass-shell flex h-screen overflow-hidden bg-surface-950 print:h-auto print:overflow-visible print:bg-white">
     <Sidebar isOpen={sidebarOpen} onClose={()=>setSidebarOpen(false)}/>
-    <div className="min-w-0 flex flex-1 flex-col overflow-hidden print:overflow-visible"><Header onMenuToggle={()=>setSidebarOpen(v=>!v)} backendStatus={backendStatus}/>
+    <div className="min-w-0 flex flex-1 flex-col overflow-hidden print:overflow-visible"><Header onMenuToggle={()=>setSidebarOpen(v=>!v)}/>
+      <ServerNotice/>
       <main id="main-content" className="flex-1 overflow-y-auto p-4 pb-24 sm:pb-6 lg:p-6 print:p-0 print:overflow-visible">{children}</main>
       {location.pathname!=='/assistant'&&<><button className="aira-launch print:hidden" ref={launcher} aria-expanded={opened} aria-haspopup="dialog"
         style={position?{left:position.x,top:position.y,right:'auto',bottom:'auto'}:undefined}

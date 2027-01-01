@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import ResearchTwinLab from '../components/ResearchTwinLab'
 import ParticipantSimulation from '../components/ParticipantSimulation'
 import { VisitChart, VisitMeasurements } from '../components/VisitHistory'
@@ -27,7 +27,6 @@ import {
   fetchTrajectorySubjects,
   fetchSubjectTrajectory,
   fetchDigitalTwinProfile,
-  fetchNeuroimagingSubjects,
 } from '../api/client'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import ErrorAlert from '../components/ui/ErrorAlert'

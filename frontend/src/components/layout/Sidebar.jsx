@@ -11,7 +11,7 @@
  * ============================================================================
  */
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router';
 import {
   LayoutDashboard,
   FlaskConical,
@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import { OrbIcon } from '../Avatar';
 import clsx from 'clsx';
-import { useDemoPhase } from '../../context/DemoPhaseContext';
+import { preload } from '../../pages';
 
 const PRIMARY_DESTINATIONS = [
   {
@@ -73,8 +73,6 @@ const PRIMARY_DESTINATIONS = [
 ];
 
 export default function Sidebar({ isOpen, onClose }) {
-  const { activeDemoPhase } = useDemoPhase();
-
   return (
     <>
       {/* Mobile Backdrop */}
@@ -128,6 +126,8 @@ export default function Sidebar({ isOpen, onClose }) {
               key={to}
               to={to}
               onClick={onClose}
+              onPointerEnter={() => preload(to)}
+              onFocus={() => preload(to)}
               className={({ isActive }) =>
                 clsx(
                   'group flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all duration-150',

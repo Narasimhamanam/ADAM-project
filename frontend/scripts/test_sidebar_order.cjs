@@ -2,7 +2,6 @@ const fs = require('fs');
 const path = require('path');
 
 const sidebarPath = path.join(__dirname, '..', 'src', 'components', 'layout', 'Sidebar.jsx');
-const appPath = path.join(__dirname, '..', 'src', 'App.jsx');
 
 console.log('--- Checking Sidebar Destinations and Order ---');
 const sidebarContent = fs.readFileSync(sidebarPath, 'utf8');
@@ -46,21 +45,5 @@ for (let i = 0; i < expectedOrder.length; i++) {
   console.log(`✓ Position ${i + 1}: ${found[i].label} -> ${found[i].to}`);
 }
 
-console.log('\n--- Checking App.jsx Route Declarations ---');
-const appContent = fs.readFileSync(appPath, 'utf8');
-
-// Ensure /assistant is mapped to ResearchAssistant
-if (!appContent.includes('<Route path="/assistant" element={<ResearchAssistant />} />')) {
-  console.error('App.jsx does not map /assistant to <ResearchAssistant />');
-  process.exit(1);
-}
-console.log('✓ /assistant route renders <ResearchAssistant />');
-
-// Ensure /assistant is NOT in Navigate redirects
-if (appContent.includes('path="/assistant" element={<Navigate to="/analyze"')) {
-  console.error('App.jsx still has a legacy redirect from /assistant to /analyze');
-  process.exit(1);
-}
-console.log('✓ Legacy redirect from /assistant to /analyze removed');
-
+console.log('\nAddresses are checked in src/App.test.jsx.');
 console.log('\nALL SIDEBAR NAVIGATION AND ROUTE CHECKS PASSED SUCCESSFULLY!');

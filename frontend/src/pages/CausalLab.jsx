@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import HeldOutSimulator from '../components/HeldOutSimulator'
-import { useReport, fmt, delta, control } from '../components/causalReport'
+import { useQuery } from '@tanstack/react-query'
+import { queries, recorded } from '../api/queries'
+import { fmt, delta, control } from '../components/causalReport'
 
 const panel = 'card-raised p-5 space-y-4 overflow-x-auto'
 const table = 'w-full text-left text-sm tabular-nums [&_td]:p-3 [&_th]:p-3 [&_tr]:border-b [&_tr]:border-slate-700'
@@ -44,8 +46,8 @@ function Effects({ effects, method }) {
 const arrow = d => d > 0 ? 'Higher' : d < 0 ? 'Lower' : 'Split'
 
 function Literature() {
-  const { data, error } = useReport('/literature')
-  if (!data) return <section className={panel}><p role="status">{error || 'Loading published directions…'}</p></section>
+  const { data } = useQuery(recorded.literature)
+  if (!data) return null
   const s = data.summary
   return <section className={panel}>
     <h2 className="text-lg font-semibold">03 · Published findings against this cohort</h2>
@@ -66,27 +68,27 @@ function Literature() {
   </section>
 }
 
-function Waiting({ error }) {
-  return <section className={panel}>{error
-    ? <p role="alert">{error} <button className="underline" onClick={() => location.reload()}>Try again</button></p>
-    : <p role="status">Loading the audit… A server that has been idle can take a minute to wake.</p>}</section>
+function Simulator() {
+  const { data: samples, error } = useQuery(queries.samples())
+  const [sample, choose] = useState('')
+  const id = sample || samples?.[0].sample_id
+  return <section className={panel}><h2 className="text-lg font-semibold">04 · Counterfactual simulator</h2>
+    <p>Held-out model scores describe hypothetical inputs. Individual effects and calibrated intervals are unavailable.</p>
+    {id ? <><label className="block">Sample <select className={control} value={id} onChange={e => choose(e.target.value)}>
+      {samples.map(s => <option key={s.sample_id}>{s.sample_id}</option>)}</select></label>
+      <HeldOutSimulator key={id} id={id}/></>
+      : <p role="status">{error?.message || 'Loading samples…'}</p>}
+  </section>
 }
 
 export default function CausalLab() {
-  const { data, error } = useReport('/audit')
-  const [sample, choose] = useState('')
-  const id = sample || data?.sample_ids[0]
+  const { data } = useQuery(recorded.causal)
   return <div className="pb-16 space-y-6 text-sm text-surface-200">
     <header><h1 className="text-2xl font-bold text-surface-50">Causal Audit Lab</h1>
       <p className="mt-2 text-teal-800 dark:text-teal-300">Academic research only · No diagnosis, treatment guidance or onset prediction.</p></header>
-    {data ? <><p>{data.subjects} subjects · {data.samples} visits · Seed {data.seed} · {data.version}</p>
-      <Comparison {...data.benchmark}/><Effects {...data}/></> : <Waiting error={error}/>}
+    {data && <><p>{data.subjects} subjects · {data.samples} visits · Seed {data.seed} · {data.version}</p>
+      <Comparison {...data.benchmark}/><Effects {...data}/></>}
     <Literature/>
-    {data && <section className={panel}><h2 className="text-lg font-semibold">04 · Counterfactual simulator</h2>
-      <p>Held-out model scores describe hypothetical inputs. Individual effects and calibrated intervals are unavailable.</p>
-      <label className="block">Sample <select className={control} value={id} onChange={e => choose(e.target.value)}>
-        {data.sample_ids.map(s => <option key={s}>{s}</option>)}</select></label>
-      <HeldOutSimulator key={id} id={id}/>
-    </section>}
+    <Simulator/>
   </div>
 }

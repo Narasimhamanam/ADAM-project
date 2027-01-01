@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { apiClient, fetchAvailableSamples } from '../api/client'
+import { Link, useSearchParams } from 'react-router'
+import { fetchAvailableSamples } from '../api/client'
+import { request } from '../api/http'
 import ShapDivergingChart from '../components/reports/ShapDivergingChart'
 import ValidationStatus from '../components/ValidationStatus'
 
@@ -20,17 +21,17 @@ export default function ReportsEvidence() {
     const options = { signal: controller.signal }
     async function load() {
       try {
-        const { data: sample } = await apiClient.get('/samples/' + encodeURIComponent(id), options)
+        const sample = await request('/samples/' + encodeURIComponent(id), options)
         if (sample.sample_id !== id) throw new Error('Returned record does not match the selection.')
         const predictions = await Promise.all(['xgboost', 'randomforest', 'logisticregression'].map(async model => {
           try {
-            const { data } = await apiClient.post('/ml/predict', { sample_id: id, model_name: model }, options)
+            const data = await request('/ml/predict', { body: { sample_id: id, model_name: model }, ...options })
             return data.sample_id === id ? data : null
           } catch { return null }
         }))
         if (!controller.signal.aborted) setResult({ id, sample, predictions })
       } catch (error) {
-        if (!controller.signal.aborted) setResult({ id, error: error.response?.status === 404 ? 'Record not found.' : 'Could not load this record.' })
+        if (!controller.signal.aborted) setResult({ id, error: error.status === 404 ? 'Record not found.' : 'Could not load this record.' })
       }
     }
     setResult(null)
@@ -51,5 +52,5 @@ export default function ReportsEvidence() {
         {['XGBoost', 'Random forest', 'Logistic regression'].map((name, i) => <p key={name}>{name} probability: {Number.isFinite(current.predictions[i]?.alzheimers_risk_probability) ? (current.predictions[i].alzheimers_risk_probability * 100).toFixed(1) + '%' : 'Unavailable'}</p>)}
         <p>Individual probability intervals are unavailable.</p><ShapDivergingChart predictionData={current.predictions[0]} />
         <button onClick={() => window.print()}>Print / save PDF</button>
-      </section>}</div><ValidationStatus /><a href="/assistant">Search literature with AIRA</a></div>
+      </section>}</div><ValidationStatus /><Link to="/assistant">Search literature with AIRA</Link></div>
 }

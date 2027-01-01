@@ -5,7 +5,7 @@ The approved direction is **Slide glass**: glass for navigation and overlays, so
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Baseline measurements, clean-up, protected admin routes | Done |
-| 1 | Core speed | Not started |
+| 1 | Core speed | Done |
 | 2 | Design system and theme | Not started |
 | 3 | Layout and pages | Not started |
 | 4 | Motion | Not started |
@@ -14,7 +14,7 @@ The approved direction is **Slide glass**: glass for navigation and overlays, so
 | 7 | Backend | Not started |
 | 8 | Testing and final polish | Not started |
 
-Phase 0 does not change how the site looks.
+Phases 0 and 1 do not change how the site looks.
 
 ## Baseline
 
@@ -41,6 +41,15 @@ node scripts/measure.mjs --pages overview,patients,causal --runs 3
 ```
 
 Set `CHROME_PATH` if Chrome is not installed in a standard place. `--check` compares the result with `frontend/performance-budget.json` and fails if a page is worse. CI runs it on four pages. The budget covers only accessibility, best practices, SEO and download size, because speed scores vary on shared CI machines. Tighten it at the end of each phase.
+
+## How the site loads
+
+- **Pages** load when opened, and start loading when someone points at their link (`frontend/src/pages/index.js`).
+- **Recorded results** (rigor, nested comparison, causal audit, published directions, datasets, integrity counts) ship with the site in `frontend/src/data/`, so they work while the server sleeps. After changing a research artifact, run `python -m app.research.export_recorded` from `backend/`. `tests/test_recorded_results.py` fails if the files differ from the API, or if they name a sample or participant.
+- **Participant records** come only from the API. All reads are defined in `frontend/src/api/queries.js` and shared between pages for the visit.
+- **A sleeping server** is retried for about two minutes with a message on screen. If it never answers, the page offers Try again and looks again every 15 seconds while the tab is open. Nothing is polled while the server is fine.
+- **API replies** are compressed, except streamed answers, and carry a cache lifetime (`backend/app/core/delivery.py`).
+- **Fonts** are served from the site. No request goes to Google.
 
 ## Access rules
 

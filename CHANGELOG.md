@@ -1,5 +1,19 @@
 # Changelog
 
+## Redesign phase 1: core speed
+
+| Finding | Resolution |
+| --- | --- |
+| Every page loaded all ten pages, and fonts came from Google before the first paint. | Load each page on its own. Serve one variable font from the site. |
+| Overview shifted by 0.42 while loading. | Show recorded results with the page, so nothing is filled in later. |
+| Recorded results needed the API, so a sleeping server made the site look broken. | Ship cohort-level results with the site. Keep participant records on the API. |
+| The browser gave up before a sleeping server could wake, and never tried again. | Retry for about two minutes, say what is happening, and repeat failed requests when the server answers. |
+| API replies were not compressed or cacheable. | Compress them, except streamed answers, and set a cache lifetime. |
+| Other hosts could not read the report file name or the wait time after a limit. | Expose both headers. |
+| Every open tab checked the server and database every 30 seconds. | Check only after a failure. |
+| 22 KB of demo phase definitions shipped to every visitor and did nothing. | Remove them. |
+| `axios`, `follow-redirects` and React Router had security notices. | Replace axios with a small fetch wrapper and move to React Router 7. `npm audit --omit=dev` reports none. |
+
 ## Redesign phase 0: baseline and clean-up
 
 | Finding | Resolution |

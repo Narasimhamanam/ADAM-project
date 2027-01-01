@@ -1,17 +1,12 @@
-import React, { useEffect, useState } from 'react'
-import { apiClient } from '../api/client'
+import React from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { recorded } from '../api/queries'
 import { ForestPlot } from './ui/RichDataDisplays'
 
 export default function NestedComparison() {
-  const [run, setRun] = useState(undefined)
-  useEffect(() => {
-    let active = true
-    apiClient.get('/research/nested-comparison').then(r => { if (active) setRun(r.data) })
-      .catch(() => { if (active) setRun(null) })
-    return () => { active = false }
-  }, [])
+  const { data: run, isPending } = useQuery(recorded.nested)
 
-  if (!run) return <p className="text-xs text-surface-400 p-4">{run === undefined ? 'Loading benchmark...' : 'Saved benchmark unavailable.'}</p>
+  if (!run) return <p className="text-xs text-surface-400 p-4">{isPending ? 'Loading benchmark...' : 'Saved benchmark unavailable.'}</p>
 
   return (
     <section className="card p-5 space-y-4">

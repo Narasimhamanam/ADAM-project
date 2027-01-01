@@ -1,10 +1,9 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { Brain, Menu, Activity, Sun, Moon, Settings } from 'lucide-react';
-import StatusBadge from '../ui/StatusBadge';
+import { NavLink } from 'react-router';
+import { Brain, Menu, Sun, Moon, Settings } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
-export default function Header({ onMenuToggle, backendStatus }) {
+export default function Header({ onMenuToggle }) {
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -41,13 +40,6 @@ export default function Header({ onMenuToggle, backendStatus }) {
 
       {/* Right: Telemetry status, Theme toggle & Settings */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* Backend Connection Indicator */}
-        <div className="flex items-center gap-1 sm:gap-2 px-2 py-1 rounded-lg bg-surface-800/80 border border-surface-700/60 shrink-0">
-          <Activity size={12} className="text-primary-400 shrink-0" />
-          <span className="text-xs text-surface-400 font-medium hidden md:inline">Backend:</span>
-          <StatusBadge status={backendStatus} />
-        </div>
-
         {/* Theme Toggle Button */}
         <button
           onClick={toggleTheme}

@@ -3,12 +3,11 @@
  * and SHAP-stability results, rendered from the reproducible backend artifact
  * (python -m app.research.rigor). Nothing on this page is computed in the browser.
  */
-import { Link } from 'react-router-dom'
-import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import React from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Scale, ShieldAlert, Target, Layers, Shuffle, Info } from 'lucide-react'
-import { fetchRigorReport } from '../api/client'
-import LoadingSpinner from '../components/ui/LoadingSpinner'
-import ErrorAlert from '../components/ui/ErrorAlert'
+import { recorded } from '../api/queries'
 import StatCard from '../components/ui/StatCard'
 
 const f = (v, d = 3) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d) : '—')
@@ -47,22 +46,8 @@ function Table({ head, rows }) {
 }
 
 export default function RigorSuite() {
-  const [report, setReport] = useState(null)
-  const [error, setError] = useState(null)
-  const [loading, setLoading] = useState(true)
-
-  const load = () => {
-    setLoading(true)
-    setError(null)
-    fetchRigorReport()
-      .then(setReport)
-      .catch((e) => setError(e?.response?.data?.detail || e.message || 'Failed to load rigor report'))
-      .finally(() => setLoading(false))
-  }
-  useEffect(load, [])
-
-  if (loading) return <LoadingSpinner fullPage message="Loading rigor report…" />
-  if (error) return <ErrorAlert message={error} onRetry={load} />
+  const { data: report } = useQuery(recorded.rigor)
+  if (!report) return null
 
   const { provenance: pv, leakage_audit: la, feature_group_ablation: fa, calibration: cal, conformal: cf, shap_stability: ss } = report
   const xgb = la.models.xgboost

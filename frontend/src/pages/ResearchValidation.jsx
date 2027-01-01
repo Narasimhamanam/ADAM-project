@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import React, { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import {
   FlaskConical,
   Database,
@@ -19,70 +19,26 @@ import {
   BookOpen,
   XCircle,
 } from 'lucide-react'
-import {
-  apiClient,
-  fetchResearchDatasets,
-  fetchBenchmarkRuns,
-  fetchCrosswalkAudit,
-  fetchGardStatus,
-} from '../api/client'
+import { useQuery } from '@tanstack/react-query'
+import { recorded } from '../api/queries'
 import NestedComparison from '../components/NestedComparison'
 import ValidationStatus from '../components/ValidationStatus'
-import LoadingSpinner from '../components/ui/LoadingSpinner'
-import ErrorAlert from '../components/ui/ErrorAlert'
 
 export default function ResearchValidation() {
   const [searchParams, setSearchParams] = useSearchParams()
   const initialTab = ['benchmarks', 'linkage'].includes(searchParams.get('tab')) ? searchParams.get('tab') : 'datasets'
   const [activeTab, setActiveTab] = useState(initialTab) // 'datasets' | 'benchmarks' | 'neuroimaging' | 'linkage'
 
-  // Datasets state
-  const [datasets, setDatasets] = useState([])
+  const { data: integrity } = useQuery(recorded.integrity)
+  const datasets = useQuery(recorded.datasets).data?.datasets ?? []
   const [datasetSearch, setDatasetSearch] = useState('')
   const [selectedDataset, setSelectedDataset] = useState(null)
-
-  // Benchmarks state
-  const [benchmarkRuns, setBenchmarkRuns] = useState([])
-  const [benchmarkFilter, setBenchmarkFilter] = useState('all') // 'all' | 'local' | 'exploratory' | 'literature' | 'not_run'
-
-  // Neuroimaging state
-
-  const [integrity, setIntegrity] = useState(null)
-  const [integrityError, setIntegrityError] = useState(false)
-  useEffect(() => {
-    if (activeTab === 'linkage') {
-      apiClient.get('/research/integrity').then(r => { setIntegrity(r.data); setIntegrityError(false) })
-        .catch(() => { setIntegrity(null); setIntegrityError(true) })
-    }
-  }, [activeTab])
-
-  // Linkage state
-  const [crosswalkAudits, setCrosswalkAudits] = useState([])
-  const [gardStatus, setGardStatus] = useState(null)
-
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
 
   // Sync tab with URL query parameter
   const handleTabChange = (tab) => {
     setActiveTab(tab)
     setSearchParams({ tab })
   }
-
-  useEffect(() => {
-    async function loadResearchData() {
-      setLoading(true)
-      try {
-        const data = await fetchResearchDatasets()
-        setDatasets(data.datasets)
-      } catch (err) {
-        setError('Failed to load research infrastructure telemetry.')
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadResearchData()
-  }, [])
 
   // Filtered datasets
   const filteredDatasets = datasets.filter((d) => {
@@ -146,15 +102,7 @@ export default function ResearchValidation() {
         </div>
       </div>
 
-      {error && <ErrorAlert message={error} onDismiss={() => setError(null)} />}
-
-      {loading ? (
-        <div className="card p-12 text-center">
-          <LoadingSpinner size="md" />
-          <p className="text-xs text-surface-400 mt-2">Loading research registry and benchmark ledgers...</p>
-        </div>
-      ) : (
-        <>
+      <>
           {/* ══════════════════════════════════════════════════════════════════
               TAB 1: DATASETS REGISTRY
              ══════════════════════════════════════════════════════════════════ */}
@@ -333,11 +281,10 @@ export default function ResearchValidation() {
           {activeTab === 'linkage' && <section className="card p-4 space-y-2"><h2>Local ADAM integrity checks</h2>
             {integrity ? <><p>{integrity.samples} samples · {integrity.subjects} subjects · {integrity.cells} cells checked</p>
               {Object.entries(integrity.checks).map(([name, count]) => <p key={name}>{name}: {count} · {count ? 'Review' : 'Pass'}</p>)}</> :
-              <p>{integrityError ? 'Integrity audit unavailable.' : 'Running integrity checks…'}</p>}
+              null}
             <p>Independent subject overlap and cross-cohort taxonomy matching require compatible manifests. No imaging linkage has been verified.</p>
           </section>}
-        </>
-      )}
+      </>
     </div>
   )
 }

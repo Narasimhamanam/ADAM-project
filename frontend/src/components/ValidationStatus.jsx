@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react'
-import { fetchRigorReport } from '../api/client'
+import React from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { recorded } from '../api/queries'
 import { Callout, MetricCard } from './ui/RichDataDisplays'
 import { ShieldCheck, AlertTriangle, ExternalLink } from 'lucide-react'
 
@@ -36,13 +37,7 @@ function Reliability({ bins }) {
 }
 
 export default function ValidationStatus() {
-  const [report, setReport] = useState(undefined)
-  useEffect(() => {
-    let active = true
-    fetchRigorReport().then(data => { if (active) setReport(data) })
-      .catch(() => { if (active) setReport(null) })
-    return () => { active = false }
-  }, [])
+  const { data: report } = useQuery(recorded.rigor)
 
   const metrics = report?.repeated?.summary?.full_subject
   const ext = report?.alzbiom

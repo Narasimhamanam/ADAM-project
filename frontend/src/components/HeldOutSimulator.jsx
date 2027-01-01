@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
-import { apiClient } from '../api/client'
-import { base, fmt, delta, control, useReport } from './causalReport'
+import { useQuery } from '@tanstack/react-query'
+import { request } from '../api/http'
+import { queries } from '../api/queries'
+import { base, fmt, delta, control } from './causalReport'
 
 const button = 'rounded-lg px-4 py-2 bg-teal-300 text-slate-950 font-semibold disabled:opacity-50'
 
@@ -12,8 +14,8 @@ function Perturb({ row, id }) {
     event.preventDefault()
     setBusy(true)
     try {
-      setResult((await apiClient.post(base+'/counterfactual',
-        {sample_id:id, feature:row.feature, value:Number(value)})).data)
+      setResult(await request(base+'/counterfactual',
+        {body:{sample_id:id, feature:row.feature, value:Number(value)}}))
     } catch (e) { setResult({error:e.message}) }
     finally { setBusy(false) }
   }
@@ -36,10 +38,10 @@ function Perturb({ row, id }) {
 }
 
 export default function HeldOutSimulator({ id }) {
-  const { data, error } = useReport('/sample/'+encodeURIComponent(id))
+  const { data, error } = useQuery(queries.heldOut(id))
   const [index, select] = useState(0)
   const [evidence, show] = useState(null)
-  if (!data) return <p>{error || 'Loading held-out sample…'}</p>
+  if (!data) return <p>{error?.message || 'Loading held-out sample…'}</p>
   const row = data.rows[index]
   return <>
     <label className="block">Ranked feature <select className={control} value={index} onChange={e => select(Number(e.target.value))}>
@@ -47,7 +49,7 @@ export default function HeldOutSimulator({ id }) {
     <Perturb key={index} row={row} id={id}/>
     <button className={control} disabled={evidence?.loading} onClick={async () => {
       show({loading:true})
-      try { show((await apiClient.post(base+'/explain', {sample_id:id})).data) }
+      try { show(await request(base+'/explain', {body:{sample_id:id}})) }
       catch (e) { show({error:e.message}) }
     }}>AIRA · Retrieve verified background</button>
     {evidence && <div>{evidence.error || (evidence.loading ? 'Retrieving…' : evidence.context)}

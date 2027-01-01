@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Download, Loader2, AlertCircle } from 'lucide-react'
-import { apiClient } from '../api/client'
+import { send } from '../api/http'
 
 export default function ReportDownloads({ record }) {
   const [busy, setBusy] = useState('')
@@ -19,20 +19,16 @@ export default function ReportDownloads({ record }) {
         setStatusText(format === 'pdf' ? 'Rendering charts...' : 'Serializing JSON payload...')
       }, 700)
 
-      const response = await apiClient.get('/reports/' + encodeURIComponent(record), {
-        params: { format },
-        responseType: 'blob',
-        timeout: 120000
-      })
+      const response = await send(`/reports/${encodeURIComponent(record)}?format=${format}`, { timeout: 120_000 })
 
       clearTimeout(progressTimer)
       setStatusText('Downloading...')
 
-      const url = URL.createObjectURL(response.data)
+      const url = URL.createObjectURL(await response.blob())
       const a = document.createElement('a')
       a.href = url
-      const headerFilename = response.headers['content-disposition']?.match(/filename="([^"]+)"/)?.[1]
-      const defaultFilename = `ADAM_report_${record}_${new Date(response.headers.date || Date.now()).toISOString().slice(0, 10)}.${format}`
+      const headerFilename = response.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1]
+      const defaultFilename = `ADAM_report_${record}_${new Date(response.headers.get('date') || Date.now()).toISOString().slice(0, 10)}.${format}`
       a.download = headerFilename || defaultFilename
       document.body.appendChild(a)
       a.click()

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { apiClient } from '../api/client'
+import { request, send } from '../api/http'
 
 const Context = createContext(null)
 export const useConversation = () => useContext(Context)
@@ -27,10 +27,7 @@ export function ConversationProvider({children}) {
     const append=m=>update(id,rows=>[...rows,{id:crypto.randomUUID(),...m}])
     append({role:'user',text:question})
     try{
-      const response=await fetch(apiClient.defaults.baseURL+'/ai/answers/stream',{method:'POST',
-        headers:{'Content-Type':'application/json'},body:JSON.stringify({question,audience,sample_id:useRecord?record:null}),signal:ctl.signal})
-      if(response.status===429){const {detail}=await response.json();append({role:'error',question,text:detail});return}
-      if(!response.ok)throw new Error('Evidence service unavailable')
+      const response=await send('/ai/answers/stream',{body:{question,audience,sample_id:useRecord?record:null},signal:ctl.signal})
       const reader=response.body.getReader(), decoder=new TextDecoder()
       let pending='',completed=false
       while(!completed){
@@ -46,14 +43,14 @@ export function ConversationProvider({children}) {
         }
         if(done&&!completed)throw new Error('Incomplete answer')
       }
-    }catch{if(!ctl.signal.aborted)append({role:'error',question,text:navigator.onLine?'The evidence service could not complete this search.':'You are offline. Reconnect to retry.'})}
+    }catch(error){if(!ctl.signal.aborted)append({role:'error',question,text:error.status===429?error.message:navigator.onLine?'The evidence service could not complete this search.':'You are offline. Reconnect to retry.'})}
     finally{if(controller.current===ctl){controller.current=null;setBusy(false)}}
   }
   async function feedback(id,value){
     const message=active.messages.find(m=>m.id===id)
     if(!message?.data)return
     try{
-      await apiClient.post('/ai/answers/feedback',{rating:value,audience:message.audience,pmids:message.data.sources.map(s=>s.pmid).filter(Boolean)})
+      await request('/ai/answers/feedback',{body:{rating:value,audience:message.audience,pmids:message.data.sources.map(s=>s.pmid).filter(Boolean)}})
       update(active.id,rows=>rows.map(m=>m.id===id?{...m,feedback:value,feedbackError:false}:m))
     }catch{update(active.id,rows=>rows.map(m=>m.id===id?{...m,feedbackError:true}:m))}
   }

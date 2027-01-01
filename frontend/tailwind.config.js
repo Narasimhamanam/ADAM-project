@@ -57,7 +57,7 @@ export default {
         info:    { 400: '#38bdf8', 500: '#0284c7', 600: '#0369a1' },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['Instrument Sans', 'Instrument Sans Fallback', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'Consolas', 'monospace'],
       },
       animation: {

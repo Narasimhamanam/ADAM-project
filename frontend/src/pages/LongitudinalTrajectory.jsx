@@ -144,7 +144,7 @@ export default function LongitudinalTrajectory() {
       setCustomHorizonInput(String(horizon ?? data.max_observed_day))
     } catch (err) {
       if (request === requestSequence.current) {
-        setError(err.response?.data?.detail || err.message || `Failed to load trajectory for subject ${sid}`)
+        setError(err.message || `Failed to load trajectory for subject ${sid}`)
       }
     } finally {
       if (request === requestSequence.current) setLoading(false)
