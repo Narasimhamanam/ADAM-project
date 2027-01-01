@@ -66,7 +66,7 @@ def get_cached_split(seed: int = 42) -> Dict[str, Any]:
     "/experiments",
     response_model=List[ExperimentRecord],
     summary="List 30 baseline experiments",
-    description="Returns the 30 experimental runs for XGBoost, Random Forest, and Logistic Regression.",
+    description="Returns the 30 recorded runs (10 each) for XGBoost, Random Forest, and Logistic Regression.",
 )
 async def list_experiments(
     model: Optional[str] = Query(None, description="Filter by model: xgboost | randomforest | logisticregression")
@@ -82,7 +82,7 @@ async def list_experiments(
     "/benchmark",
     response_model=BenchmarkSummaryResponse,
     summary="Aggregated model benchmarks",
-    description="Returns mean ± std performance metrics comparing all models across 30 experiment seeds.",
+    description="Returns mean ± std performance metrics comparing all models across 10 recorded runs each.",
 )
 async def get_benchmarks() -> BenchmarkSummaryResponse:
     benchmarks = get_aggregated_benchmarks()

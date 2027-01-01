@@ -1,5 +1,18 @@
 # Changelog
 
+## Publication audit
+
+| Finding | Resolution |
+| --- | --- |
+| The legacy report page (no longer routed), its PDF sample and an AIRA fallback cited PMC identifiers that were never verified. PMC8112940 is an unrelated article on titanium implants. | Show only records from the verified PubMed index. |
+| The AIRA agent API and the legacy Markdown export gave every sample a low-risk verdict, and the export reused one sample's SHAP values. | Build every statement from the sample's own prediction and attributions. |
+| In the same code, missing predictions appeared as 6.0%, 21.2% or 9.8%, and missing covariates as plausible values. | Show missing values as unavailable. |
+| MRI, PET and cognitive classifiers showed accuracies credited to OASIS and ADNI publications without a verifiable source. | Remove the numbers and mark the models as not evaluated. |
+| The causal audit labelled features "Deconfounded-Robust" without multiplicity correction. | Add Holm-adjusted p-values and neutral labels. No species remains significant. |
+| The README listed CNN, Grad-CAM, LIME and Integrated Gradients features that do not exist. | Remove them. |
+| Recorded model benchmarks were described as 30 seeds per model. | State 10 runs per model. |
+| The causal page broke the sidebar check used in CI. | Update the expected navigation. |
+
 ## Repository audit and subject-level research benchmark
 
 | Finding | Resolution |

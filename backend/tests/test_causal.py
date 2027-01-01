@@ -108,3 +108,14 @@ def test_pgvector_verified_only(monkeypatch):
         assert hits[0]["pmid"] not in [hit["pmid"] for hit in search(query)]
     finally:
         build(dsn)
+
+
+def test_holm_adjustment_and_labels(audit):
+    from app.research.causal_effects import holm
+    toy = [dict(p_value=p, tag="Nominal-Association") for p in (.01, .04, .03)] + [dict(tag="Insufficient overlap")]
+    holm(toy)
+    assert [round(e["p_holm"], 6) for e in toy[:3]] == [.03, .06, .06] and "p_holm" not in toy[3]
+    assert [e["tag"] for e in toy[:2]] == ["Holm-Significant-Association", "Nominal-Association"]
+    for effect in audit.effects:
+        assert effect["p_holm"] >= effect["p_value"]
+        assert (effect["tag"] == "Holm-Significant-Association") <= (effect["p_holm"] < .05)

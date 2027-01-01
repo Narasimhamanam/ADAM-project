@@ -201,7 +201,7 @@ class LLMClient:
                     "Here is what I can do:\n"
                     "- **Analyze Patient Samples**: Inspect individual patient records (e.g. `DC001`, `FB085`) to view live XGBoost risk predictions, "
                     "TreeSHAP biomarker attributions, and clinical frailty scores.\n"
-                    "- **Explain ML Models & Metrics**: Explain ROC-AUC, F1-scores, TreeSHAP mechanics, and the 30-seed benchmark comparison.\n"
+                    "- **Explain ML Models & Metrics**: Explain ROC-AUC, F1-scores, TreeSHAP mechanics, and the recorded benchmark comparison.\n"
                     "- **Ecological Diversity Analysis**: Interpret Shannon entropy, Simpson index, Berger-Parker dominance, and Bray-Curtis dissimilarity.\n"
                     "- **Literature Synthesis**: Retrieve and synthesize PubMed research on gut microbiome dysbiosis, SCFA depletion, and neuroinflammation.\n"
                     "- **General Biomedical Concepts**: Answer questions regarding cellular biology, pathophysiology, and diagnostic methodology.\n\n"

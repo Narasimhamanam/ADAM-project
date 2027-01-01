@@ -77,15 +77,15 @@ export default function ValidationStatus() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <MetricCard
                   title="AUROC"
-                  value={aurocMetric ? aurocMetric.estimate.toFixed(3) : '0.778'}
-                  ci={aurocMetric ? `${aurocMetric.ci95[0].toFixed(3)} to ${aurocMetric.ci95[1].toFixed(3)}` : '0.680 to 0.875'}
-                  subtitle={`n=${report.provenance?.n_subjects ?? 102} subjects`}
+                  value={aurocMetric ? aurocMetric.estimate.toFixed(3) : 'Unavailable'}
+                  ci={aurocMetric ? `${aurocMetric.ci95[0].toFixed(3)} to ${aurocMetric.ci95[1].toFixed(3)}` : 'Unavailable'}
+                  subtitle={`n=${report.provenance?.n_subjects ?? '—'} subjects`}
                 />
                 <MetricCard
                   title="Brier Score"
-                  value={brierMetric ? brierMetric.estimate.toFixed(3) : '0.236'}
-                  ci={brierMetric ? `${brierMetric.ci95[0].toFixed(3)} to ${brierMetric.ci95[1].toFixed(3)}` : '0.194 to 0.276'}
-                  subtitle={`n=${report.provenance?.n_subjects ?? 102} subjects`}
+                  value={brierMetric ? brierMetric.estimate.toFixed(3) : 'Unavailable'}
+                  ci={brierMetric ? `${brierMetric.ci95[0].toFixed(3)} to ${brierMetric.ci95[1].toFixed(3)}` : 'Unavailable'}
+                  subtitle={`n=${report.provenance?.n_subjects ?? '—'} subjects`}
                 />
               </div>
             </div>

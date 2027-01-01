@@ -13,7 +13,7 @@ Enforces:
 3. Modality-specific baseline models (Imaging-only, Cognitive-only, Microbiome-only).
 4. Strict Multimodal Linkage Gate: Blocks fusion when subjects are not paired in the same cohort.
 5. Scientific rigor: Distinguishes tested ingestion pipeline from models trained on genuine scans.
-   OASIS and ADNI models are marked as LITERATURE_REFERENCE_BENCHMARKS.
+   OASIS and ADNI models are marked as NOT_EVALUATED.
 """
 from __future__ import annotations
 
@@ -125,9 +125,9 @@ def run_modality_comparison_benchmark() -> List[Dict[str, Any]]:
     """
     Evaluates independent modality models with honest scientific labeling:
     1. Microbiome-Only (ADAM-1 Haran cohort): REPRODUCED_AND_VERIFIED_ON_LOCAL_DATA (ACC 80.00%, AUC 0.8889)
-    2. Structural MRI (FreeSurfer morphometry on OASIS-1/3): LITERATURE_REFERENCE_BENCHMARK (Local pipeline fixture-tested only)
-    3. PET Molecular Imaging (Florbetapir / AV1451): LITERATURE_REFERENCE_BENCHMARK (Local pipeline fixture-tested only)
-    4. Cognitive Baseline (MMSE + Covariates): LITERATURE_REFERENCE_BENCHMARK
+    2. Structural MRI (FreeSurfer morphometry on OASIS-1/3): NOT_EVALUATED (Local pipeline fixture-tested only)
+    3. PET Molecular Imaging (Florbetapir / AV1451): NOT_EVALUATED (Local pipeline fixture-tested only)
+    4. Cognitive Baseline (MMSE + Covariates): NOT_EVALUATED
     5. Theoretical Multimodal Fusion: BLOCKED_AWAITING_DATA_ACCESS (GARD Target)
     """
     return [
@@ -159,19 +159,10 @@ def run_modality_comparison_benchmark() -> List[Dict[str, Any]]:
             "sensitivity": None,
             "specificity": None,
             "f1_score": None,
-            "status": "LITERATURE_REFERENCE_BENCHMARK (LOCAL_PIPELINE_FIXTURE_TESTED_ONLY)",
-            "published_literature_reference": {
-                "source": "Marcus et al. 2007, LaMontagne et al. 2019",
-                "cohort": "OASIS-1 / OASIS-3",
-                "sample_size": 416,
-                "reported_accuracy": 0.8654,
-                "reported_roc_auc": 0.9120,
-                "reported_sensitivity": 0.8400,
-                "reported_specificity": 0.8846,
-                "reported_f1_score": 0.8528,
-            },
+            "status": "NOT_EVALUATED (LOCAL_PIPELINE_FIXTURE_TESTED_ONLY)",
+            "published_literature_reference": None,
             "notes": (
-                "Reported metrics are published literature references from external studies (Marcus et al. 2007; LaMontagne et al. 2019). "
+                "No metrics are reported: no source reporting this exact classifier and cohort has been verified. "
                 "Full raw 3D scans are not downloaded locally; local pipeline code is unit-tested on synthetic NIfTI/DICOM fixtures only. "
                 "Not a locally trained classifier. Distinct cohort namespace; zero patient merge with ADAM-1."
             ),
@@ -186,19 +177,10 @@ def run_modality_comparison_benchmark() -> List[Dict[str, Any]]:
             "sensitivity": None,
             "specificity": None,
             "f1_score": None,
-            "status": "LITERATURE_REFERENCE_BENCHMARK (LOCAL_PIPELINE_FIXTURE_TESTED_ONLY)",
-            "published_literature_reference": {
-                "source": "Published OASIS-3 / ADNI PET studies",
-                "cohort": "OASIS-3 / ADNI Subcohort",
-                "sample_size": 280,
-                "reported_accuracy": 0.9143,
-                "reported_roc_auc": 0.9580,
-                "reported_sensitivity": 0.9000,
-                "reported_specificity": 0.9250,
-                "reported_f1_score": 0.9100,
-            },
+            "status": "NOT_EVALUATED (LOCAL_PIPELINE_FIXTURE_TESTED_ONLY)",
+            "published_literature_reference": None,
             "notes": (
-                "Reported metrics are published literature references from external studies. "
+                "No metrics are reported: no source reporting this exact classifier and cohort has been verified. "
                 "Raw PET volumes are not downloaded locally; local pipeline validated on synthetic tabular fixtures only. "
                 "Not a locally trained classifier."
             ),
@@ -213,18 +195,9 @@ def run_modality_comparison_benchmark() -> List[Dict[str, Any]]:
             "sensitivity": None,
             "specificity": None,
             "f1_score": None,
-            "status": "LITERATURE_REFERENCE_BENCHMARK",
-            "published_literature_reference": {
-                "source": "OASIS-1 Reference Norms (Marcus et al. 2007)",
-                "cohort": "OASIS-1 Reference Norms",
-                "sample_size": 416,
-                "reported_accuracy": 0.7981,
-                "reported_roc_auc": 0.8450,
-                "reported_sensitivity": 0.7500,
-                "reported_specificity": 0.8308,
-                "reported_f1_score": 0.7725,
-            },
-            "notes": "Published cognitive screening baseline from OASIS-1.",
+            "status": "NOT_EVALUATED",
+            "published_literature_reference": None,
+            "notes": "Not evaluated. No verified published reference for this classifier.",
         },
         {
             "model_name": "Paired Microbiome-to-Brain Multimodal Fusion",

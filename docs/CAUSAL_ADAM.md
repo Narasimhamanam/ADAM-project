@@ -1,4 +1,4 @@
-# Causal-ADAM v1
+# Causal-ADAM v2
 
 Academic research only. No clinical diagnosis, treatment, individual causal effect or onset forecast.
 The bundled data contain no observed control-to-AD transition.
@@ -60,16 +60,20 @@ These sources give context, not independent validation of observed effects.
   is available. The cohort does not provide a distinct verified site field here.
 - For arm a average m_a + I(T=a)(Y-m_a)/p_a across subjects with propensity
   clipped to [0.05,0.95]. Subtract arm zero from arm one. Report nominal 95%
-  intervals using the subject score standard error, without selection or multiplicity
-  correction. Sex-specific means use the same scores with at least five per arm.
+  intervals using the subject score standard error, without correction for
+  selection. Holm-adjusted p-values are reported separately. Sex-specific means use the same scores with at least five per arm.
   Require ten per arm overall and both outcome classes per nuisance training arm.
   E-values use R + sqrt(R(R-1)) with the larger reciprocal adjusted risk ratio R.
   They are omitted for invalid arm risks. They do not resolve reverse causation.
-- Proxy-Driven denotes registry membership when estimable. For nonproxies with
+- Medication-Proxy denotes registry membership when estimable. For nonproxies with
   valid risks and at most 10% clipped propensities, a sign reversal or more than
-  25% shrinkage flags attenuation. Otherwise a nominal interval excluding zero
-  earns the exploratory robust label. Remaining cases are inconclusive or lack
-  support. These cutoffs are heuristics, not validated discovery criteria.
+  25% shrinkage is labelled Confounder-Attenuated. Otherwise Holm p below 0.05 is
+  labelled Holm-Significant-Association, and a nominal interval excluding zero is
+  labelled Nominal-Association. Remaining cases are inconclusive or lack support.
+  These cutoffs are heuristics, not validated discovery criteria.
+- v2 adds Wald p-values with Holm adjustment over the displayed contrasts. Only PPI
+  use, a medication proxy, has Holm p below 0.05. No species does. v1 called five
+  features "Deconfounded-Robust" from uncorrected intervals. That label is withdrawn.
 - Simulation changes one feature inside the fitting-fold range. Discrete values must
   have occurred there. Other taxa are rescaled to preserve total abundance.
   Correlated medication fields are not jointly simulated. Joint support and causal

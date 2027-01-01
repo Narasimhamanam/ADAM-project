@@ -257,26 +257,14 @@
     "STRUCTURAL_MRI_CLASSIFIER": {
       "local_evaluation_status": "LOCAL_PIPELINE_FIXTURE_TESTED_ONLY",
       "local_classifier_metrics": "NOT_TRAINED_LOCAL_SCANS_NOT_DOWNLOADED",
-      "published_literature_reference": {
-        "source": "Marcus et al. (2007) / LaMontagne et al. (2019)",
-        "cohort": "OASIS-1 / OASIS-3",
-        "sample_size": 416,
-        "reported_accuracy": 0.8654,
-        "reported_roc_auc": 0.912
-      },
-      "provenance": "Published literature reference benchmark. Full 3D scan volumes are not downloaded locally; local pipeline code is unit-tested on synthetic NIfTI/DICOM fixtures only. Not a locally trained classifier."
+      "published_literature_reference": null,
+      "provenance": "No verified published reference for this classifier. Full 3D scan volumes are not downloaded locally; local pipeline code is unit-tested on synthetic NIfTI/DICOM fixtures only. Not a locally trained classifier."
     },
     "AMYLOID_TAU_PET_CLASSIFIER": {
       "local_evaluation_status": "LOCAL_PIPELINE_FIXTURE_TESTED_ONLY",
       "local_classifier_metrics": "NOT_TRAINED_LOCAL_SCANS_NOT_DOWNLOADED",
-      "published_literature_reference": {
-        "source": "OASIS-3 / ADNI PET literature",
-        "cohort": "OASIS-3 / ADNI Subcohort",
-        "sample_size": 280,
-        "reported_accuracy": 0.9143,
-        "reported_roc_auc": 0.958
-      },
-      "provenance": "Published literature reference benchmark. Raw PET volumes not downloaded locally; local pipeline validated on synthetic tabular fixtures only."
+      "published_literature_reference": null,
+      "provenance": "No verified published reference for this classifier. Raw PET volumes not downloaded locally; local pipeline validated on synthetic tabular fixtures only."
     },
     "MULTIMODAL_FUSION": {
       "status": "BLOCKED_AWAITING_DATA_ACCESS",

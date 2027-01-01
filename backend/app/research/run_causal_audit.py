@@ -12,7 +12,7 @@ def save(report, path):
     path = Path(path).absolute()
     if path.name != "causal-audit.json" or "original_adam" in path.resolve().parts:
         raise ValueError("Use a dedicated causal-audit.json destination")
-    if path.exists() and json.loads(path.read_text()).get("version") != "causal-v1":
+    if path.exists() and json.loads(path.read_text()).get("version") not in ("causal-v1", "causal-v2"):
         raise ValueError("Refusing unrelated artifact")
     payload = json.dumps(report, allow_nan=False, indent=2)
     with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", delete=False) as out:

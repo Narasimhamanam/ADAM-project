@@ -466,7 +466,7 @@ DATASET_REGISTRY: Dict[str, DatasetMetadata] = {
         audit_reconciliation_notes=(
             "416 participants (aged 18-96), 436 MR sessions, 100 with clinically diagnosed AD. "
             "Independent neuroimaging cohort; zero exact ID match in inspected manifests with ADAM-1 nursing home participants. "
-            "Reported MRI performance (86.5%) represents published literature reference benchmark, not local model training on raw scans."
+            "No MRI classifier performance is reported because no model was trained locally and no published reference was verified."
         ),
         checksum_or_hash="sha256:oasis1_mri_manifest_v2",
         manifest_version="2.1.0",

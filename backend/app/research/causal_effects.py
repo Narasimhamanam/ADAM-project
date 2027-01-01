@@ -1,4 +1,6 @@
 """Exploratory binary contrasts on one index visit per participant."""
+import math
+
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
@@ -20,8 +22,10 @@ def predict(x, y, test):
 def summarize_scores(a, b):
     diff = a - b
     mean = float(diff.mean())
-    half = float(1.96 * diff.std(ddof=1) / np.sqrt(len(diff)))
+    se = float(diff.std(ddof=1) / np.sqrt(len(diff)))
+    half = 1.96 * se
     result = dict(n=len(diff), ate=mean, ci=[mean-half, mean+half],
+                  p_value=math.erfc(abs(mean) / se / math.sqrt(2)) if se > 0 else None,
                   risks=[float(b.mean()), float(a.mean())], e_value=None)
     if all(0 < p <= 1 for p in result["risks"]):
         ratio = max(result["risks"]) / min(result["risks"])
@@ -65,13 +69,25 @@ def estimate(frame, name, kind):
             result["subgroups"][f"male={sex}"] = summarize_scores(scores[1, mask], scores[0, mask])
     lo, hi = result["ci"]
     if kind == "proxy":
-        result["tag"] = "Proxy-Driven"
+        result["tag"] = "Medication-Proxy"
     elif result["clipped"] > .1*len(t) or result["e_value"] is None:
         result["tag"] = "Insufficient overlap"
     elif result["ate"]*result["crude"] <= 0 or abs(result["ate"]) < .75*abs(result["crude"]):
         result["tag"] = "Confounder-Attenuated"
     elif lo*hi > 0:
-        result["tag"] = "Deconfounded-Robust"
+        result["tag"] = "Nominal-Association"
     else:
         result["tag"] = "Inconclusive"
     return result
+
+
+def holm(effects):
+    """Add family-wise adjusted p-values over every estimable selected contrast."""
+    tested = sorted((e for e in effects if e.get("p_value") is not None), key=lambda e: e["p_value"])
+    running = 0.0
+    for rank, effect in enumerate(tested):
+        running = max(running, min(1.0, effect["p_value"] * (len(tested) - rank)))
+        effect["p_holm"] = running
+        if effect["tag"] == "Nominal-Association" and running < .05:
+            effect["tag"] = "Holm-Significant-Association"
+    return effects

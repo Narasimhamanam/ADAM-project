@@ -1,7 +1,32 @@
 \begin{table}
-\caption{Causal-ADAM. Academic research only, no clinical diagnosis. Paired five-fold evaluation, seed 42, $\alpha=0.10$. Coverage requires all visits per subject. Other rates are visit-level. Proxy exclusion does not establish causation.}
+\caption{Medication-proxy exclusion. Paired five-fold evaluation, seed 42, $\alpha=0.10$. Coverage requires all visits per subject. Other rates are visit-level. Proxy exclusion does not establish causation.}\label{tab:proxy}
 \centering\small\begin{tabular}{lrrrrr}\toprule
 Model & F1 & AUROC & Coverage & Singleton & Error if singleton \\ \midrule
 Raw & 0.5464 & 0.7483 & 0.9314 & 0.2716 & 0.1209 \\
 Proxy-excluded & 0.5588 & 0.7500 & 0.9510 & 0.2537 & 0.1176 \\
 \bottomrule\end{tabular}\end{table}
+\begin{table}
+\caption{Exploratory adjusted risk differences for the features selected by held-out attribution. Intervals are nominal. Holm $p$ covers the displayed contrasts only, not the selection step.}\label{tab:effects}
+\centering\small\begin{tabular}{llrrrr}\toprule
+Feature & Group & $\hat\Delta$ & Nominal 95\% CI & $p$ & Holm $p$ \\ \midrule
+Neglecta timonensis & species & 0.284 & [0.027, 0.542] & 0.0306 & 0.377 \\
+Faecalibacterium prausnitzii & species & -0.145 & [-0.344, 0.053] & 0.1518 & 1.000 \\
+Bilophila wadsworthia & species & 0.219 & [0.026, 0.411] & 0.0263 & 0.368 \\
+Phocaeicola dorei & species & 0.243 & [0.062, 0.424] & 0.0085 & 0.136 \\
+Clostridium leptum & species & 0.031 & [-0.176, 0.238] & 0.7684 & 1.000 \\
+Alistipes indistinctus & species & 0.205 & [0.012, 0.398] & 0.0373 & 0.410 \\
+Bacteroides uniformis & species & -0.072 & [-0.350, 0.206] & 0.6115 & 1.000 \\
+Barnesiella intestinihominis & species & 0.172 & [-0.031, 0.374] & 0.0973 & 0.973 \\
+clinical frailty scale & clinical & 0.218 & [0.022, 0.413] & 0.0290 & 0.377 \\
+malnutrition indicator sco & clinical & 0.284 & [0.082, 0.485] & 0.0057 & 0.098 \\
+High Cholesterol & clinical & -0.049 & [-0.237, 0.140] & 0.6129 & 1.000 \\
+age cat & clinical & 0.143 & [-0.046, 0.332] & 0.1381 & 1.000 \\
+hopsn & clinical & -0.120 & [-0.326, 0.086] & 0.2548 & 1.000 \\
+PPI & medication & -0.288 & [-0.465, -0.110] & 0.0015 & 0.029 \\
+cholinesterase inhibitors & medication & 0.167 & [-0.079, 0.413] & 0.1827 & 1.000 \\
+GABA Analogs & medication & 0.246 & [0.038, 0.453] & 0.0202 & 0.303 \\
+Beta-1 selective agents & medication & 0.029 & [-0.177, 0.234] & 0.7847 & 1.000 \\
+SSRIs & medication & 0.028 & [-0.177, 0.234] & 0.7873 & 1.000 \\
+Probiotics & medication & -0.273 & [-0.457, -0.089] & 0.0036 & 0.064 \\
+\bottomrule\end{tabular}\end{table}
+Removing 71 medication fields changed visit-level AUROC from 0.748 to 0.750 (Table~\ref{tab:proxy}). This is one paired experiment without an interval for the difference. Of 19 adjusted contrasts, 9 had nominal $p<0.05$ and 1 had Holm-adjusted $p<0.05$ (PPI). The number of species among them was 0 (Table~\ref{tab:effects}).

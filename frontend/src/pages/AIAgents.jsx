@@ -49,7 +49,7 @@ const AGENT_PRESETS = [
     icon: Calculator,
     description: 'Quantitative dataset metrics, model benchmarks, and experiment summaries.',
     color: 'primary',
-    defaultQuery: 'Summarize model performance metrics across 30 experiment seeds.',
+    defaultQuery: 'Summarize model performance metrics across the recorded benchmark runs.',
   },
   {
     id: 'summarization',

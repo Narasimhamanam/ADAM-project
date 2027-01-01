@@ -39,18 +39,19 @@ function Comparison({ raw, excluded }) {
 function Effects({ effects, method }) {
   const max = Math.max(1, ...effects.map(r => r.e_value || 0))
   return <section className={panel}>
-    <h2 className="text-lg font-semibold">02 · Biomarker robustness</h2>
+    <h2 className="text-lg font-semibold">02 · Adjusted associations</h2>
     <p>{method}</p>
     <p>Ranked by mean absolute held-out TreeSHAP within each group. Longer bars indicate larger E-values. Proxy labels flag medication features regardless of effect size.</p>
     <table className={table}><thead><tr><th>Exposure above threshold</th><th>Adjusted Δ</th>
-      <th>95% CI</th><th>E-value</th><th>Audit label</th></tr></thead>
+      <th>95% CI (nominal)</th><th>Holm p</th><th>E-value</th><th>Audit label</th></tr></thead>
       <tbody>{effects.map(r => <tr key={r.feature}><td>{r.feature}
         <small className="block text-surface-400">{r.group} · &gt; {r.above} · n = {r.exposed}</small></td>
         <td>{fmt(r.ate)}</td><td className="whitespace-nowrap">{r.ci?.map(fmt).join(' to ') || '—'}</td>
+        <td>{fmt(r.p_holm)}</td>
         <td className="min-w-28">{fmt(r.e_value)}
           <div className="h-1 rounded bg-teal-600 dark:bg-teal-300" style={{width:100*(r.e_value || 0)/max+'%'}} /></td>
         <td><span className={'rounded-md px-2 py-1 whitespace-nowrap text-xs '+(
-          r.group === 'proxy' ? 'bg-amber-950 text-amber-200' : r.tag === 'Deconfounded-Robust' ?
+          r.group === 'proxy' ? 'bg-amber-950 text-amber-200' : r.tag === 'Holm-Significant-Association' ?
             'bg-teal-950 text-teal-200' : 'bg-slate-800 text-slate-200')}>{r.tag}</span></td>
       </tr>)}</tbody></table>
   </section>

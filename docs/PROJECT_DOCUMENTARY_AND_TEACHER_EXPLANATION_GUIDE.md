@@ -286,7 +286,7 @@ Here is exactly what happens behind the scenes when a user analyzes a sample (e.
 
 4. RAG LITERATURE RETRIEVAL & AIRA AGENT EXECUTION:
    Backend queries ChromaDB with multi-omic clinical keywords:
-   → Retrieves matching PMC citations (e.g., PMC7405781, PMC8472911)
+   → Retrieves matching records from the verified PubMed index (e.g., PMID 31064831)
    → Computation Agent logs quantitative benchmark metrics
    → Summarization Agent connects frailty and barrier mechanisms
    → Classification Agent synthesizes model probability with SHAP

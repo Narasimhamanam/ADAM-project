@@ -1,5 +1,7 @@
 # ADAM-1 Enhanced: Google Gemini API Strict Research Validation Report
 
+> **Correction:** This historical run used an early literature index whose PMC identifiers were not verified. At least one, PMC8112940, belongs to an unrelated article on titanium implants. That index has been replaced. Do not cite the retrieval results below.
+
 ## Executive Summary
 
 This report documents the empirical research validation of migrating the **ADAM-1 Enhanced** multi-agent reasoning pipeline from OpenRouter to the **Google Gemini API** (`gemini-3.6-flash`), using the official Python Google GenAI SDK (`google-genai` v2.25.0).

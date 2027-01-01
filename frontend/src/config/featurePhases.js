@@ -37,7 +37,7 @@ export const PHASES = {
     name: 'ML Benchmarks, Predictive Inference & SHAP Explainability',
     badge: 'Phase 3',
     status: 'COMPLETE & VERIFIED',
-    summary: 'Subject-level stratified cross-validation across 30 experiment seeds (XGBoost, Random Forest, Logistic Regression), interactive prediction studio, global/local TreeSHAP attributions, and clinical PDF dossiers.',
+    summary: 'Subject-level stratified cross-validation across 30 recorded runs, 10 per model (XGBoost, Random Forest, Logistic Regression), interactive prediction studio, global/local TreeSHAP attributions, and clinical PDF dossiers.',
     color: '#8B5CF6',
   },
   4: {
@@ -205,9 +205,9 @@ export const FEATURE_CONFIG = {
     path: '/models',
     phase: 3,
     plannedPhaseName: 'Phase 3 – ML Benchmarks & Predictive Inference',
-    description: 'Rigorous benchmark comparison across 30 experiment seeds comparing XGBoost (Mean AUC 0.812), Random Forest (AUC 0.804), and Logistic Regression (AUC 0.772).',
+    description: 'Rigorous benchmark comparison across 30 recorded runs (10 per model) comparing XGBoost (Mean AUC 0.812), Random Forest (AUC 0.804), and Logistic Regression (AUC 0.772).',
     capabilities: [
-      '30-Seed Stratified cross-validation benchmark summary tables',
+      'Recorded benchmark summary tables (10 runs per model)',
       'Individual experiment run inspection (Seeds 1 to 30)',
       'Metrics tracking: ROC-AUC, F1-Score, Accuracy, and Confusion Matrices',
       'Interactive custom model retraining runner with custom seeds',

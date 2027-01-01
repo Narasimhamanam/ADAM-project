@@ -12,7 +12,7 @@ from app.ingestion.pipeline import get_global_resources_dir
 from app.ml.data_loader import DEFAULT_EXCLUDED_COLUMNS, load_dataset_df
 from app.ml.diversity import get_taxa_columns
 from app.ml.models import get_model_instance
-from .causal_effects import estimate
+from .causal_effects import estimate, holm
 from .subject_conformal import (ALPHA, subject_folds, prediction_sets, summarize,
                                 subject_maxima, conformal_threshold)
 
@@ -163,13 +163,13 @@ class Audit:
                       if self.groups[self.names[i]] == kind and rank[i] > 0]
             for i in ranked[:limit]:
                 effects.append(dict(estimate(index, self.names[i], kind), mean_abs_shap=float(rank[i])))
-        self.effects = effects
+        self.effects = holm(effects)
         self.report = dict(
             fold_sizes=[{key: len(np.unique(subjects[mask])) for key, mask in
                          (("fit", f.fit), ("calibration", f.calibration), ("test", f.test))}
                         for f in self.folds],
             propensity_clip=[.05, .95], nuisance="Logistic ridge, C=0.25, training-standardized",
-            version="causal-v1", disclaimer=NOTICE, seed=42, alpha=ALPHA,
+            version="causal-v2", disclaimer=NOTICE, seed=42, alpha=ALPHA,
             dataset_sha256=hashlib.sha256((root/"clinical_microbiome_df.csv").read_bytes()).hexdigest(),
             taxonomy_sha256=hashlib.sha256((root/"clade_species_df.csv").read_bytes()).hexdigest(),
             software=dict(python=platform.python_version(), **{p: version(p) for p in
@@ -178,6 +178,7 @@ class Audit:
             benchmark=bench, effects=effects,
             method="First visit, above median vs remainder (binary: 1 vs 0), cross-fit AIPW. "
                    "Exploratory risk differences, nominal Wald intervals after selection. "
+                   "Holm-adjusted p-values cover the displayed contrasts only, not the selection step. "
                    "E-values use adjusted risk ratios. Proxy exclusion does not identify causality.")
 
     def locate(self, sample_id):

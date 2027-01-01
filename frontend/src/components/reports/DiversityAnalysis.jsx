@@ -5,14 +5,14 @@ function formatShannonDiversity(val) {
   if (val !== undefined && val !== null && !isNaN(Number(val))) {
     return `${Number(val).toFixed(2)} (H')`;
   }
-  return 'Not reported in cohort';
+  return 'Not available for this sample';
 }
 
 function formatBetaDiversity(val) {
   if (val !== undefined && val !== null && !isNaN(Number(val))) {
     return `${Number(val).toFixed(4)} (Bray-Curtis)`;
   }
-  return 'Not reported in cohort';
+  return 'Not available for this sample';
 }
 
 export default function DiversityAnalysis({ sampleData }) {
@@ -48,7 +48,7 @@ export default function DiversityAnalysis({ sampleData }) {
                 ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30'
                 : 'bg-surface-800 text-surface-400 border border-surface-700/60 print:bg-slate-100 print:text-slate-600'
             }`}>
-              {isShannonReported ? 'Measured' : 'Cohort Unmeasured'}
+              {isShannonReported ? 'Measured' : 'Unavailable'}
             </span>
           </div>
 
@@ -63,7 +63,7 @@ export default function DiversityAnalysis({ sampleData }) {
 
           <div className="pt-2 border-t border-surface-700/40 print:border-slate-200 text-xs text-surface-300 print:text-slate-700 leading-relaxed">
             <p className="text-[11px]">
-              <strong>Ecological Interpretation:</strong> Quantifies both species richness and equitable abundance distribution. Cohort benchmark investigations demonstrate that reduced alpha diversity associates with depletion of keystone butyrate synthesizers and accelerated physiological frailty.
+              <strong>Ecological Interpretation:</strong> Quantifies both species richness and equitable abundance distribution.
             </p>
           </div>
         </div>
@@ -79,7 +79,7 @@ export default function DiversityAnalysis({ sampleData }) {
                 ? 'bg-teal-500/15 text-teal-400 border border-teal-500/30'
                 : 'bg-surface-800 text-surface-400 border border-surface-700/60 print:bg-slate-100 print:text-slate-600'
             }`}>
-              {isBrayReported ? 'Measured' : 'Cohort Unmeasured'}
+              {isBrayReported ? 'Measured' : 'Unavailable'}
             </span>
           </div>
 
@@ -94,7 +94,7 @@ export default function DiversityAnalysis({ sampleData }) {
 
           <div className="pt-2 border-t border-surface-700/40 print:border-slate-200 text-xs text-surface-300 print:text-slate-700 leading-relaxed">
             <p className="text-[11px]">
-              <strong>Ecological Interpretation:</strong> Evaluates compositional divergence from reference cohort centroids. Beta diversity shifts capture wholesale ecological transitions linked to enteric mucosal permeability and systemic immune engagement.
+              <strong>Ecological Interpretation:</strong> Evaluates compositional divergence from reference cohort centroids.
             </p>
           </div>
         </div>

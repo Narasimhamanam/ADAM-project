@@ -8,18 +8,18 @@
 \title{Separating Calibration from Feature Compression in Longitudinal Alzheimer's Microbiome Classification}
 \begin{document}
 \begin{abstract}
-Repeated visits and correlated clinical covariates complicate evaluation of microbiome classifiers. We audit an Alzheimer's cohort containing 335 visits from 102 subjects using paired subject-level folds, conformal prediction sets, compositional sensitivity analysis and subject-resampled intervals. Full and compact XGBoost predictors are compared with and without calibration using identical fitting, calibration and test subjects. Class-conditional calibration and trivial baselines expose the trade-off between coverage and abstention. We provide executable evaluation audits rather than a new classifier or conformal theorem. All numerical results below are generated from recorded experiments. An exploratory genus-only comparison on AlzBiom yielded AUROC 0.561.
+Repeated visits and correlated clinical covariates complicate evaluation of microbiome classifiers. We audit an Alzheimer's cohort containing 335 visits from 102 subjects using paired subject-level folds, conformal prediction sets, compositional sensitivity analysis and subject-resampled intervals. Full and compact XGBoost predictors are compared with and without calibration using identical fitting, calibration and test subjects. Class-conditional calibration and trivial baselines expose the trade-off between coverage and abstention. We provide executable evaluation audits rather than a new classifier or conformal theorem. All numerical results below are generated from recorded experiments. Removing recorded medication fields left discrimination nearly unchanged in one paired experiment. Exploratory adjusted contrasts yielded no species association after Holm correction. An exploratory genus-only comparison on AlzBiom yielded AUROC 0.561.
 \end{abstract}
 \maketitle
 \section{Problem and scope}
-The ADAM-1 framework integrates microbiome and clinical variables for Alzheimer's classification \cite{huang}. Its bundled cohort contains repeated visits with constant diagnosis per participant. Random visit splitting can let subject identity influence test performance. Our study evaluates this tabular cohort, not the original paper's complete language-model reasoning workflow.
+The ADAM-1 framework integrates microbiome and clinical variables for Alzheimer's classification \cite{huang}. Its cohort, first described by Haran et al.\ \cite{haran}, contains repeated visits with constant diagnosis per participant. Random visit splitting can let subject identity influence test performance. Our study evaluates this tabular cohort, not the original paper's complete language-model reasoning workflow.
 
 We ask how participant separation changes apparent discrimination, how much prediction-set coverage costs in abstention, and whether compression changes these results when calibration is held fixed. We do not assume compression improves coverage or that predictive clinical covariates identify a microbial mechanism.
 
 \section{Related work and contribution}
-Dudek et al.\ review weaknesses in microbiome machine-learning practices \cite{dudek}. Du et al.\ evaluate subject-stratified random forests on longitudinal HMP2 data \cite{hmp2}. CRC-TrustBench combines leakage-aware evaluation and reliability assessment across colorectal-cancer studies and countries \cite{crc}. Neither leakage audits nor microbiome calibration benchmarks are new. Split conformal prediction is established \cite{angelopoulos}.
+Dudek et al.\ review weaknesses in microbiome machine-learning practices \cite{dudek}. Du et al.\ evaluate subject-stratified random forests on longitudinal HMP2 data \cite{hmp2}. CRC-TrustBench combines leakage-aware evaluation and reliability assessment across colorectal-cancer studies and countries \cite{crc}. Neither leakage audits nor microbiome calibration benchmarks are new. Split conformal prediction and its class-conditional variant are established \cite{angelopoulos,vovk}. Cross-fitted augmented inverse-probability weighting, E-values and Holm adjustment are likewise standard \cite{dml,evalue,holm}.
 
-Our contribution is an executable application and correction of these principles for this ADAM cohort: paired full/compact ablations, fitting-subject and feature-selection audit trails, a corrected calibration unit, and subject-balanced coverage/abstention reporting. We make no priority claim, new-algorithm claim or acceptance guarantee.
+Our contribution is an executable application of these methods to the ADAM cohort: paired full/compact ablations, fitting-subject and feature-selection audit trails, subject-maximum calibration, subject-balanced coverage/abstention reporting, and a medication-proxy audit. We make no priority claim, new-algorithm claim or acceptance guarantee.
 
 \section{Data and protocol}
 The bundled table contains 940 taxonomy-matched species and 104 other predictors after excluding sample and subject IDs, diagnosis, date, age and other-dementia metadata. Coarse age category and visit day remain and are audited. Invalid IDs, duplicate samples, changing or nonbinary labels, and nonfinite features are rejected. Feature missingness follows the existing zero-fill convention, a limitation particularly for clinical fields.
@@ -33,7 +33,7 @@ With fitted visit probabilities $p_{ij}$ and subject diagnosis $y_i$, define
 \[
 r_{ij}=1-\widehat P(Y=y_i\mid x_{ij}),\qquad s_i=\max_j r_{ij}.
 \]
-For $n$ calibration subjects, use order statistic $k=\lceil(n+1)(1-\alpha)\rceil$, or threshold 1 when $k>n$. Include test label $c$ when $1-\widehat P(c\mid x_{ij})\leq q$. Subject coverage requires the true label at every observed visit. This corrects the supplied patch's pooling of visit calibration scores despite subject-disjoint splitting.
+For $n$ calibration subjects, use order statistic $k=\lceil(n+1)(1-\alpha)\rceil$, or threshold 1 when $k>n$. Include test label $c$ when $1-\widehat P(c\mid x_{ij})\leq q$. Subject coverage requires the true label at every observed visit. Pooling visit scores instead would give subjects with more visits more influence and would not target this event.
 
 Mondrian thresholds $q_c$ use only calibration subjects of class $c$. Small or absent classes receive conservative inclusion. This targets class-conditional simultaneous coverage under within-class exchangeability; empirical equality and cross-cohort validity do not follow. Nursing-home dependence and different visit patterns may violate exchangeability.
 
@@ -45,7 +45,6 @@ The permutation test reassigns labels at subject level, reconstructs stratified 
 
 \section{Results}
 \input{results.tex}
-\IfFileExists{causal.tex}{\input{causal.tex}}{}
 \begin{figure}
 \centering\includegraphics[width=.95\linewidth]{figures/coverage.pdf}
 \caption{Subject simultaneous coverage and singleton acceptance from the repeated-fold artifact; bootstrap intervals appear in the table.}
@@ -62,16 +61,28 @@ CLR sensitivity closes each abundance vector, adds a fixed $10^{-6}$ pseudocount
 
 Proxy ablations remove age category/day, frailty/nutrition, and a recorded medication subset in separate grouped-CV runs. They assess predictive dependence, not causality or complete confounding adjustment. Medication use can encode diagnostic treatment. For the explanation stability audit, each bootstrap draw resamples training subjects with all their visits. Each refitted tree model explains the same held-out subjects in its fold. We rank features by absolute SHAP contribution, averaging visits within subject before averaging across subjects. Within each fold we compare all pairs of top-20 sets using intersection size divided by union size. This measures sensitivity to the training sample under one outer split and one model seed. Correlated features may substitute for one another.
 
-In an exploratory external comparison, a genus-only logistic model used 97 genera shared with the AlzBiom archive (PRJEB47976, Laske et al., doi:10.3389/fnins.2022.792996). We aggregated 357 ADAM species columns, renormalized each sample over the shared genera, took square roots, and averaged transformed visits within each ADAM participant. The L2 penalty used fixed inverse strength $C=1$ throughout. All fitting used 102 ADAM participants. Both published AlzBiom partitions were scored together with frozen coefficients.
+In an exploratory external comparison, a genus-only logistic model used 97 genera shared with the AlzBiom archive (PRJEB47976) \cite{laske}. We aggregated 357 ADAM species columns, renormalized each sample over the shared genera, took square roots, and averaged transformed visits within each ADAM participant. The L2 penalty used fixed inverse strength $C=1$ throughout. All fitting used 102 ADAM participants. Both published AlzBiom partitions were scored together with frozen coefficients.
 
 Across 75 cases and 100 controls, AUROC was 0.561 (95\% stratified bootstrap interval 0.474--0.647, conditional on the fitted model). In 2,000 additional replicates independently resampling ADAM participants with refitting and AlzBiom records within class, the percentile interval was 0.455--0.656. Both intervals retain the shared feature schema and assume independence of distinct external records. Discrimination above chance was undetectable at this precision. Brier scores were 0.24793 for the model, 0.24804 for ADAM prevalence and 0.24490 for the retrospective target-prevalence oracle. Source and target case fractions were 37.3\% and 42.9\%. The calibration intercept with unit slope was 0.329; jointly estimated intercept and slope were 0.607 and 1.453. Calibration fits were descriptive and did not alter predictions.
 
 Profiling pipelines, taxonomy synonyms, normalization, ascertainment, diet and geography may contribute to differences between cohorts. This analysis cannot attribute the result to any one factor. The interval allows modest discrimination. In a subsequent exploratory comparison, five-fold stratified cross-validation among ADAM participants minimized Brier score over inverse penalties 0.01, 0.1, 1, 10 and 100. It selected the original value of 1 and reproduced the same external scores. Independent-cohort evaluation of the species-plus-clinical model and its conformal coverage remains outstanding.
 
+\section{Medication-proxy audit}
+Seventy-one of the 104 non-species predictors record medication or antibiotic exposure. Some, such as cholinesterase inhibitors, may follow a diagnosis. We therefore refitted the seed-42 pipeline without them, using identical subject partitions, weights and calibration. We then examined up to eight species, five clinical features and six medication features, chosen by mean absolute held-out SHAP contribution at each subject's earliest visit.
+
+For each chosen feature we compared presence with absence, or values above the median with the remainder, using cross-fitted augmented inverse-probability weighting on one visit per subject. Logistic ridge nuisance models used age category, sex, \texttt{hopsn}, frailty and malnutrition, except when one of these was the exposure. Propensities were clipped to $[0.05,0.95]$. $P$-values are two-sided Wald tests with Holm adjustment across the displayed contrasts.
+
+\input{causal.tex}
+
+These contrasts are associations. The adjustment set was not derived from a verified causal graph, exposure timing relative to diagnosis is unknown, and the same outcomes informed feature selection and estimation. Holm adjustment does not repair that reuse. The median cut is data-defined and the normal approximation may be poor for uncommon exposures. We do not interpret any estimate as the effect of changing a species or a medication.
+
 \section{Limitations and reproducibility}
 This is one small retrospective cohort; all seeds reuse 102 subjects. Group separation does not remove acquisition, nursing-home or treatment effects. Conditional intervals omit refitting variability. Nested tuning uses one seed and a small budget; proxy ablations are not causal adjustment. The original LLM pipeline was not rerun. External validity, prospective calibration and clinical utility remain unestablished.
 
-Run \texttt{python -m app.research.rigor} and \texttt{python -m app.research.repeated} in \texttt{backend/}, then \texttt{python -m app.research.heldout\_stability}, followed by \texttt{python manuscript/generate.py} at repository root. Artifacts record versions, seeds, matrix/label/group/feature hashes and fitting-subject selections. Synthetic test fixtures are not experimental results. Patch-supplied measurements were replaced by executed measurements. The software's optional-storage mode preserves file-backed research during a DB outage; it does not restore a missing database. This manuscript is a research draft, not a clinically validated product.
+Run \texttt{python -m app.research.rigor} and \texttt{python -m app.research.repeated} in \texttt{backend/}, then \texttt{python -m app.research.heldout\_stability}, followed by \texttt{python manuscript/generate.py} at repository root. Artifacts record versions, seeds, matrix/label/group/feature hashes and fitting-subject selections. Synthetic test fixtures are not experimental results. The medication-proxy audit is produced by \texttt{python -m app.research.run\_causal\_audit}.
+
+\section*{Data, ethics and code}
+This is a secondary analysis. The ADAM-1 authors report approval by the University of Massachusetts Medical School IRB (Docket H00010892), sequencing data under BioProject PRJNA529586, and release of their code under the MIT License \cite{huang,haran}. AlzBiom sequencing data are under PRJEB47976 \cite{laske}. We collected no new participant data. The results must not be used for diagnosis or treatment.
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
 \end{document}

@@ -97,7 +97,7 @@ export default function ModelComparison() {
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-surface-50">Model Comparison &amp; Benchmarks</h1>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent-500/15 text-accent-600 dark:text-accent-300 border border-accent-500/30">
-              30-Seed Cross-Validation
+              10 Runs per Model
             </span>
           </div>
           <p className="text-surface-400 mt-1 text-sm font-medium">
@@ -190,7 +190,7 @@ export default function ModelComparison() {
               onChange={(e) => setCustomModel(e.target.value)}
               className="input text-xs"
             >
-              <option value="xgboost">XGBoost (Optuna Tuned)</option>
+              <option value="xgboost">XGBoost</option>
               <option value="randomforest">Random Forest</option>
               <option value="logisticregression">Logistic Regression</option>
             </select>
@@ -265,7 +265,7 @@ export default function ModelComparison() {
           <div>
             <h2 className="text-sm font-bold uppercase tracking-wider text-surface-50 flex items-center gap-2">
               <BarChart3 size={16} className="text-accent-500" />
-              30-Experiment Replication Logs
+              30 Recorded Runs (10 per Model)
             </h2>
             <p className="text-xs text-surface-400 mt-0.5">
               Exact individual seeds and performance results from the ADAM-1 benchmark study.

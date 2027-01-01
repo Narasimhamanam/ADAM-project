@@ -1,11 +1,9 @@
 import React from 'react';
+import { describeRisk } from './reportValues';
 import { Microscope, Database, Cpu, BookOpen, Compass, ShieldAlert } from 'lucide-react';
 
 export default function ResearchConsiderations({ predictionData, sampleData }) {
-  const proba = predictionData?.alzheimers_risk_probability !== undefined && predictionData?.alzheimers_risk_probability !== null
-    ? (predictionData.alzheimers_risk_probability * 100).toFixed(1)
-    : '6.0';
-  const riskLabel = Number(proba) >= 50 ? 'Elevated Risk' : 'Low Risk';
+  const risk = describeRisk(predictionData);
 
   return (
     <section className="space-y-3 print:space-y-2">
@@ -40,7 +38,7 @@ export default function ResearchConsiderations({ predictionData, sampleData }) {
             <span>B. Mathematical Model Interpretation</span>
           </div>
           <p className="text-[11px] text-surface-300 print:text-slate-700 leading-relaxed">
-            The calibrated gradient-boosted decision tree pipeline (XGBoost) predicts an Alzheimer's risk probability of <strong>{proba}% ({riskLabel})</strong>. Exact TreeSHAP decomposition separates directionally protective features from vulnerability attributions without assuming linear independence.
+            Uncalibrated XGBoost score: <strong>{risk.percent}</strong>. TreeSHAP values decompose this score into feature contributions. They do not separate protective from harmful biology.
           </p>
         </div>
 
@@ -51,7 +49,7 @@ export default function ResearchConsiderations({ predictionData, sampleData }) {
             <span>C. Peer-Reviewed Literature Context</span>
           </div>
           <p className="text-[11px] text-surface-300 print:text-slate-700 leading-relaxed">
-            Published dementia studies corroborate that gut mucosal barrier integrity and short-chain fatty acid concentrations modulate systemic low-grade inflammation, suggesting multi-system interactions between metabolic frailty and enteric ecology.
+            See the retrieved summaries and references below. They describe other cohorts and provide context only.
           </p>
         </div>
 

@@ -24,6 +24,18 @@ from app.ml.models import get_model_instance
 logger = get_logger(__name__)
 
 
+def _round(value):
+    return None if value is None else round(value, 4)
+
+
+def _benchmark_line(stats) -> str:
+    """Describe recorded benchmark runs, or state that none are available."""
+    if not stats:
+        return "Cohort Benchmark: Unavailable."
+    return (f"Cohort Benchmark: Mean ROC-AUC {stats['mean_auc']:.4f} ± {stats['std_auc']:.3f}, "
+            f"Mean F1 {stats['mean_f1']:.4f} across {stats['experiment_count']} recorded runs.")
+
+
 class ComputationAgent:
     """Agent specialized in quantitative data retrieval, metrics calculation, and benchmark queries."""
 
@@ -34,10 +46,10 @@ class ComputationAgent:
         benchmarks = get_aggregated_benchmarks()
         shap_ranks = load_baseline_shap_rankings()
 
-        xgb_auc = benchmarks.get("xgboost", {}).get("mean_auc", 0.8211)
-        xgb_f1 = benchmarks.get("xgboost", {}).get("mean_f1", 0.6509)
-        rf_auc = benchmarks.get("randomforest", {}).get("mean_auc", 0.8036)
-        lr_auc = benchmarks.get("logisticregression", {}).get("mean_auc", 0.7715)
+        xgb_auc = benchmarks.get("xgboost", {}).get("mean_auc")
+        xgb_f1 = benchmarks.get("xgboost", {}).get("mean_f1")
+        rf_auc = benchmarks.get("randomforest", {}).get("mean_auc")
+        lr_auc = benchmarks.get("logisticregression", {}).get("mean_auc")
 
         raw_sample_id = (context or {}).get("sample_id")
         sample_pred = None
@@ -53,27 +65,27 @@ class ComputationAgent:
             except Exception as e:
                 logger.warning("ComputationAgent could not compute sample prediction", error=str(e))
 
-        top_taxa = [s["feature"] for s in shap_ranks[:5]] if shap_ranks else ["Phocaeicola dorei", "Neglecta timonensis", "Eubacterium rectale"]
+        top_taxa = [s["feature"] for s in shap_ranks[:5]] if shap_ranks else []
 
         findings = {
             "cohort_total_samples": 335,
             "cohort_total_subjects": 102,
             "species_profiled": 940,
             "total_features": 1044,
-            "xgboost_mean_auc": round(xgb_auc, 4),
-            "xgboost_mean_f1": round(xgb_f1, 4),
-            "random_forest_mean_auc": round(rf_auc, 4),
-            "logistic_regression_mean_auc": round(lr_auc, 4),
+            "xgboost_mean_auc": _round(xgb_auc),
+            "xgboost_mean_f1": _round(xgb_f1),
+            "random_forest_mean_auc": _round(rf_auc),
+            "logistic_regression_mean_auc": _round(lr_auc),
             "top_biomarkers": top_taxa,
             "sample_probability": proba_str,
         }
 
         output_text = (
-            f"Primary Model: XGBoost (Optuna Hyperparameter Tuned)\n"
-            f"Model Prediction: {proba_str or 'Evaluated'} risk probability across 1,044 multi-omic features.\n"
-            f"Cohort Benchmark: Mean ROC-AUC 0.8211 ± 0.061, Mean F1 0.6509 across 30 experiment seeds.\n"
+            f"Primary Model: XGBoost\n"
+            f"Model Prediction: {proba_str or 'Unavailable'} (uncalibrated AD probability, 1,044 features).\n"
+            f"{_benchmark_line(benchmarks.get('xgboost'))}\n"
             f"Feature Space: 940 taxonomic species relative abundances with clinical host covariates.\n"
-            f"Top Driving Cohort Biomarkers: {', '.join(top_taxa[:4])}."
+            f"Top Driving Cohort Biomarkers: {', '.join(top_taxa[:4]) or 'Unavailable'}."
         )
 
         return {
@@ -130,24 +142,21 @@ class SummarizationAgent:
             intent="biomedical_research",
         )
 
-        output_text = (
-            "Clinical Context: Host frailty and nutritional vulnerability interact dynamically with mucosal barrier integrity.\n"
-            "Microbiome Context: Pro-inflammatory Gram-negative taxa (e.g., P. dorei) shed immunogenic LPS stimulating microglial TLR4 pathways, "
-            "whereas obligate anaerobes (E. rectale, F. prausnitzii) generate neuroprotective butyrate that fortifies tight junctions.\n"
-            "Literature Context: Peer-reviewed cohort evaluations (Nagpal 2021, Marizzoni 2020) associate systemic endotoxemia and SCFA depletion with accelerated neuroinflammation.\n"
-            "Evidence Synthesis: Biomarker shifts represent contextual multi-omic network interactions rather than isolated mono-causal drivers."
-        )
+        # Describe only the verified summaries that were actually retrieved.
+        citations = [{"pmid": d["pmid"], "title": d["title"]} for d in docs]
+        if docs:
+            output_text = "Retrieved literature summaries (background only, not evidence about this sample):\n" + "\n".join(
+                f"- PMID {d['pmid']}: {d['title']}. {d['abstract']}" for d in docs)
+        else:
+            output_text = "No verified literature summary was retrieved."
 
         return {
             "agent": self.name,
             "role": self.role,
             "output": output_text,
             "raw_literature_response": llm_res["response"],
-            "citations": llm_res.get("citations") or [
-                {"pmid": "PMC9284102", "title": "Machine Learning Identification of Gut Microbiome Biomarkers in Longitudinal Cohorts of Dementia"},
-                {"pmid": "PMC8549102", "title": "Host Frailty, Malnutrition, and Microbiome Alpha Diversity Collapse in Long-Term Care Resident Cohorts"},
-            ],
-            "provider": llm_res.get("provider", "ADAM-1 Biomedical Expert Engine"),
+            "citations": citations,
+            "provider": llm_res.get("provider", "unknown"),
         }
 
 
@@ -187,8 +196,8 @@ class ClassificationAgent:
         malnut = sample_row.get("malnutrition_indicator_sco", 1.0)
 
         ml_pred = None
-        proba_str = "6.0%"
-        risk_level = "Low Risk"
+        proba_str = "unavailable"
+        risk_level = "Unavailable"
         top_shap_desc = []
         supporting_points = []
         counter_points = []
@@ -203,24 +212,22 @@ class ClassificationAgent:
 
             for c in pred_res.feature_contributions[:6]:
                 if c.shap_value < 0:
-                    supporting_points.append(f"{c.feature} (SHAP {c.shap_value:+.4f}) demonstrates risk-decreasing contribution")
+                    supporting_points.append(f"{c.feature} (SHAP {c.shap_value:+.4f})")
                 else:
-                    counter_points.append(f"{c.feature} (SHAP {c.shap_value:+.4f}) demonstrates risk-increasing contribution")
+                    counter_points.append(f"{c.feature} (SHAP {c.shap_value:+.4f})")
                 top_shap_desc.append(f"{c.feature}: {c.shap_value:+.4f}")
         except Exception as err:
             logger.warning("Failed to execute ML prediction inside ClassificationAgent", error=str(err))
 
-        if not supporting_points:
-            supporting_points = ["Consistent host nutrition score (1) and absence of severe pathobiont abundance"]
-        if not counter_points:
-            counter_points = [f"Elevated host Clinical Frailty Scale ({cfs:.0f}/9) presents contextual physiological vulnerability"]
-
-        output_text = (
-            f"Sample {sample_id} Model-Informed Assessment: {risk_level} predicted risk (XGBoost Probability: {proba_str}).\n"
-            f"Supporting Evidence: {'; '.join(supporting_points[:2])}.\n"
-            f"Counter-Evidence & Host Vulnerabilities: {'; '.join(counter_points[:2])}.\n"
-            f"Final Classification: Calibrated low-risk research determination integrating clinical covariates and multi-omic taxonomic features."
-        )
+        if ml_pred is None:
+            output_text = f"Sample {sample_id}: the XGBoost prediction is unavailable. No risk level was assigned."
+        else:
+            output_text = (
+                f"Sample {sample_id} Model Output: {risk_level} (uncalibrated XGBoost probability {proba_str}).\n"
+                f"Risk-decreasing contributions: {'; '.join(supporting_points[:2]) or 'none among the top features'}.\n"
+                f"Risk-increasing contributions: {'; '.join(counter_points[:2]) or 'none among the top features'}.\n"
+                f"These contributions explain the model score. They do not establish a diagnosis or a cause."
+            )
 
         return {
             "agent": self.name,
@@ -228,7 +235,7 @@ class ClassificationAgent:
             "sample_id": sample_id,
             "valid_sample": True,
             "output": output_text,
-            "predicted_probability": ml_pred.alzheimers_risk_probability if ml_pred else 0.06,
+            "predicted_probability": ml_pred.alzheimers_risk_probability if ml_pred else None,
             "predicted_risk_level": risk_level,
             "supporting_evidence": supporting_points,
             "counter_evidence": counter_points,
@@ -260,7 +267,7 @@ class AIRACoordinator:
         thought_trace.append({
             "step": 1,
             "agent": self.comp_agent.name,
-            "action": "Querying 30-seed cross-validation benchmarks and quantitative metrics",
+            "action": "Querying recorded benchmark runs and quantitative metrics",
             "status": "completed",
             "result": comp_res["output"],
         })
@@ -286,22 +293,25 @@ class AIRACoordinator:
         })
 
         # Step 4: Final AIRA Synthesis (Concise ~150-250 words, completely non-repetitive)
-        risk_level = class_res.get("predicted_risk_level", "Low Risk")
-        proba_val = class_res.get("predicted_probability", 0.06)
-        proba_str = f"{proba_val * 100:.1f}%" if isinstance(proba_val, (int, float)) else "6.0%"
-        cfs_val = class_res.get("covariates", {}).get("cfs", 7.0)
-
-        final_synthesis = (
-            f"Multimodal multi-agent consensus for sample {sample_id} integrates quantitative machine learning inference "
-            f"with mechanistic literature and patient-specific host covariates. The primary gradient-boosted classifier (XGBoost) "
-            f"yields a predicted risk probability of {proba_str}, classifying this profile as {risk_level}. "
-            f"TreeSHAP explainability indicates that nutritional stability and the absence of acute pathobiont blooms exert protective, "
-            f"risk-decreasing contributions to model prediction. While host frailty is elevated at CFS {cfs_val:.0f}/9, multi-agent evaluation "
-            f"interprets this as a contextual host vulnerability rather than an autonomous diagnostic determinant. "
-            f"Retrieved scientific literature corroborates that maintaining mucosal barrier integrity and supporting short-chain fatty acid "
-            f"homeostasis align with lower predicted neurodegenerative risk. All findings reflect research-use algorithmic associations and "
-            f"do not constitute a clinical diagnosis."
-        )
+        proba_val = class_res.get("predicted_probability")
+        if proba_val is None:
+            final_synthesis = (
+                f"No model prediction is available for sample {sample_id}, so no risk level was assigned. "
+                "This is not a clinical diagnosis."
+            )
+        else:
+            decreasing = "; ".join(class_res["supporting_evidence"][:2]) or "none among the top features"
+            increasing = "; ".join(class_res["counter_evidence"][:2]) or "none among the top features"
+            cfs_val = class_res["covariates"]["cfs"]
+            cfs_text = "not recorded" if cfs_val is None or cfs_val != cfs_val else f"{cfs_val:.0f}/9"
+            cited = ", ".join(f"PMID {c['pmid']}" for c in summ_res["citations"]) or "none"
+            final_synthesis = (
+                f"The XGBoost model gives sample {sample_id} an uncalibrated AD probability of {proba_val * 100:.1f}% "
+                f"({class_res['predicted_risk_level']}). Main risk-decreasing contributions: {decreasing}. "
+                f"Main risk-increasing contributions: {increasing}. Recorded Clinical Frailty Scale: {cfs_text}. "
+                f"Background literature retrieved: {cited}. It was not used to change the score. "
+                "These are research-use statistical associations, not a clinical diagnosis."
+            )
 
         return {
             "task_type": task_type,
@@ -313,7 +323,7 @@ class AIRACoordinator:
             "literature_synthesis": summ_res["output"],
             "diagnostic_assessment": class_res["output"],
             "sample_id": class_res.get("sample_id", sample_id),
-            "actual_diagnosis": class_res.get("actual_diagnosis", 0),
+            "actual_diagnosis": class_res.get("actual_diagnosis"),
             "citations": summ_res.get("citations", []),
             "structured_agents": {
                 "computation": comp_res,
