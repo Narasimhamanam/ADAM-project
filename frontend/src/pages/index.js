@@ -4,13 +4,18 @@
  * A page waits for the recorded results it shows, so it appears complete instead of growing line by
  * line. preload() does the same work early, when someone points at a link.
  */
-import { lazy } from 'react'
+import { createElement, lazy, useState } from 'react'
 import { queryClient } from '../api/queryClient'
 import { recorded } from '../api/queries'
 
 function page(load, ...needs) {
-  const ready = () => Promise.all([load(), ...needs.map(query => queryClient.ensureQueryData(query))]).then(([module]) => module)
-  return Object.assign(lazy(ready), { preload: () => { ready().catch(() => {}) } })
+  let Loaded, loading
+  const ready = () => loading ??= Promise.all([load(), ...needs.map(query => queryClient.ensureQueryData(query))])
+    .then(([module]) => { Loaded = module.default; return module }, error => { loading = undefined; throw error })
+  const Waiting = lazy(ready)
+  // A page that is already here is drawn in one step, without passing through the loading state.
+  const Page = () => { const [Shown] = useState(() => Loaded ?? Waiting); return createElement(Shown) }
+  return Object.assign(Page, { ready })
 }
 
 /** address → page */
@@ -30,4 +35,4 @@ export const PAGES = {
 }
 export const NotFound = page(() => import('./NotFound'))
 
-export const preload = path => PAGES[path]?.preload()
+export const preload = path => { PAGES[path]?.ready().catch(() => {}) }

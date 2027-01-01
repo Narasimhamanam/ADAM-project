@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ArrowUp, Copy, RefreshCw, Square, ThumbsDown, ThumbsUp } from 'lucide-react'
+import { ArrowUp, Check, Copy, RefreshCw, Square, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useConversation } from '../context/Conversation'
 import { SampleSearch } from '../components/SampleSearch'
 import Button from '../components/ui/Button'
@@ -28,7 +28,7 @@ export function searched({ index_version, index_coverage, matching_documents, co
 
 function Source({ id, number, source }) {
   const { label, url } = reference(source)
-  return <li id={id} tabIndex={-1} className="source">
+  return <li id={id} tabIndex={-1} className="source" style={{ '--order': number }}>
     <span className="source-number" aria-hidden="true">{number}</span>
     <div><blockquote>{source.claim}</blockquote>
       <p className="mt-2 font-semibold">{url ? <a className="link" href={url} target="_blank" rel="noreferrer">{source.title}</a> : source.title}</p>
@@ -58,11 +58,11 @@ function Answer({ message, chat }) {
       {data.index_version && <p className="text-sm text-muted">{searched(data)}</p>}
       {data.project_source && <p><Link className="link" to={data.project_source}>See the saved study results</Link></p>}
       <div className="answer-actions">
-        <button type="button" className="icon-button" aria-label="Copy answer" title="Copy answer" onClick={copy}><Copy size={18} aria-hidden="true"/></button>
+        <button type="button" className="icon-button" aria-label={copied ? 'Copied' : 'Copy answer'} title="Copy answer" onClick={copy}>{copied ? <Check size={18} aria-hidden="true"/> : <Copy size={18} aria-hidden="true"/>}</button>
         <button type="button" className="icon-button" aria-label="Ask again" title="Ask again" disabled={chat.busy} onClick={() => chat.ask(question)}><RefreshCw size={18} aria-hidden="true"/></button>
         {[[1, 'Helpful', ThumbsUp], [-1, 'Not helpful', ThumbsDown]].map(([value, name, Icon]) => <button key={value} type="button" className="icon-button" aria-label={name} title={name}
           aria-pressed={feedback === value} onClick={() => chat.feedback(message.id, value)}><Icon size={18} aria-hidden="true"/></button>)}
-        <span role="status" className="text-sm">{copied ? 'Copied' : ''}</span>
+        <span role="status" className="sr-only">{copied ? 'Copied' : ''}</span>
       </div>
       {message.feedbackError && <p role="alert" className="field-error">Your rating could not be saved.</p>}
       {data.followups?.length > 0 && <div><p className="text-sm text-muted">You could ask next</p>
@@ -107,7 +107,11 @@ export default function Assistant() {
         : message.role === 'error' ? <Notice key={message.id} tone="case" title="No answer yet" role="alert"><p>{message.text}</p><Button className="mt-3" onClick={() => chat.ask(message.question)}>Try again</Button></Notice>
           : <Answer key={message.id} message={message} chat={chat}/>)}
       {chat.busy && chat.partial && <p className="text-lg">{chat.partial}</p>}
-      <p className="progress" role="status">{chat.busy ? `${chat.phase}…` : last?.data ? <span className="sr-only">Answer ready.</span> : ''}</p>
+      {chat.busy && <ol className="stages" aria-label="Progress">{chat.stages.map((stage, index) => {
+        const done = index < chat.stages.length - 1
+        return <li key={stage} data-state={done ? 'done' : 'current'}>{done ? <Check size={18} aria-hidden="true"/> : <span className="stage-dot" aria-hidden="true"/>}{stage}</li>
+      })}</ol>}
+      <p className="sr-only progress" role="status">{chat.busy ? chat.stages.at(-1) : last?.data ? 'Answer ready.' : ''}</p>
     </div>
 
     <form className="composer" onSubmit={event => { event.preventDefault(); send() }}>

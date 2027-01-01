@@ -22,7 +22,8 @@ export default function Interval({ name, rows, guess, guessLabel, domain = [0, 1
       return <div key={label} className="interval">
         <div><strong className="font-semibold">{label}</strong>{detail && <span className="block text-sm text-muted">{detail}</span>}</div>
         <div className="interval-axis" role="img" aria-label={text} data-sure={sure}
-          style={{ '--value': at(value), '--low': ranged ? at(low) : undefined, '--high': ranged ? at(high) : undefined, '--guess': guess == null ? undefined : at(guess) }}>
+          style={{ '--value': at(value), '--low': ranged ? at(low) : undefined, '--high': ranged ? at(high) : undefined, '--guess': guess == null ? undefined : at(guess),
+            '--from': ranged && high > low ? `${((value - low) / (high - low) * 100).toFixed(1)}%` : undefined }}>
           {guess != null && <span className="interval-guess"/>}
           {ranged && <span className="interval-range"/>}
           <span className="interval-dot"/>

@@ -28,10 +28,11 @@ export default function Record({ id, back }) {
   return <article className="record" aria-label={`Participant ${id}`}>
     <Link to={back} className="record-back link"><ArrowLeft size={18} aria-hidden="true"/>All participants</Link>
     {unknown ? <Notice tone="case" role="alert" title={`There is no participant called ${id}`}><p>Check the ID, or choose someone from the list.</p></Notice>
-      : <Loaded query={history} what={`the visits of ${id}`} height="32rem">{data => <>
-        <header className="flex flex-wrap items-center gap-x-4 gap-y-2"><h2 className="text-2xl">{id}</h2>
-          <Tag diagnosis={data.diagnosis_label === 1}/></header>
-        <dl className="facts mt-4">
+      : <>
+      <header className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2"><h2 className="text-2xl" data-person={id}>{id}</h2>
+        {history.data && <Tag diagnosis={history.data.diagnosis_label === 1}/>}</header>
+      <Loaded query={history} what={`the visits of ${id}`} height="32rem">{data => <>
+        <dl className="facts">
           <div><dt>Visits</dt><dd>{data.total_available_observations ?? data.observation_count}</dd></div>
           <div><dt>Followed for</dt><dd>{data.max_observed_day > data.baseline_day ? plural(data.max_observed_day - data.baseline_day, 'day') : 'One visit only'}</dd></div>
           <div><dt>Sex</dt><dd>{profile.data?.sex ?? (profile.isPending ? '…' : MISSING)}</dd></div>
@@ -45,6 +46,6 @@ export default function Record({ id, back }) {
           {tab === 'measurements' && <Measurements history={data} profile={profile}/>}
           {tab === 'what-if' && <div className="grid gap-12"><WhatIf visits={visitsOf(data)}/><PracticeTimeline/></div>}
         </div>
-      </>}</Loaded>}
+      </>}</Loaded></>}
   </article>
 }

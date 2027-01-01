@@ -83,6 +83,8 @@
   .answer-actions [aria-pressed='true'] { color: rgb(var(--brand)); background: rgb(var(--brand) / .12); }
   .answer-sources { padding: 1.25rem; border-radius: 16px; background: rgb(var(--surface)); box-shadow: var(--shadow-raised); }
   .source { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: .75rem; padding-block: 1rem; outline-offset: 6px; border-radius: 4px; }
+  /* Quotations arrive together, and appear in the order the answer cites them. */
+  .source { animation: appear 220ms calc(var(--order) * 60ms) both; }
   .source + .source { border-top: 1px solid rgb(var(--line)); }
   .source blockquote { quotes: '“' '”'; }
   .source blockquote::before { content: open-quote; }
@@ -93,7 +95,12 @@
   @media (min-width: 1024px) { .answer[data-sources] { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
   .suggestion { min-height: 44px; padding-block: .5rem; text-align: left; font-weight: 600; color: rgb(var(--brand)); cursor: pointer; }
   .suggestion:hover { text-decoration: underline; text-underline-offset: .2em; }
-  .progress { color: rgb(var(--muted)); min-height: 1.5rem; }
+  .stages { display: grid; gap: .5rem; color: rgb(var(--muted)); }
+  .stages li { display: grid; grid-template-columns: 1.25rem 1fr; gap: .5rem; align-items: center; }
+  .stages svg { color: rgb(var(--brand)); }
+  .stages [data-state='current'] { color: rgb(var(--ink)); }
+  .stage-dot { justify-self: center; width: 10px; height: 10px; border-radius: 50%; background: rgb(var(--brand)); animation: stage 900ms ease-in-out infinite alternate; }
+  @keyframes stage { from { opacity: .35; } }
   .composer { position: sticky; bottom: 1rem; z-index: 10; padding: .75rem; border-radius: 16px; background: rgb(var(--surface)); box-shadow: inset 0 0 0 1px rgb(var(--line)), var(--shadow-overlay); }
   .composer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: end; }
   .composer textarea { min-height: 44px; padding: .625rem .75rem; border-radius: 10px; resize: none; background: transparent; font-size: 1rem; }

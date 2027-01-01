@@ -79,6 +79,9 @@
   .interval-axis::before { content: ''; position: absolute; inset: 15.5px 0 auto; border-top: 1px solid rgb(var(--line-strong)); }
   .interval-guess { position: absolute; left: var(--guess); top: -6px; bottom: -6px; border-left: 2px dashed rgb(var(--unsure)); }
   .interval-range { position: absolute; top: 10px; height: 12px; left: var(--low); right: calc(100% - var(--high)); border-radius: 6px; background-color: color-mix(in srgb, rgb(var(--tone)) 32%, rgb(var(--surface))); }
+  /* The range opens from the score, once: the score is known only this well. */
+  .interval-range { animation: open-range 420ms cubic-bezier(.2, 0, 0, 1) both; }
+  @keyframes open-range { from { clip-path: inset(0 calc(100% - var(--from)) 0 var(--from)); } to { clip-path: inset(0); } }
   [data-sure='false'] > .interval-range { background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgb(var(--tone) / .5) 4px 6px); }
   .interval-dot { position: absolute; top: 6px; left: var(--value); width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: rgb(var(--tone)); border: 3px solid rgb(var(--surface)); }
   .interval-value { text-align: right; line-height: 1.2; }

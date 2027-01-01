@@ -8,7 +8,7 @@ The approved direction is **Slide glass**: glass for navigation and overlays, so
 | 1 | Core speed | Done |
 | 2 | Design system and theme | Done |
 | 3 | Layout and pages | Done |
-| 4 | Motion | Not started |
+| 4 | Motion | Done |
 | 5 | Features | Not started |
 | 6 | Mobile and accessibility | Not started |
 | 7 | Backend | Not started |
@@ -72,6 +72,22 @@ Four destinations: Overview, Participants, Evidence and AIRA. They are defined o
 - **Interval** draws a score with its range and the guessing line. Use it wherever a range was recorded. A range that includes guessing is hatched, and its text says so.
 - **Theme** is System, Light or Dark. A short script in `index.html` applies it before the first paint. Printing always uses the light colours.
 - **Contrast** is checked by `frontend/scripts/contrast.mjs`, which compares each piece of text with the pixels behind it, so gradients and glass count too.
+
+## Motion
+
+Every movement answers something the visitor did or something that arrived. People who ask their device for less motion get none of it.
+
+| Movement | Why | Where |
+|---|---|---|
+| Pages fade for 280 ms, and the selected tab slides | Shows that the place changed, and where to | `frontend/src/hooks/useShownLocation.js`, `styles/layout.css` |
+| A chosen participant's name grows into the record title | Ties the record to the row | Same |
+| A range opens from its score, once, for 420 ms | The score is known only this well | `.interval-range` |
+| AIRA lists its stages | They are the stages the server reports, not a timer | `pages/Assistant.jsx` |
+| Copy and Download show a tick for 2 seconds | Confirms on the control that was used | `pages/Assistant.jsx`, `reports/Downloads.jsx` |
+
+The old page stays until the next one is complete, and a thin line appears under the header if that takes longer than 0.3 seconds. Back returns to the same place on the page.
+
+Frame times were measured in a test browser without a graphics card, with the processor slowed four times. At phone width every page change held 16.7 ms a frame (60 a second). At 1,440 px it averaged 27 to 31 ms, because that browser draws without a graphics card. Desktop smoothness on real hardware has not been measured.
 
 ## Access rules
 

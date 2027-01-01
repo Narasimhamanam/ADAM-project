@@ -11,7 +11,7 @@ export function ConversationProvider({ children }) {
   const [selected, select] = useState(null)
   const [audience, setAudience] = useState('patient')
   const [busy, setBusy] = useState(false)
-  const [phase, setPhase] = useState('')
+  const [stages, setStages] = useState([]) // as reported by the server, oldest first
   const [partial, setPartial] = useState('')
   const [record, setRecord] = useState(null)
   const controller = useRef(null)
@@ -33,7 +33,7 @@ export function ConversationProvider({ children }) {
     if (!question || controller.current) return
     const current = new AbortController(), { id } = active
     controller.current = current
-    setBusy(true); setPartial(''); setPhase('Contacting the evidence service')
+    setBusy(true); setPartial(''); setStages(['Contacting the evidence service'])
     const append = message => update(id, messages => [...messages, { id: crypto.randomUUID(), ...message }])
     append({ role: 'user', text: question })
     try {
@@ -48,7 +48,7 @@ export function ConversationProvider({ children }) {
         for (const line of lines.filter(Boolean)) {
           const event = JSON.parse(line)
           if (current.signal.aborted) return
-          if (event.phase) setPhase(event.phase)
+          if (event.phase) setStages(list => [...list, event.phase])
           if (event.text) setPartial(value => value + event.text)
           if (event.result) { append({ role: 'assistant', data: event.result, question, audience }); completed = true }
         }
@@ -71,5 +71,5 @@ export function ConversationProvider({ children }) {
     } catch { mark({ feedbackError: true }) }
   }
 
-  return <Context.Provider value={{ phase, partial, setRecord, threads, active, choose: id => { stop(); select(id) }, audience, setAudience, busy, ask, stop, newChat, clear, feedback }}>{children}</Context.Provider>
+  return <Context.Provider value={{ stages, partial, setRecord, threads, active, choose: id => { stop(); select(id) }, audience, setAudience, busy, ask, stop, newChat, clear, feedback }}>{children}</Context.Provider>
 }

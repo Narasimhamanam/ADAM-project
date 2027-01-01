@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react'
-import { Download } from 'lucide-react'
+import { Check, Download } from 'lucide-react'
 import { send } from '../../api/http'
 import Button from '../ui/Button'
 
@@ -36,7 +36,7 @@ export default function Downloads({ sample }) {
   return <div className="print:hidden">
     <details className="menu" ref={menu} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false }}
       onKeyDown={event => { if (event.key === 'Escape') { event.currentTarget.open = false; event.currentTarget.firstElementChild.focus() } }}>
-      <summary className="btn" data-variant="secondary"><Download size={18} aria-hidden="true"/>{working ? 'Preparing…' : state === 'saved' ? 'Saved' : 'Download'}</summary>
+      <summary className="btn" data-variant="secondary">{state === 'saved' ? <Check size={18} aria-hidden="true"/> : <Download size={18} aria-hidden="true"/>}{working ? 'Preparing…' : state === 'saved' ? 'Saved' : 'Download'}</summary>
       <div className="menu-list">
         <Button variant="quiet" disabled={working} onClick={() => pick('pdf')}>Report (PDF)</Button>
         <Button variant="quiet" disabled={working} onClick={() => pick('json')}>Data (JSON)</Button>

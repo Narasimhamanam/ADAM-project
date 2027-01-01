@@ -1,5 +1,14 @@
 # Changelog
 
+## Redesign phase 4: motion
+
+| Finding | Resolution |
+| --- | --- |
+| Opening a page showed a blank area while it loaded. | Keep the old page until the next one is complete, then fade. |
+| Back returned to the top of the page. Opening a record on a phone could start halfway down. | Remember the place on each page, and start new ones at the top. |
+| AIRA showed one line that replaced itself. | List the stages the server reports. |
+| Copy and Download confirmed away from the button, or not at all. | Confirm on the button and announce it. |
+
 ## Redesign phase 3: layout and pages
 
 | Finding | Resolution |

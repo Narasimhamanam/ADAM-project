@@ -55,3 +55,15 @@
     .sheet { box-shadow: none; padding: 0; }
   }
 }
+
+/* Going from one page to the next. Marked elements move; the rest fades. */
+::view-transition { pointer-events: none; }
+::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 280ms; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.site-nav a[aria-current], .tab-bar a[aria-current] { view-transition-name: destination; }
+.page > .tabs [aria-current='page'] { view-transition-name: page-tab; }
+.record [role='tab'][aria-selected='true'] { view-transition-name: record-tab; }
+
+/* The next page is taking a moment */
+[data-loading] .glass-bar { overflow: hidden; position: relative; }
+[data-loading] .glass-bar::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: rgb(var(--brand)); animation: under-way 1.2s ease-in-out infinite; }
+@keyframes under-way { from { transform: translateX(-100%); } to { transform: translateX(100%); } }

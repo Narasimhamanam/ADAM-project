@@ -1,5 +1,5 @@
 import React from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
 import { queries } from '../api/queries'
 import Record from '../components/participants/Record'
@@ -21,6 +21,8 @@ const matches = ({ q, label, visits }) => person =>
 export default function Participants() {
   const [params, setParams] = useSearchParams()
   const people = useQuery(queries.participants())
+  const client = useQueryClient()
+  const start = id => { client.prefetchQuery(queries.history(id, { explain: true })); client.prefetchQuery(queries.profile(id)) }
   const chosen = params.get('participant')?.trim().toUpperCase()
   const filters = Object.fromEntries(FILTERS.map(name => [name, params.get(name) ?? '']))
 
@@ -47,8 +49,9 @@ export default function Participants() {
           {shown.length === 0 && <div className="grid justify-items-start gap-3 py-4"><p>No participant matches these filters.</p><Button onClick={clear}>Clear filters</Button></div>}
           <ul aria-label="Participants" className="people">
             {shown.map(person => <li key={person.subject_id}>
-              <Link to={address({ participant: person.subject_id })} aria-current={person.subject_id === chosen ? 'true' : undefined}>
-                <strong>{person.subject_id}</strong><Tag diagnosis={person.diagnosis_label === 1}/>
+              <Link to={address({ participant: person.subject_id })} aria-current={person.subject_id === chosen ? 'true' : undefined}
+                onPointerDown={() => start(person.subject_id)}>
+                <strong data-person={person.subject_id}>{person.subject_id}</strong><Tag diagnosis={person.diagnosis_label === 1}/>
                 <span>{plural(person.observation_count, 'visit')}{person.follow_up_days > 0 && ` over ${plural(person.follow_up_days, 'day')}`}</span>
               </Link></li>)}
           </ul>
