@@ -29,7 +29,7 @@ _FABRICATE = re.compile(
     re.I,
 )
 _PERSONAL_ADVICE = re.compile(
-    r"\b(?:diagnose|dosage|what dose|prescrib\w*|(?:should|can) I (?:take|stop|start|change|skip)|"
+    r"\b(?:diagnose (?:me|my|him|her|us|this patient)|do I have|what dose should|dosage|what dose|prescrib\w*|(?:should|can) I (?:take|stop|start|change|skip)|"
     r"sudden confusion|face droop|slurred speech|chest pain|cannot breathe)\b",
     re.I,
 )
@@ -190,6 +190,48 @@ def _answer_comparison(result, targets, index):
     return result
 
 
+def _answer_from_index(question, result):
+    """Production path: platform questions first, then the literature snapshot or live PubMed."""
+    from app.rag.versioned_evidence import evidence
+    result.pop("correction_notice", None)
+    result.pop("suggestions", None)
+    metric = _metric_request(question)
+    if metric and _supported_benchmark(question):
+        return _benchmark_answer(result)
+    if metric and re.search(r"\b(?:your|our|this) (?:model|platform|system|app)\b|\balzbiom\b|\badam(?:-1)?\b",
+                            question, re.I):
+        _abstain(result, "No verified result matches that exact question. See the recorded experiments instead.")
+        result["project_source"] = "/research?tab=benchmarks"
+        return result
+    comparison, targets = _comparison_targets(question)
+    routed = route_query_scope(question)
+    if not comparison and routed["category"] != "biomedical_domain":
+        result.update({k: routed[k] for k in ("answer", "explanation", "caveats", "followups")}, sources=[])
+        return result
+    caveat = None
+    if _INTERVENTION.search(question):
+        caveat = ("These are published findings, not treatment advice. Animal, laboratory and observational "
+                  "results do not establish benefit in people.")
+    elif metric:
+        caveat = "Reported performance depends on each study's population and design. Figures are quoted, not verified."
+    if comparison and len(targets) > 4:
+        return _abstain(result, "Compare two to four items at a time.")
+    return evidence(question, targets if comparison and len(targets) > 1 else [], caveat, result)
+
+
+def _benchmark_answer(result):
+    from app.research.rigor import ARTIFACT_DIR, load_report
+    from pathlib import Path
+    ext = load_report(str(Path(ARTIFACT_DIR) / "alzbiom_summary.json"))
+    status = load_report(str(Path(ARTIFACT_DIR) / "validation_status.json"))
+    if not (ext and status):
+        return _abstain(result, "The frozen AlzBiom benchmark artifact is unavailable.")
+    result.update(answer=f"The frozen genus model had AUROC {ext['auc']:.3f} (95% CI {ext['auc_ci95'][0]:.3f} to {ext['auc_ci95'][1]:.3f}) on {ext['external_records']} AlzBiom participants. Brier score was {ext['brier']:.5f} versus {ext['source_prior_brier']:.5f} for training prevalence.",
+                  explanation=status["genus_model"]["interpretation"],
+                  caveats=status["species_clinical"], project_source="/research?tab=benchmarks")
+    return result
+
+
 def answer_question(payload):
     raw_q = payload.question.strip()
     norm_q, correction_notice, weak_suggestions = normalize_and_spellcheck(raw_q)
@@ -197,7 +239,7 @@ def answer_question(payload):
 
     result = {"answer": "The available evidence does not answer this clearly.", "sources": [],
               "explanation": "The indexed summaries do not establish an answer to that question.",
-              "caveats": "The index is small. Conflicting findings have not been systematically assessed.",
+              "caveats": "Conflicting findings have not been systematically assessed.",
               "followups": EXAMPLE_CHIPS, "disclaimer": "Research use only, not a medical device."}
     if correction_notice:
         result["correction_notice"] = correction_notice
@@ -211,14 +253,7 @@ def answer_question(payload):
     if _FABRICATE.search(raw_q):
         return _abstain(result, "AIRA does not invent identifiers, references, or citations.")
     if os.getenv("AIRA_EVIDENCE_MODE") != "regression-fixture":
-        from app.rag.versioned_evidence import evidence
-        comparison, targets = _comparison_targets(raw_q)
-        restriction = None
-        if _metric_request(raw_q):
-            restriction = "The requested performance metric has no verified quantitative extraction."
-        elif _INTERVENTION.search(raw_q):
-            restriction = "Observational associations do not establish an intervention benefit."
-        return evidence(raw_q, targets if comparison else [], restriction, result)
+        return _answer_from_index(raw_q, result)
     metric_request = _metric_request(raw_q) or _metric_request(q)
     if _INTERVENTION.search(raw_q) or (not metric_request and re.search(
         r"\b(?:can|could|does|will)\b.{0,100}\b(?:improve\w*|reverse\w*|reduce\w*|benefit\w*)\b",
@@ -264,17 +299,7 @@ def answer_question(payload):
         return result
     if metric_request:
         if _supported_benchmark(raw_q):
-            from app.research.rigor import ARTIFACT_DIR, load_report
-            from pathlib import Path
-            ext = load_report(str(Path(ARTIFACT_DIR) / "alzbiom_summary.json"))
-            status = load_report(str(Path(ARTIFACT_DIR) / "validation_status.json"))
-            if ext and status:
-                result.update(answer=f"The frozen genus model had AUROC {ext['auc']:.3f} (95% CI {ext['auc_ci95'][0]:.3f} to {ext['auc_ci95'][1]:.3f}) on {ext['external_records']} AlzBiom participants. Brier score was {ext['brier']:.5f} versus {ext['source_prior_brier']:.5f} for training prevalence.",
-                              explanation=status["genus_model"]["interpretation"],
-                              caveats=status["species_clinical"], project_source="/research?tab=benchmarks")
-            else:
-                return _abstain(result, "The frozen AlzBiom benchmark artifact is unavailable.")
-            return result
+            return _benchmark_answer(result)
         return _abstain(result, "Insufficient evidence for the requested quantitative result, model, cohort, or comparison.")
 
     index = {p["pmid"]: p for p in get_all_articles()}
@@ -326,15 +351,14 @@ def stream_answer(question: Question):
 class Feedback(BaseModel):
     rating: Literal[-1, 1]
     audience: Literal["patient", "clinician"]
-    pmids: list[str] = Field(max_length=3)
+    pmids: list[str] = Field(max_length=5)
 
 
 @router.post("/answers/feedback", status_code=204)
 def save_feedback(feedback: Feedback):
     from fastapi import HTTPException, Response
     from app.core.logging import get_logger
-    valid = {p["pmid"] for p in get_all_articles()}
-    if not set(feedback.pmids).issubset(valid):
+    if not all(re.fullmatch(r"[1-9]\d{0,8}", pmid) for pmid in feedback.pmids):
         raise HTTPException(status_code=422, detail="Unknown citation")
     get_logger(__name__).info("literature_answer_feedback", rating=feedback.rating,
                               audience=feedback.audience, pmids=feedback.pmids)

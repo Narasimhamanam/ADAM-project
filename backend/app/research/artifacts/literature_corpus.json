@@ -1,0 +1,25 @@
+{
+ "captured_on": "2027-01-01",
+ "cutoff": "2024-10-31",
+ "excluded_retracted": 531,
+ "not_returned_or_without_abstract": 456,
+ "queries": {
+  "Alzheimer's disease": "(Alzheimer Disease[MeSH Terms] OR Alzheimer*[Title/Abstract])",
+  "Gut microbiome": "(gastrointestinal microbiome[MeSH Terms] OR \"gut microbiome\"[Title/Abstract] OR \"gut microbiota\"[Title/Abstract])",
+  "Gut-brain axis": "(brain-gut axis[MeSH Terms] OR \"gut-brain axis\"[Title/Abstract] OR \"brain-gut axis\"[Title/Abstract])",
+  "Immunosenescence": "(immunosenescence[MeSH Terms] OR immunosenescence[Title/Abstract])"
+ },
+ "records": 285151,
+ "requested": 286138,
+ "rights_reference": "Abstract text is not redistributed. Rebuild with scripts/evidence/harvest_pubmed.py.",
+ "sha256": "be37fb317315d792db9870d751f56d5cb429592c421d498265e15dfc87fd09e1",
+ "snapshot_kind": "new_query_export_not_original_adam_2024",
+ "source": "NCBI PubMed E-utilities",
+ "topic_counts": {
+  "Alzheimer's disease": 202543,
+  "Gut microbiome": 79414,
+  "Gut-brain axis": 6989,
+  "Immunosenescence": 3376
+ },
+ "version": "adam-topics-2024-10"
+}

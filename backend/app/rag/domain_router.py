@@ -114,7 +114,7 @@ def route_query_scope(query: str) -> Dict[str, Any]:
         }
 
     # Check Category A: ADAM Platform Knowledge Base
-    if any(k in q_clean for k in PLATFORM_KEYWORDS) or q_clean in ["what is adam?", "what is adam", "what is adam-1", "adam"]:
+    if any(re.search(rf"\b{re.escape(k)}\b", q_clean) for k in PLATFORM_KEYWORDS) or q_clean in ["what is adam?", "what is adam", "what is adam-1", "adam"]:
         return {
             "category": "platform",
             "answer": "ADAM (Alzheimer's Disease Detection & Advanced Multimodal Reasoning) is an open-source AI platform integrating microbiome metagenomics, clinical frailty metrics, explainable TreeSHAP attributions, and evidence retrieval. In research literature, 'ADAM' also refers to the longitudinal nursing home study cohort (n=102) analyzed by Haran et al. and Huang et al.",

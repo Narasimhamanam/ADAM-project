@@ -1,20 +1,58 @@
-# AIRA evidence index release status
+# AIRA literature index
 
-The original ADAM paper (PMID 41036149, Methods and Table 1) reports an October 2024 PMC collection of 76,751 publications and 2,058,502 overlapping segments. The source document list, deduplicated identities and text permissions have not been reconciled with this implementation. Our importer uses separate title, abstract and full-text fields and 1,200-character non-overlapping segments. Its counts must be reported independently.
+The original ADAM paper (PMID 41036149, Methods and Table 1) reports an October 2024 collection of 76,751 publications on four topics and 2,058,502 overlapping segments. Its identifier list and executed queries are not public. AIRA therefore builds its own PubMed harvest of the same four topics and cutoff date. Counts are reported separately and must not be presented as the authors' archive.
 
-## Stage and verify
+## How AIRA answers
 
-Run on a rights-reviewed literature export. Keep source files and databases outside the repository. Import into a disposable or staging PostgreSQL database first.
+1. Greetings, platform questions and off-topic questions are answered without a literature search. Requests for personal medical advice are refused.
+2. The question is reduced to concepts. Names for the same thing, such as "gut flora" and "gut microbiota", count as one concept. Known domain terms are spell-checked against the index.
+3. PostgreSQL returns papers that contain all concepts. Concepts are dropped one at a time, to no fewer than half, only when too few papers match.
+4. Each paper is represented by its best sentence. Scoring combines search position, how much of the question the sentence covers, and whether it states a result rather than an aim.
+5. Up to five papers are quoted with their PMID. If nothing covers enough of the question, AIRA says so.
+6. With `AIRA_LLM_SYNTHESIS=true` and a Groq key, a language model may rewrite the quotations. A sentence is removed when its citation does not exist, when a number is missing from the cited abstract, when too few of its words occur there, or when it adds a negation. These checks catch common errors, not every misreading. This mode has been tested with simulated model output only.
 
-1. Run `python scripts/evidence/stage_evidence.py source.jsonl manifest.json staging.db`. See the importer for required manifest fields and bibliographic schema.
-2. Set `AIRA_IMPORT_DSN` in the staging job's secret environment and run `python scripts/evidence/load_postgres.py staging.db`. The transaction validates document and chunk counts and rejects an existing version. Keep each completed version immutable.
-3. Grant the API database role schema usage and SELECT on the three aira tables. Set `AIRA_READ_DSN` to that role's connection string and `AIRA_INDEX_VERSION` to the selected version. Keep `AIRA_EVIDENCE_MODE` unset in staging and production.
-4. Send the same literature question to the JSON and streaming endpoints. Check the final version and counts against the manifest and offline output. Test out-of-fixture papers and corroborate exact excerpts against licensed source text. A matching passage alone does not verify a scientific conclusion.
-5. Roll back by selecting the previous verified version and restarting the API workers. Removing the read configuration makes literature queries report unavailable. Never enable regression-fixture mode as a production rollback.
+This is lexical search with synonyms, not embedding-based semantic search. It reads abstracts, not full text.
 
-## Remaining release evidence
+## Choose a source
 
-PostgreSQL body-text retrieval uses lexical search. Semantic retrieval, hybrid ranking and independently reviewed entailment remain unevaluated. The production answer path presents matching excerpts conservatively and abstains from unverified conclusions. Do not use the six-paper development regression to report production recall. This PR is for staging evaluation only.
+| Setting | Use it when |
+|---|---|
+| `AIRA_READ_DSN` and `AIRA_INDEX_VERSION` | You can store a snapshot in PostgreSQL. Results are reproducible and questions stay on your server. The agents and literature page use it too. |
+| `AIRA_LIVE_PUBMED=true` | You want answers without building an index. The question's key terms are sent to NCBI. Used when no snapshot is available. Agents never use it, because their queries can contain a participant's features. |
+
+With neither, literature questions report that the index is unavailable.
+
+## Build the snapshot
+
+The harvest takes about an hour without an NCBI key and can be stopped and restarted. Keep its output outside the repository. PubMed abstracts can be under publisher copyright, so do not commit or republish them.
+
+```bash
+python scripts/evidence/harvest_pubmed.py ../aira-corpus --version adam-topics-2024-10 --rights-reference "your own rights decision"
+```
+
+```bash
+python scripts/evidence/stage_evidence.py ../aira-corpus/source.jsonl ../aira-corpus/manifest.json ../aira-corpus/staging.db
+```
+
+```bash
+AIRA_IMPORT_DSN=postgresql://owner:password@host/database python scripts/evidence/load_postgres.py ../aira-corpus/staging.db
+```
+
+Then set `AIRA_READ_DSN` to a role with SELECT on the `aira` tables, set `AIRA_INDEX_VERSION=adam-topics-2024-10`, and restart the API. Versions are immutable: a new harvest needs a new version name. Snapshots loaded before this release used the table `aira.chunk` and must be loaded again. Keep `AIRA_EVIDENCE_MODE` unset outside tests.
+
+## Measured retrieval
+
+`scripts/evidence/evaluate_retrieval.py` asks questions that authors used as titles, with all titles hidden, and checks whether that paper's abstract is returned. Ranking constants were chosen on the `dev` split only. An early run on a partial index did look at 150 questions from the `test` split before that tuning, so the split was not entirely unseen. Results for the recorded corpus are in `backend/app/research/artifacts/literature_retrieval.json`:
+
+| Method | Top 1 | Top 10 (95% CI) | Top 20 |
+|---|---:|---:|---:|
+| All words required (previous AIRA query) | 9.4% | 11.6% (8.8% to 14.2%) | 12.2% |
+| Concepts and synonyms | 33.8% | 53.6% (49.2% to 57.8%) | 56.8% |
+| Concepts, synonyms and sentence evidence (current) | 35.4% | 53.0% (48.4% to 57.2%) | 55.0% |
+
+500 questions over 285,151 abstracts. Concept matching gives the gain in the top 10; the sentence step adds a quotation without a measurable change there.
+
+This measures finding a known paper. It does not measure whether an answer is correct or complete.
 
 ## Build a separately labeled corpus from the authors' pubmed-stream
 

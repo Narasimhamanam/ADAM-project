@@ -41,6 +41,7 @@ services:
       POSTGRES_HOST: db
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      AIRA_LIVE_PUBMED: ${AIRA_LIVE_PUBMED:-true}
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     depends_on:

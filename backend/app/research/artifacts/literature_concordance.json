@@ -1,0 +1,630 @@
+{
+ "version": "concordance-v1",
+ "corpus": {
+  "version": "adam-topics-2024-10",
+  "sha256": "be37fb317315d792db9870d751f56d5cb429592c421d498265e15dfc87fd09e1",
+  "records": 285151,
+  "cutoff": "2024-10-31"
+ },
+ "min_papers": 3,
+ "cohort_genera": 220,
+ "eligible_papers": 580,
+ "papers_with_direction": 31,
+ "votes": 77,
+ "summary": {
+  "genera_compared": 9,
+  "genera_with_direction": 8,
+  "agree": 5,
+  "genera_with_conflicting_papers": 7,
+  "genera_nominal_in_cohort": 2,
+  "agreement": 0.625,
+  "agreement_ci95": [
+   0.3057423946026273,
+   0.8631557141764027
+  ],
+  "p_value": 0.7265625
+ },
+ "sensitivity_min_papers": {
+  "2": {
+   "genera_compared": 14,
+   "genera_with_direction": 10,
+   "agree": 7,
+   "genera_with_conflicting_papers": 10,
+   "genera_nominal_in_cohort": 2,
+   "agreement": 0.7,
+   "agreement_ci95": [
+    0.39677814746114526,
+    0.892208732593699
+   ],
+   "p_value": 0.34375
+  },
+  "5": {
+   "genera_compared": 2,
+   "genera_with_direction": 1,
+   "agree": 1,
+   "genera_with_conflicting_papers": 2,
+   "genera_nominal_in_cohort": 0,
+   "agreement": 1.0,
+   "agreement_ci95": [
+    0.20654931437723745,
+    1.0
+   ],
+   "p_value": 1.0
+  }
+ },
+ "genera": [
+  {
+   "genus": "Bifidobacterium",
+   "higher": 3,
+   "lower": 3,
+   "literature_direction": 0,
+   "consistency": 0.5,
+   "cohort_direction": -1,
+   "rank_biserial": -0.06496710526315785,
+   "p_value": 0.5841288801911444,
+   "prevalence": 0.7549019607843137,
+   "agreement": null
+  },
+  {
+   "genus": "Ruminococcus",
+   "higher": 2,
+   "lower": 3,
+   "literature_direction": -1,
+   "consistency": 0.6,
+   "cohort_direction": -1,
+   "rank_biserial": -0.16118421052631582,
+   "p_value": 0.17601173876054144,
+   "prevalence": 0.9705882352941176,
+   "agreement": true
+  },
+  {
+   "genus": "Bacteroides",
+   "higher": 1,
+   "lower": 3,
+   "literature_direction": -1,
+   "consistency": 0.75,
+   "cohort_direction": 1,
+   "rank_biserial": 0.15378289473684204,
+   "p_value": 0.19676262098702468,
+   "prevalence": 0.9901960784313726,
+   "agreement": false
+  },
+  {
+   "genus": "Faecalibacterium",
+   "higher": 1,
+   "lower": 3,
+   "literature_direction": -1,
+   "consistency": 0.75,
+   "cohort_direction": -1,
+   "rank_biserial": -0.3589638157894737,
+   "p_value": 0.001195691146143144,
+   "prevalence": 0.49019607843137253,
+   "agreement": true
+  },
+  {
+   "genus": "Veillonella",
+   "higher": 1,
+   "lower": 3,
+   "literature_direction": -1,
+   "consistency": 0.75,
+   "cohort_direction": -1,
+   "rank_biserial": -0.02960526315789469,
+   "p_value": 0.7575365729838697,
+   "prevalence": 0.28431372549019607,
+   "agreement": true
+  },
+  {
+   "genus": "Blautia",
+   "higher": 2,
+   "lower": 1,
+   "literature_direction": 1,
+   "consistency": 0.6666666666666666,
+   "cohort_direction": -1,
+   "rank_biserial": -0.23643092105263153,
+   "p_value": 0.04696437204917023,
+   "prevalence": 0.9411764705882353,
+   "agreement": false
+  },
+  {
+   "genus": "Escherichia",
+   "higher": 3,
+   "lower": 0,
+   "literature_direction": 1,
+   "consistency": 1.0,
+   "cohort_direction": -1,
+   "rank_biserial": -0.19325657894736847,
+   "p_value": 0.1005875590070611,
+   "prevalence": 0.7156862745098039,
+   "agreement": false
+  },
+  {
+   "genus": "Lactobacillus",
+   "higher": 2,
+   "lower": 1,
+   "literature_direction": 1,
+   "consistency": 0.6666666666666666,
+   "cohort_direction": 1,
+   "rank_biserial": 0.06332236842105265,
+   "p_value": 0.5503924036951922,
+   "prevalence": 0.4019607843137255,
+   "agreement": true
+  },
+  {
+   "genus": "Prevotella",
+   "higher": 3,
+   "lower": 0,
+   "literature_direction": 1,
+   "consistency": 1.0,
+   "cohort_direction": 1,
+   "rank_biserial": 0.044407894736842035,
+   "p_value": 0.577334712169666,
+   "prevalence": 0.17647058823529413,
+   "agreement": true
+  }
+ ],
+ "evidence": [
+  {
+   "pmid": "27776263",
+   "genus": "Escherichia",
+   "direction": 1,
+   "start_char": 1506
+  },
+  {
+   "pmid": "29051531",
+   "genus": "Bifidobacterium",
+   "direction": -1,
+   "start_char": 680
+  },
+  {
+   "pmid": "30700769",
+   "genus": "Bacteroides",
+   "direction": -1,
+   "start_char": 995
+  },
+  {
+   "pmid": "31434623",
+   "genus": "Escherichia",
+   "direction": 1,
+   "start_char": 1454
+  },
+  {
+   "pmid": "31852995",
+   "genus": "Bacteroides",
+   "direction": 1,
+   "start_char": 845
+  },
+  {
+   "pmid": "31929168",
+   "genus": "Fusobacterium",
+   "direction": 1,
+   "start_char": 903
+  },
+  {
+   "pmid": "32301029",
+   "genus": "Pediococcus",
+   "direction": -1,
+   "start_char": 979
+  },
+  {
+   "pmid": "32301029",
+   "genus": "Veillonella",
+   "direction": -1,
+   "start_char": 979
+  },
+  {
+   "pmid": "33523001",
+   "genus": "Bacteroides",
+   "direction": -1,
+   "start_char": 1025
+  },
+  {
+   "pmid": "33523001",
+   "genus": "Lachnospira",
+   "direction": -1,
+   "start_char": 1025
+  },
+  {
+   "pmid": "33523001",
+   "genus": "Prevotella",
+   "direction": 1,
+   "start_char": 1025
+  },
+  {
+   "pmid": "33585471",
+   "genus": "Candida",
+   "direction": 1,
+   "start_char": 886
+  },
+  {
+   "pmid": "33814442",
+   "genus": "Bifidobacterium",
+   "direction": 1,
+   "start_char": 930
+  },
+  {
+   "pmid": "33814442",
+   "genus": "Blautia",
+   "direction": 1,
+   "start_char": 930
+  },
+  {
+   "pmid": "33814442",
+   "genus": "Lactobacillus",
+   "direction": 1,
+   "start_char": 930
+  },
+  {
+   "pmid": "33814442",
+   "genus": "Odoribacter",
+   "direction": -1,
+   "start_char": 930
+  },
+  {
+   "pmid": "33871591",
+   "genus": "Alistipes",
+   "direction": -1,
+   "start_char": 1385
+  },
+  {
+   "pmid": "33871591",
+   "genus": "Faecalibacterium",
+   "direction": -1,
+   "start_char": 1385
+  },
+  {
+   "pmid": "34103438",
+   "genus": "Lactobacillus",
+   "direction": -1,
+   "start_char": 520
+  },
+  {
+   "pmid": "34422052",
+   "genus": "Escherichia",
+   "direction": 1,
+   "start_char": 920
+  },
+  {
+   "pmid": "34422052",
+   "genus": "Streptococcus",
+   "direction": 1,
+   "start_char": 920
+  },
+  {
+   "pmid": "34659587",
+   "genus": "Peptoniphilus",
+   "direction": -1,
+   "start_char": 623
+  },
+  {
+   "pmid": "34659587",
+   "genus": "Veillonella",
+   "direction": -1,
+   "start_char": 623
+  },
+  {
+   "pmid": "34869782",
+   "genus": "Bacteroides",
+   "direction": -1,
+   "start_char": 774
+  },
+  {
+   "pmid": "34869782",
+   "genus": "Staphylococcus",
+   "direction": 1,
+   "start_char": 774
+  },
+  {
+   "pmid": "35173707",
+   "genus": "Bilophila",
+   "direction": -1,
+   "start_char": 1981
+  },
+  {
+   "pmid": "35173707",
+   "genus": "Lachnoclostridium",
+   "direction": -1,
+   "start_char": 1981
+  },
+  {
+   "pmid": "35173707",
+   "genus": "Roseburia",
+   "direction": -1,
+   "start_char": 1981
+  },
+  {
+   "pmid": "35754271",
+   "genus": "Akkermansia",
+   "direction": 1,
+   "start_char": 786
+  },
+  {
+   "pmid": "35754271",
+   "genus": "Bacillus",
+   "direction": 1,
+   "start_char": 786
+  },
+  {
+   "pmid": "35754271",
+   "genus": "Clostridium",
+   "direction": 1,
+   "start_char": 786
+  },
+  {
+   "pmid": "35754271",
+   "genus": "Prevotella",
+   "direction": 1,
+   "start_char": 786
+  },
+  {
+   "pmid": "36068280",
+   "genus": "Akkermansia",
+   "direction": 1,
+   "start_char": 856
+  },
+  {
+   "pmid": "36068280",
+   "genus": "Bifidobacterium",
+   "direction": -1,
+   "start_char": 617
+  },
+  {
+   "pmid": "36068280",
+   "genus": "Faecalibacterium",
+   "direction": -1,
+   "start_char": 856
+  },
+  {
+   "pmid": "36068280",
+   "genus": "Haemophilus",
+   "direction": -1,
+   "start_char": 856
+  },
+  {
+   "pmid": "36068280",
+   "genus": "Lactiplantibacillus",
+   "direction": -1,
+   "start_char": 856
+  },
+  {
+   "pmid": "36068280",
+   "genus": "Monoglobus",
+   "direction": -1,
+   "start_char": 617
+  },
+  {
+   "pmid": "36068280",
+   "genus": "Prevotella",
+   "direction": 1,
+   "start_char": 856
+  },
+  {
+   "pmid": "36068280",
+   "genus": "Roseburia",
+   "direction": -1,
+   "start_char": 617
+  },
+  {
+   "pmid": "36068280",
+   "genus": "Ruminococcus",
+   "direction": 1,
+   "start_char": 856
+  },
+  {
+   "pmid": "36068280",
+   "genus": "Tyzzerella",
+   "direction": -1,
+   "start_char": 856
+  },
+  {
+   "pmid": "36068280",
+   "genus": "Veillonella",
+   "direction": -1,
+   "start_char": 856
+  },
+  {
+   "pmid": "36224689",
+   "genus": "Alloscardovia",
+   "direction": 1,
+   "start_char": 1831
+  },
+  {
+   "pmid": "36224689",
+   "genus": "Anaerostipes",
+   "direction": 1,
+   "start_char": 1831
+  },
+  {
+   "pmid": "36224689",
+   "genus": "Bifidobacterium",
+   "direction": 1,
+   "start_char": 1831
+  },
+  {
+   "pmid": "36224689",
+   "genus": "Lactobacillus",
+   "direction": 1,
+   "start_char": 1831
+  },
+  {
+   "pmid": "36445883",
+   "genus": "Enterococcus",
+   "direction": -1,
+   "start_char": 1143
+  },
+  {
+   "pmid": "36445883",
+   "genus": "Megamonas",
+   "direction": 1,
+   "start_char": 849
+  },
+  {
+   "pmid": "36445883",
+   "genus": "Victivallis",
+   "direction": -1,
+   "start_char": 1143
+  },
+  {
+   "pmid": "36614151",
+   "genus": "Blautia",
+   "direction": 1,
+   "start_char": 937
+  },
+  {
+   "pmid": "36614151",
+   "genus": "Faecalibacterium",
+   "direction": 1,
+   "start_char": 637
+  },
+  {
+   "pmid": "36614151",
+   "genus": "Lachnoclostridium",
+   "direction": 1,
+   "start_char": 637
+  },
+  {
+   "pmid": "36614151",
+   "genus": "Ruminococcus",
+   "direction": 1,
+   "start_char": 937
+  },
+  {
+   "pmid": "36827280",
+   "genus": "Dialister",
+   "direction": 1,
+   "start_char": 458
+  },
+  {
+   "pmid": "36827280",
+   "genus": "Parabacteroides",
+   "direction": -1,
+   "start_char": 458
+  },
+  {
+   "pmid": "37254223",
+   "genus": "Blautia",
+   "direction": -1,
+   "start_char": 1446
+  },
+  {
+   "pmid": "37254223",
+   "genus": "Collinsella",
+   "direction": 1,
+   "start_char": 1802
+  },
+  {
+   "pmid": "37254223",
+   "genus": "Eubacterium",
+   "direction": 1,
+   "start_char": 1802
+  },
+  {
+   "pmid": "37254223",
+   "genus": "Oscillibacter",
+   "direction": -1,
+   "start_char": 1802
+  },
+  {
+   "pmid": "37254223",
+   "genus": "Ruminococcus",
+   "direction": -1,
+   "start_char": 1802
+  },
+  {
+   "pmid": "37346147",
+   "genus": "Butyricimonas",
+   "direction": -1,
+   "start_char": 981
+  },
+  {
+   "pmid": "37346147",
+   "genus": "Flavonifractor",
+   "direction": 1,
+   "start_char": 981
+  },
+  {
+   "pmid": "37346147",
+   "genus": "Oxalobacter",
+   "direction": -1,
+   "start_char": 981
+  },
+  {
+   "pmid": "37346147",
+   "genus": "Ruminococcus",
+   "direction": -1,
+   "start_char": 981
+  },
+  {
+   "pmid": "37350810",
+   "genus": "Dorea",
+   "direction": -1,
+   "start_char": 1097
+  },
+  {
+   "pmid": "37520126",
+   "genus": "Alistipes",
+   "direction": 1,
+   "start_char": 1134
+  },
+  {
+   "pmid": "37543169",
+   "genus": "Megamonas",
+   "direction": 1,
+   "start_char": 1290
+  },
+  {
+   "pmid": "37936084",
+   "genus": "Lactococcus",
+   "direction": -1,
+   "start_char": 1034
+  },
+  {
+   "pmid": "37936084",
+   "genus": "Ruminococcus",
+   "direction": -1,
+   "start_char": 1034
+  },
+  {
+   "pmid": "38108351",
+   "genus": "Bifidobacterium",
+   "direction": 1,
+   "start_char": 1065
+  },
+  {
+   "pmid": "38108351",
+   "genus": "Collinsella",
+   "direction": -1,
+   "start_char": 1065
+  },
+  {
+   "pmid": "38108351",
+   "genus": "Erysipelatoclostridium",
+   "direction": 1,
+   "start_char": 1065
+  },
+  {
+   "pmid": "38108351",
+   "genus": "Fusobacterium",
+   "direction": 1,
+   "start_char": 1065
+  },
+  {
+   "pmid": "38108351",
+   "genus": "Veillonella",
+   "direction": 1,
+   "start_char": 1065
+  },
+  {
+   "pmid": "39293678",
+   "genus": "Faecalibacterium",
+   "direction": -1,
+   "start_char": 1132
+  },
+  {
+   "pmid": "39346576",
+   "genus": "Bifidobacterium",
+   "direction": -1,
+   "start_char": 937
+  }
+ ],
+ "notice": "Rule-based reading of abstracts. Direction only, not effect size, causation or quality."
+}
