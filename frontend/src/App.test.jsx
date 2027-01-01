@@ -182,6 +182,19 @@ describe('Reports', () => {
 })
 
 describe('Run a model', () => {
+  it('reports a reply without a score instead of reading it as Control', async () => {
+    const answer = fakeApi()
+    vi.stubGlobal('fetch', vi.fn((url, options) => String(url).includes('/ml/predict')
+      ? Promise.resolve(json({ model_name: 'xgboost', sample_id: 'S1', alzheimers_risk_probability: null })) : answer(url, options)))
+    const user = open('/analyze')
+    await user.selectOptions(await screen.findByLabelText('Model'), 'xgboost')
+    await user.type(screen.getByRole('combobox', { name: 'Sample' }), 's1')
+    await user.click(await screen.findByRole('option', { name: /^S1/ }))
+    await user.click(screen.getByRole('button', { name: 'Run' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('The model finished without a score.')
+    expect(main().textContent).not.toContain('reads as')
+  })
+
   it('runs the workflow on a searched sample and names the evaluation', async () => {
     const user = open('/analyze')
     expect((await screen.findByLabelText('Model')).value).toBe('adam_workflow')

@@ -27,10 +27,12 @@ async function analyze(client, { sample, model, papers }) {
       summary: reply.summarization_agent?.summary_text, papers: papers ? reply.summarization_agent?.citations ?? [] : null, reply }
   }
   const reply = await client.fetchQuery(queries.prediction(sample, model))
-  const words = reply.feature_contributions.slice(0, 3).map(({ feature }) => feature).join(' ')
+  const { alzheimers_risk_probability: score, feature_contributions: features = [] } = reply
+  if (!Number.isFinite(score)) throw new Error('The model finished without a score.')
+  const words = features.slice(0, 3).map(({ feature }) => feature).join(' ')
   // Papers are extra. If that search fails, the score still stands.
   const found = papers && words ? await request(`/ai/literature/search?q=${encodeURIComponent(words)}&top_k=3`).then(({ articles }) => articles ?? [], () => null) : null
-  return { score: reply.alzheimers_risk_probability, features: reply.feature_contributions, fitted: reply.fitted_with_participant, papers: found, reply }
+  return { score, features, fitted: reply.fitted_with_participant, papers: found, reply }
 }
 
 function Papers({ papers }) {

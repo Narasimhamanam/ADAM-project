@@ -170,12 +170,17 @@ const journeys = {
 
 let failed = 0
 await Promise.all(Object.entries(journeys).map(async ([name, journey]) => {
-  const context = await browser.createBrowserContext()
-  const page = await context.newPage()
-  page.setDefaultTimeout(30_000)
-  const errors = []
-  page.on('pageerror', error => errors.push(error.message))
-  try { await journey(page); assert.deepEqual(errors, []); console.log(`passed  ${name}`) } catch (error) { failed++; console.log(`FAILED  ${name}\n${error.stack}`) } finally { await context.close() }
+  let context
+  try {
+    context = await browser.createBrowserContext()
+    const page = await context.newPage()
+    page.setDefaultTimeout(30_000)
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    await journey(page)
+    assert.deepEqual(errors, [])
+    console.log(`passed  ${name}`)
+  } catch (error) { failed++; console.log(`FAILED  ${name}\n${error.stack}`) } finally { await context?.close().catch(() => {}) }
 }))
 await browser.close()
 process.exitCode = failed ? 1 : 0
