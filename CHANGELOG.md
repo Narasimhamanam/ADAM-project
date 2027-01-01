@@ -1,5 +1,95 @@
 # Changelog
 
+## Redesign phase 8: testing and final polish
+
+| Finding | Resolution |
+| --- | --- |
+| A page opened by its address learned about its own files one round trip late. | List each page's files in the built HTML. |
+| Search engines found no valid `robots.txt`, and could list single participants' records. | Add one that leaves pages open and keeps records out. |
+| A shared link had no picture, and its description named the tools behind the site. | Add a picture and describe the site in plain words. |
+| A change in one place could move another page unnoticed. | Compare eight pages with saved pictures in CI. |
+| Charts, measurements and score breakdowns had no tests of their own. | Test them with made-up participants. |
+| The README listed pages that no longer exist. | List the current ones. |
+
+## Redesign phase 7: backend
+
+| Finding | Resolution |
+| --- | --- |
+| The idle server used 351 MB of the free plan's 512 MB. | Load modelling and plotting libraries on first use. Idle use is now 151 MB. |
+| Every AIRA question opened a new connection and counted PubMed's topic papers again. | Keep the connection, count once a day, and do both at start-up. |
+| A slow PubMed could outlast the website's time limit and was reported as this server failing. | Stop after 25 seconds and name PubMed. |
+| A participant's record sent each visit twice. | Let the website leave the second copy out. |
+| Agents and reports imported route files. | Move shared logic out of the routes. |
+| The server installed the test tools. | Move them to `requirements-dev.txt`. |
+
+## Redesign phase 6: mobile and accessibility
+
+| Finding | Resolution |
+| --- | --- |
+| On phones, the tab bar hid links and buttons reached with a keyboard. | Keep focused items clear of the header and the tab bar, and test every tab stop. |
+| The tab bar stayed above the on-screen keyboard while typing to AIRA. | Hide it while typing, and keep the field above the keyboard. |
+| In Safari's engine, Run a model scrolled sideways at 320 px. | Cut off long choices inside their field. |
+| The theme buttons and AIRA's options were less than 44 px high. | Make them 44 px. |
+| High-contrast mode lost edges and the current item. | Draw them as lines. |
+| Only Chromium was checked. | Check every page in Firefox in CI, and in WebKit by hand. |
+
+## Redesign phase 5: features
+
+| Finding | Resolution |
+| --- | --- |
+| Finding a participant meant going to one page first. | Search for a page, participant, sample or term from anywhere. |
+| Terms such as AUROC and conformal were not explained where they are used. | Open the meaning in place, and list all of them on one page. |
+| A reload lost the conversation with AIRA. | Keep it until the tab closes. |
+| The measure drawn and the chosen sample on the Medicines page were not in the address. | Put them there, and add Copy link to each record. |
+
+## Redesign phase 4: motion
+
+| Finding | Resolution |
+| --- | --- |
+| Opening a page showed a blank area while it loaded. | Keep the old page until the next one is complete, then fade. |
+| Back returned to the top of the page. Opening a record on a phone could start halfway down. | Remember the place on each page, and start new ones at the top. |
+| AIRA showed one line that replaced itself. | List the stages the server reports. |
+| Copy and Download confirmed away from the button, or not at all. | Confirm on the button and announce it. |
+
+## Redesign phase 3: layout and pages
+
+| Finding | Resolution |
+| --- | --- |
+| Eight sidebar items overlapped in purpose, and Causal Lab and the longitudinal page were missing from it. | Four destinations with pages inside them. Old addresses still work. |
+| A participant was spread over two pages with two chart styles. | One record with visits, measurements and what-if. |
+| The record showed 0 for health values that were never recorded. | Read the values that keep gaps, and say "Not recorded". |
+| Single scores came from a model that had usually been fitted on the same participant, and nothing said so. | The API returns `fitted_with_participant`, and every score states it. |
+| Six different AUROC values appeared without an explanation. | One table on the Reliability page says what each measured and which to use. |
+| An unknown address opened Overview without a word. | A page says the address does not exist. |
+| Run a model played timed progress stages that did not match any work. | It shows what was asked and waits for the reply. |
+| Medicine results called a shrinking link "attenuated" and mixed kinds with verdicts. | State whether each link survives correction. |
+| The browser checks used two tools and covered seven pages. | One tool. Every page is opened at five widths and checked for errors, overflow, accessibility rules and contrast. |
+
+## Redesign phase 2: design system and theme
+
+| Finding | Resolution |
+| --- | --- |
+| Two sets of colour values and six accent colours competed. | Use one set, with a role for each colour. |
+| Light mode had text as faint as 1.6 to 1. | Point every old colour name at the new values and check rendered pages in both themes. |
+| The page started dark, then turned light, and ignored the system setting. | Choose the theme before the first paint. Offer System, Light and Dark. |
+| Text went down to 9 px. | Use 13 px as the smallest size. |
+| Ranges were small grey text beside the score. | Add a chart that draws the score, its range and the guessing line. |
+| The site icon was the logo of the build tool. | Use the ADAM-1 mark. |
+
+## Redesign phase 1: core speed
+
+| Finding | Resolution |
+| --- | --- |
+| Every page loaded all ten pages, and fonts came from Google before the first paint. | Load each page on its own. Serve one variable font from the site. |
+| Overview shifted by 0.42 while loading. | Show recorded results with the page, so nothing is filled in later. |
+| Recorded results needed the API, so a sleeping server made the site look broken. | Ship cohort-level results with the site. Keep participant records on the API. |
+| The browser gave up before a sleeping server could wake, and never tried again. | Retry for about two minutes, say what is happening, and repeat failed requests when the server answers. |
+| API replies were not compressed or cacheable. | Compress them, except streamed answers, and set a cache lifetime. |
+| Other hosts could not read the report file name or the wait time after a limit. | Expose both headers. |
+| Every open tab checked the server and database every 30 seconds. | Check only after a failure. |
+| 22 KB of demo phase definitions shipped to every visitor and did nothing. | Remove them. |
+| `axios`, `follow-redirects` and React Router had security notices. | Replace axios with a small fetch wrapper and move to React Router 7. `npm audit --omit=dev` reports none. |
+
 ## Redesign phase 0: baseline and clean-up
 
 | Finding | Resolution |

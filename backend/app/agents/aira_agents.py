@@ -9,17 +9,14 @@ Implements:
 """
 from __future__ import annotations
 
-import asyncio
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, Optional
 
 from app.core.logging import get_logger
-from app.rag.literature_store import search_literature, get_all_articles
+from app.rag.literature_store import search_literature
 from app.rag.llm_client import get_llm_client
 from app.ml.baseline_loader import get_aggregated_benchmarks, load_baseline_shap_rankings
-from app.ml.shap_engine import explain_single_sample
-from app.ml.data_loader import load_dataset_df, preprocess_and_split
-from app.ml.models import get_model_instance
+from app.ml.data_loader import load_dataset_df
 
 logger = get_logger(__name__)
 
@@ -56,10 +53,10 @@ class ComputationAgent:
         proba_str = None
         if raw_sample_id:
             try:
-                from app.routers.ml import predict_risk
+                from app.ml.predict_service import predict_one
                 from app.schemas.ml import PredictRequest
                 clean_id = str(raw_sample_id).strip().upper()
-                sample_pred = await predict_risk(PredictRequest(model_name="xgboost", sample_id=clean_id))
+                sample_pred = await predict_one(PredictRequest(model_name="xgboost", sample_id=clean_id))
                 if sample_pred:
                     proba_str = f"{sample_pred.alzheimers_risk_probability * 100:.1f}%"
             except Exception as e:
@@ -203,9 +200,9 @@ class ClassificationAgent:
         counter_points = []
 
         try:
-            from app.routers.ml import predict_risk
+            from app.ml.predict_service import predict_one
             from app.schemas.ml import PredictRequest
-            pred_res = await predict_risk(PredictRequest(model_name="xgboost", sample_id=sample_id))
+            pred_res = await predict_one(PredictRequest(model_name="xgboost", sample_id=sample_id))
             ml_pred = pred_res
             proba_str = f"{pred_res.alzheimers_risk_probability * 100:.1f}%"
             risk_level = pred_res.risk_level

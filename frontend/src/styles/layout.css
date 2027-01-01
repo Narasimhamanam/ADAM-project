@@ -1,0 +1,78 @@
+@layer components {
+  /* Tissue, and the glass bar floating over it */
+  .tissue { position: absolute; z-index: -1; inset: 0 0 auto; height: clamp(190px, 26vw, 330px); overflow: hidden; mask-image: linear-gradient(#000 42%, transparent); }
+  .tissue svg { display: block; width: 100%; height: 100%; }
+  .site-header { position: sticky; top: 0; z-index: 30; padding: max(.625rem, env(safe-area-inset-top)) max(.75rem, env(safe-area-inset-right)) 0 max(.75rem, env(safe-area-inset-left)); pointer-events: none; }
+  .glass-bar { pointer-events: auto; display: flex; align-items: center; gap: .25rem; max-width: 88rem; margin-inline: auto; padding: .375rem .5rem .375rem 1rem; border-radius: 14px; background: var(--glass-solid); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--shadow-raised); }
+  .site-mark { display: inline-flex; align-items: center; gap: .625rem; min-height: 44px; margin-right: auto; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .site-brain { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: rgb(var(--brand)); color: rgb(var(--on-brand)); }
+  .site-nav { display: none; }
+  .icon-button { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; cursor: pointer; }
+  .icon-button:hover { background: rgb(var(--ink) / .07); }
+
+  @media (min-width: 640px) {
+    .glass-bar { background: var(--glass); backdrop-filter: blur(16px) saturate(1.4); }
+    .site-nav { display: flex; gap: .125rem; margin-right: .25rem; }
+    .site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .875rem; border-radius: 10px; font-weight: 600; }
+    .site-nav a:hover { background: rgb(var(--ink) / .07); }
+    .site-nav a[aria-current] { background: rgb(var(--brand)); color: rgb(var(--on-brand)); }
+  }
+  @media (min-width: 1600px) { .glass-bar { max-width: 108rem; } .display-options { inset-inline-end: max(.75rem, calc(50vw - 54rem)); } }
+  @media (prefers-reduced-transparency: reduce) { .glass-bar, .tab-bar { background: rgb(var(--surface)); backdrop-filter: none; } }
+
+  .display-options { position: fixed; inset: 4.5rem max(.75rem, calc(50vw - 44rem)) auto auto; margin: 0; padding: 1rem; border: 0; border-radius: 16px; background: rgb(var(--surface)); color: rgb(var(--ink)); box-shadow: inset 0 0 0 1px rgb(var(--line)), var(--shadow-overlay); }
+  .display-options:popover-open { display: grid; gap: .75rem; justify-items: start; }
+
+  .skip-link { position: fixed; z-index: 50; top: .5rem; left: .5rem; padding: .75rem 1rem; border-radius: 10px; background: rgb(var(--brand)); color: rgb(var(--on-brand)); font-weight: 600; transform: translateY(-200%); }
+  .skip-link:focus { transform: none; }
+
+  /* Page frame */
+  .page { display: block; max-width: 84rem; margin-inline: auto; padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1rem, 4vw, 3rem) 4rem; min-height: 80vh; outline: none; }
+  .page > .tabs { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); background: var(--glass); }
+  .page-intro { max-width: 68ch; margin-bottom: 2rem; }
+  .page-intro p { margin-top: .75rem; font-size: 1.125rem; line-height: 1.5; color: rgb(var(--muted)); }
+  .page-intro :is(a, strong) { color: rgb(var(--ink)); }
+  .section { padding-block: clamp(2rem, 4vw, 3rem); border-top: 1px solid rgb(var(--line)); }
+  .section > h2 + p { max-width: 72ch; margin-top: .5rem; }
+  .prose { max-width: 72ch; }
+  .site-footer { max-width: 84rem; margin-inline: auto; padding: 1.5rem clamp(1rem, 4vw, 3rem) 2rem; display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; font-size: .875rem; color: rgb(var(--muted)); }
+  .site-footer p:last-child { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+  .site-footer .link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -.625rem; }
+
+  .server-notice { max-width: 84rem; margin: .75rem auto 0; padding: .75rem 1rem; border-radius: 10px; background: rgb(var(--surface)); box-shadow: inset 0 0 0 1px rgb(var(--unsure) / .5); font-size: .875rem; }
+  .server-notice button { font-weight: 600; color: rgb(var(--brand)); text-decoration: underline; min-height: 24px; }
+
+  .tab-bar { display: none; }
+  @media (max-width: 639px) {
+    .tab-bar { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .375rem .375rem max(.375rem, env(safe-area-inset-bottom)); background: var(--glass-solid); box-shadow: 0 -1px 0 rgb(var(--line)); }
+    .tab-bar a { display: grid; justify-items: center; gap: .125rem; min-height: 52px; padding-block: .25rem; border-radius: 10px; font-size: .8125rem; font-weight: 600; color: rgb(var(--muted)); }
+    .tab-bar a[aria-current] { color: rgb(var(--brand)); background: rgb(var(--brand) / .1); }
+    .site-footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    .page { padding-bottom: 2rem; }
+  }
+  @media print {
+    .tissue, .site-header, .tab-bar, .site-footer, .skip-link, .page > .tabs, .server-notice-area { display: none; }
+    .page { padding: 0; max-width: none; }
+    .sheet { box-shadow: none; padding: 0; }
+  }
+}
+
+/* Going from one page to the next. Marked elements move; the rest fades. */
+::view-transition { pointer-events: none; }
+::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 280ms; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.site-nav a[aria-current], .tab-bar a[aria-current] { view-transition-name: destination; }
+.page > .tabs [aria-current='page'] { view-transition-name: page-tab; }
+.record [role='tab'][aria-selected='true'] { view-transition-name: record-tab; }
+
+/* The next page is taking a moment */
+[data-loading] .glass-bar { overflow: hidden; position: relative; }
+[data-loading] .glass-bar::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: rgb(var(--brand)); animation: under-way 1.2s ease-in-out infinite; }
+@keyframes under-way { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+/* High-contrast mode removes backgrounds and shadows, so edges and selection need lines, and charts keep their colours. */
+@media (forced-colors: active) {
+  .tissue { display: none; }
+  .btn, .tag, .sheet, .visit-detail, .answer-sources, .composer, .combobox-list, .menu-list, .palette, .term-meaning, .display-options, .glass-bar, .tab-bar, .icon-button, .send, .cite { border: 1px solid; }
+  :is(.site-nav, .tab-bar, .people, .visit-list) a[aria-current], .tab:is([aria-selected='true'], [aria-current='page']), :is(.combobox-list li, [cmdk-item])[aria-selected='true'], .theme-picker label:has(:checked) { outline: 3px solid Highlight; outline-offset: -3px; }
+  .interval-axis, .contribution-axis, .contributions figcaption span::before, .visit-chart svg, .curve svg { forced-color-adjust: none; }
+}

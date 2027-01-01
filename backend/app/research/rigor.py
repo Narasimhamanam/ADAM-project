@@ -46,10 +46,8 @@ from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
 from app.ml.data_loader import DEFAULT_EXCLUDED_COLUMNS, load_dataset_df
 from app.ml.models import get_model_instance
+from app.research.saved_reports import ARTIFACT_DIR, ARTIFACT_PATH, load_report  # noqa: F401  used by other analyses
 from app.research.subject_conformal import conformal_threshold, subject_maxima
-
-ARTIFACT_DIR = os.path.join(os.path.dirname(__file__), "artifacts")
-ARTIFACT_PATH = os.path.join(ARTIFACT_DIR, "rigor_report.json")
 
 #: Columns that act as (possible) proxies for age or visit timing.  ``age`` itself
 #: is already excluded by the main pipeline, but ``age_cat`` is a coarse copy of it.
@@ -485,13 +483,6 @@ def save_report(report: Dict[str, Any], path: str = ARTIFACT_PATH) -> str:
         if os.path.exists(tmp):
             os.unlink(tmp)
     return path
-
-
-def load_report(path: str = ARTIFACT_PATH) -> Optional[Dict[str, Any]]:
-    if not os.path.exists(path):
-        return None
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
 
 
 if __name__ == "__main__":  # python -m app.research.rigor [--quick]

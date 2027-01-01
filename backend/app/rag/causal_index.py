@@ -4,7 +4,6 @@ import os
 from contextlib import closing
 
 import psycopg2
-from sklearn.feature_extraction.text import HashingVectorizer
 
 from .literature_store import PUBMED_CORPUS_RAW
 
@@ -17,6 +16,7 @@ def verified():
 
 
 def vector(text):
+    from sklearn.feature_extraction.text import HashingVectorizer
     return json.dumps(HashingVectorizer(n_features=2048, alternate_sign=False)
                       .transform([text]).toarray()[0].tolist())
 

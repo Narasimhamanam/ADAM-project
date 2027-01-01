@@ -2,9 +2,6 @@
 import math
 
 import numpy as np
-from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
 
 from .subject_conformal import subject_folds
 
@@ -14,6 +11,9 @@ ADJUST = ["age_cat", "male", "hopsn", "clinical_frailty_scale",
 
 def predict(x, y, test):
     # Logistic ridge, with scaling fitted exclusively inside this training arm.
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
     model = make_pipeline(StandardScaler(), LogisticRegression(
         C=.25, solver="liblinear", random_state=42, max_iter=500))
     return model.fit(x, y).predict_proba(test)[:, 1]

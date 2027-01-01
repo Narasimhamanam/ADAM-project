@@ -29,15 +29,12 @@ from typing import Dict, Any, Optional, List
 
 import numpy as np
 import pandas as pd
-import xgboost as xgb
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
 
 from app.core.logging import get_logger
 from app.ml import fitted
 from app.ml.baseline_loader import get_base_research_dir
 from app.ml.data_loader import load_dataset_df, preprocess_and_split
-from app.ml.models import train_and_evaluate, load_saved_model
-from app.ml.diversity import compute_alpha_diversity, get_taxa_columns, get_control_centroid
+from app.ml.models import train_and_evaluate
 from app.ml.ablation import evaluate_ablation_run
 from app.ml.efficiency import profile_pipeline_efficiency
 from app.agents.adam_workflow import run_adam_pipeline
@@ -259,6 +256,7 @@ def _batch_evaluate_adam(
     Calculates exact cohort metrics, Error-Correction breakdown against XGBoost,
     and individual sample decision traceability.
     """
+    from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
     t0 = time.perf_counter()
 
     # The baseline and agents must use the same training subjects for every seed.

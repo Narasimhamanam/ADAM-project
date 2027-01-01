@@ -19,12 +19,6 @@ import time
 from typing import Dict, Any, List, Optional
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
-from xgboost import XGBClassifier
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.preprocessing import StandardScaler
-from sklearn.pipeline import Pipeline
 
 from app.core.logging import get_logger
 from app.ml.data_loader import load_dataset_df, preprocess_and_split
@@ -83,6 +77,11 @@ def evaluate_ablation_run(
     Execute 7-condition ablation study across specified seeds.
     Calculates Accuracy, Precision, Recall, F1, and AUC for each condition.
     """
+    from xgboost import XGBClassifier
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.pipeline import Pipeline
     if seeds is None:
         seeds = [42, 123, 456, 789, 999]
 
@@ -295,6 +294,7 @@ def evaluate_ablation_run(
 
 
 def _record(dest: Dict[str, List[float]], y_true: np.ndarray, y_pred: np.ndarray, y_prob: np.ndarray, latency_ms: float):
+    from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
     dest["accuracy"].append(float(accuracy_score(y_true, y_pred)))
     dest["precision"].append(float(precision_score(y_true, y_pred, zero_division=0)))
     dest["recall"].append(float(recall_score(y_true, y_pred, zero_division=0)))

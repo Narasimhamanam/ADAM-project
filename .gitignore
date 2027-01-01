@@ -74,3 +74,6 @@ backend/app/research/artifacts/repeated_report.json
 ADAM-interface-screenshots*.zip
 adam-visual-audit/
 ADAM-interface-screenshots/
+
+# Pictures of pages that failed the visual check
+frontend/visual/different/

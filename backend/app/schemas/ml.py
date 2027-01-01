@@ -96,6 +96,8 @@ class PredictResponse(BaseModel):
     risk_level: str
     confidence: float = 0.0
     feature_contributions: List[FeatureContribution]
+    # True when the model was fitted with this participant's samples, so the score is not an independent test.
+    fitted_with_participant: Optional[bool] = None
 
     def __init__(self, **data: Any):
         if "alzheimers_prediction" not in data and "predicted_label" in data:

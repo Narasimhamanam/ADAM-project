@@ -1,0 +1,5 @@
+User-agent: *
+# One person's research record. The pages themselves stay open.
+Disallow: /*participant=
+Disallow: /*ids=
+Disallow: /*sample=

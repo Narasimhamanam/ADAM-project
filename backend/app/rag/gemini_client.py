@@ -20,9 +20,6 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, Optional, Type
 
-from google import genai
-from google.genai import types
-from google.genai import errors
 from pydantic import BaseModel
 
 from app.config import get_settings
@@ -55,6 +52,7 @@ class GeminiClient:
     """Encapsulates the Google GenAI SDK client for ADAM reasoning agents."""
 
     def __init__(self, api_key: Optional[str] = None):
+        from google import genai
         self._api_key = api_key or os.environ.get("GEMINI_API_KEY") or get_settings().gemini_api_key
         self._client: Optional[genai.Client] = None
         if self._api_key and self._api_key.strip():
@@ -81,6 +79,7 @@ class GeminiClient:
         max_retries: int = 4,
     ) -> GeminiCallResult:
         """Execute text generation for the Summarization Agent."""
+        from google.genai import types, errors
         if not self.is_available:
             return GeminiCallResult(
                 status="LIVE_FAILED",
@@ -185,6 +184,7 @@ class GeminiClient:
         max_retries: int = 4,
     ) -> GeminiCallResult:
         """Execute structured JSON schema generation for the Classification Agent."""
+        from google.genai import types, errors
         if not self.is_available:
             return GeminiCallResult(
                 status="LIVE_FAILED",

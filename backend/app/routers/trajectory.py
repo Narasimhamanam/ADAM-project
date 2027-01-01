@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import time
-from typing import Optional, List
+from typing import Annotated, Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 
@@ -119,6 +119,7 @@ def get_subject_trajectory(
     subject_id: str,
     include_shap: bool = Query(True, description="Compute local SHAP explanations per observation"),
     max_horizon_day: Optional[int] = Query(None, description="Optional time horizon filter (day)"),
+    include_visits: Annotated[bool, Query(description="Also send `visits`, which repeats `observations` in another shape")] = True,
 ) -> SubjectTrajectoryResponse:
 
     t_start = time.time()
@@ -137,7 +138,7 @@ def get_subject_trajectory(
             include_shap=include_shap,
             elapsed_ms=elapsed_ms,
         )
-        return SubjectTrajectoryResponse(**traj)
+        return SubjectTrajectoryResponse(**(traj if include_visits else {**traj, "visits": None}))
 
     except NoObservationsAtCutoff as empty:
         raise HTTPException(status_code=422, detail=str(empty)) from empty

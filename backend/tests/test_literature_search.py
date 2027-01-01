@@ -83,9 +83,9 @@ def live(monkeypatch):
         if "efetch" in request.url.path:
             return httpx.Response(200, text=XML.format(pmid=7, kind="Journal Article"))
         return httpx.Response(200, json={"esearchresult": {"count": "12", "idlist": ["7"]}})
-    real = httpx.Client
-    monkeypatch.setattr(versioned_evidence.httpx, "Client",
-                        lambda **k: real(transport=httpx.MockTransport(handle)))
+    monkeypatch.setattr(pubmed, "shared_client", lambda: client)
+    client = httpx.Client(transport=httpx.MockTransport(handle))
+    versioned_evidence.topic_total.cache_clear()
     monkeypatch.setattr(pubmed.time, "sleep", lambda s: None)
     for name in ("AIRA_EVIDENCE_MODE", "AIRA_READ_DSN", "AIRA_INDEX_VERSION"):
         monkeypatch.delenv(name, raising=False)
@@ -107,6 +107,51 @@ def test_live_failure_reports_unavailable(live):
     live[1]["status"] = 503
     out = answer_question(Question(question="butyrate and amyloid"))
     assert out["index_status"] == "unavailable" and not out["sources"]
+
+
+def test_a_second_question_reuses_the_connection_and_the_topic_count(live):
+    sent, _ = live
+    counts = lambda: sum(s.get("retmax") == "0" for s in sent)
+    first = answer_question(Question(question="butyrate and amyloid burden"))
+    second = answer_question(Question(question="butyrate and amyloid burden"))
+    assert counts() == 1
+    assert first["index_coverage"] == second["index_coverage"] == {"documents": 12, "chunks": 12}
+
+
+def test_pubmed_connections_are_shared_between_questions():
+    assert pubmed.shared_client() is pubmed.shared_client()
+
+
+def test_the_server_gets_ready_for_the_first_question(live, monkeypatch):
+    sent, state = live
+    versioned_evidence.warm()
+    assert [s["retmax"] for s in sent] == ["0"]
+    answer_question(Question(question="butyrate and amyloid burden"))
+    assert sum(s.get("retmax") == "0" for s in sent) == 1
+    sent.clear()
+    versioned_evidence.topic_total.cache_clear()
+    monkeypatch.setenv("AIRA_LIVE_PUBMED", "false")
+    versioned_evidence.warm()
+    assert not sent
+    monkeypatch.setenv("AIRA_LIVE_PUBMED", "true")
+    state["status"] = 503
+    versioned_evidence.warm()  # An outage at start-up must not stop the server.
+
+
+def test_a_slow_pubmed_is_named_as_slow_within_the_time_limit(live, monkeypatch):
+    clock = [1000.0]
+
+    def hang(*args, **kwargs):
+        clock[0] += kwargs["timeout"]
+        raise httpx.ReadTimeout("no reply")
+    monkeypatch.setattr(pubmed, "_last", [0.0])
+    monkeypatch.setattr(pubmed.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(pubmed.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(pubmed.shared_client(), "post", hang)
+    out = answer_question(Question(question="butyrate and amyloid"))
+    assert clock[0] - 1000 <= versioned_evidence.LIVE_SECONDS
+    assert out["answer"] == "PubMed took too long to answer."
+    assert str(versioned_evidence.LIVE_SECONDS) in out["explanation"] and not out["sources"]
 
 
 def test_scope_answers_do_not_need_an_index(live):
@@ -158,6 +203,7 @@ def test_named_author(question, author):
 
 def test_author_question_searches_only_that_author(monkeypatch):
     from app.rag import pubmed
+    versioned_evidence.topic_total.cache_clear()
     monkeypatch.setenv("AIRA_LIVE_PUBMED", "true")
     for name in ("AIRA_READ_DSN", "AIRA_INDEX_VERSION", "AIRA_EVIDENCE_MODE"):
         monkeypatch.delenv(name, raising=False)

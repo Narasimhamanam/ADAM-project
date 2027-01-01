@@ -4,15 +4,13 @@ from __future__ import annotations
 from collections import Counter
 
 import numpy as np
-from sklearn.decomposition import TruncatedSVD
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 
 
 class SemanticSearchEngine:
     """Fit corpus-local embeddings; rerank candidates using exact phrase matches."""
 
     def __init__(self):
+        from sklearn.feature_extraction.text import TfidfVectorizer
         self.vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2),
                                           max_features=5000, sublinear_tf=True)
         self.documents = []
@@ -20,6 +18,7 @@ class SemanticSearchEngine:
         self.is_fitted = False
 
     def index_documents(self, docs):
+        from sklearn.decomposition import TruncatedSVD
         self.documents = list(docs)
         self.is_fitted = bool(docs)
         if not docs:
@@ -35,6 +34,7 @@ class SemanticSearchEngine:
         self.embeddings = self.encoder.fit_transform(self.doc_matrix) if self.encoder else self.doc_matrix
 
     def search(self, query, top_k=5, min_threshold=0.05):
+        from sklearn.metrics.pairwise import cosine_similarity
         if not self.is_fitted:
             return []
         terms = set(self.analyze(query))

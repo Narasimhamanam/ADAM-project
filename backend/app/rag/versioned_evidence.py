@@ -2,7 +2,9 @@
 import difflib
 import os
 import re
+import time
 from contextlib import closing
+from functools import lru_cache
 from itertools import combinations
 from math import ceil
 
@@ -14,6 +16,9 @@ from app.rag import literature_answer, nlp, pubmed
 
 logger = get_logger(__name__)
 CANDIDATES, ENOUGH = 150, 8
+# Well inside the 90 seconds the website waits, so a visitor is told what happened.
+LIVE_SECONDS = 25
+SCOPE = " OR ".join(pubmed.TOPICS.values())
 # Author names are stored with weight C, so a name never matches ordinary words.
 AUTHOR_MATCH = r"regexp_replace(phraseto_tsquery('english',%s)::text, '''([^'']+)''', '''\1'':C', 'g')::tsquery"
 # Words that tend to appear where a paper says what something is.
@@ -154,9 +159,34 @@ def _finish(question, targets, find, result):
     return result
 
 
+@lru_cache(maxsize=1)
+def topic_total(day):
+    """How many abstracts PubMed holds on the ADAM topics. Asked once a day, or again after a failure."""
+    return pubmed.search(pubmed.shared_client(), f"({SCOPE}) AND hasabstract",
+                         deadline=time.monotonic() + LIVE_SECONDS, retmax=0)[0]
+
+
+def _today():
+    return time.strftime("%Y-%m-%d", time.gmtime())
+
+
+def live_search_on():
+    return os.getenv("AIRA_LIVE_PUBMED", "true").lower() != "false"
+
+
+def warm():
+    """Open the PubMed connection and count the topics, so the first question does not wait for either."""
+    if not live_search_on() or os.getenv("AIRA_INDEX_VERSION") or os.getenv("AIRA_EVIDENCE_MODE") == "regression-fixture":
+        return
+    try:
+        topic_total(_today())
+    except (httpx.HTTPError, ValueError) as exc:
+        logger.warning("aira_warm_up_failed", error=type(exc).__name__)
+
+
 def _live(question, targets, result):
     """Ask PubMed directly, within the ADAM topics. The question text leaves this server."""
-    scope = " OR ".join(pubmed.TOPICS.values())
+    client, deadline = pubmed.shared_client(), time.monotonic() + LIVE_SECONDS
 
     def find(text):
         author, topic = nlp.split_author(text)
@@ -175,7 +205,7 @@ def _live(question, targets, result):
         return found
 
     def lookup(text, groups, author):
-        kind, fixed = nlp.question_type(text), f"({scope}) AND hasabstract"
+        kind, fixed = nlp.question_type(text), f"({SCOPE}) AND hasabstract"
         if author:
             name = re.sub(r"[^\w -]", "", author)
             fixed += f" AND {name}[au]"
@@ -186,23 +216,22 @@ def _live(question, targets, result):
         clean = [[re.sub(r"[^\w -]", "", v) for v in g] for g in groups]
         clauses = ["(" + " OR ".join([f'"{v}"[tiab]' for v in g]
                                      + [f'{g[0]}[au]'] * (len(g) == 1 and g[0][:1].isupper())) + ")" for g in clean]
-        count, ids = pubmed.search(client, " AND ".join([fixed, *clauses]),
+        count, ids = pubmed.search(client, " AND ".join([fixed, *clauses]), deadline=deadline,
                                    retmax=40, sort="relevance")
         if len(ids) < ENOUGH and len(clauses) > (1 if author else 2):
             loose = " OR ".join("(" + " AND ".join(c) + ")" for c in combinations(clauses, len(clauses) - 1))
-            ids += [i for i in pubmed.search(client, f"{fixed} AND ({loose})",
+            ids += [i for i in pubmed.search(client, f"{fixed} AND ({loose})", deadline=deadline,
                                              retmax=40, sort="relevance")[1] if i not in ids]
-        rows = pubmed.fetch(client, ids) if ids else []
+        rows = pubmed.fetch(client, ids, deadline=deadline) if ids else []
         passages = [dict(id=r["source_id"], field="abstract", start_char=0, excerpt=r["abstract"],
                          meta={k: v for k, v in r.items() if k != "abstract"}) for r in rows if r.get("abstract")]
         return (literature_answer.rank(passages, groups, weights, kind, bool(author)),
                 [[author]] * bool(author) + groups, [], count)
 
-    with httpx.Client(timeout=10) as client:
-        total, _ = pubmed.search(client, f"({scope}) AND hasabstract", retmax=0)
-        result.update(index_status="available", index_version="pubmed-live",
-                      index_coverage={"documents": total, "chunks": total})
-        return _finish(question, targets, find, result)
+    total = topic_total(_today())
+    result.update(index_status="available", index_version="pubmed-live",
+                  index_coverage={"documents": total, "chunks": total})
+    return _finish(question, targets, find, result)
 
 
 def documents(query, top_k):
@@ -263,11 +292,16 @@ def evidence(question, targets, restricted, result):
                                        lambda text: search(cur, version, text, coverage[0]), result)
         except psycopg2.Error as exc:
             logger.warning("aira_snapshot_failed", error=type(exc).__name__)
-    if os.getenv("AIRA_LIVE_PUBMED", "true").lower() != "false":
+    if live_search_on():
         try:
             result.clear()
             result.update(original, **ready)
             return _live(question, targets, result)
+        except httpx.TimeoutException:
+            logger.warning("aira_live_search_slow", seconds=LIVE_SECONDS)
+            unavailable.update(answer="PubMed took too long to answer.",
+                               explanation=f"The search stopped after {LIVE_SECONDS} seconds without a full reply. "
+                                           "Nothing was filled in. Please try again in a minute.")
         except (httpx.HTTPError, ValueError, pubmed.ET.ParseError) as exc:
             logger.warning("aira_live_search_failed", error=type(exc).__name__)
             unavailable.update(answer="PubMed did not respond.",

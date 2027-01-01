@@ -93,6 +93,7 @@ Before opening a pull request, run the checks relevant to your changes:
 
 ```bash
 cd backend
+pip install -r requirements-dev.txt
 python -m pytest tests -q
 ```
 
@@ -103,7 +104,7 @@ cd frontend
 npm ci
 npm run lint
 npm run build
-node scripts/test_trajectory_frontend.cjs
+npm test
 ```
 
 ### Research Benchmarks & Rigor Suite

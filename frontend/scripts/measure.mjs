@@ -22,7 +22,7 @@ const root = join(import.meta.dirname, '..')
 const dist = join(root, 'dist')
 const api = new URL(process.env.API_URL || 'http://127.0.0.1:8000')
 const { values: options } = parseArgs({ options: {
-  pages: { type: 'string', default: 'overview,patients,causal,analyze' },
+  pages: { type: 'string', default: 'overview,patients,evidence/medicines,analyze' },
   runs: { type: 'string', default: '1' },
   out: { type: 'string' },
   check: { type: 'boolean', default: false },

@@ -21,7 +21,7 @@ Closes #<!-- issue number, or N/A -->
 Describe the commands you ran and their results:
 
 - [ ] Backend tests: `cd backend && python -m pytest tests -q`
-- [ ] Frontend checks: `cd frontend && npm ci && npm run lint && npm run build && node scripts/test_trajectory_frontend.cjs`
+- [ ] Frontend checks: `cd frontend && npm ci && npm run lint && npm run build && npm test`
 - [ ] Subject-level benchmark / rigor suite (if applicable):
   - `python -m app.research.run_subject_benchmark --output research-benchmark.json`
   - `python -m app.research.rigor`

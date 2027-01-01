@@ -97,7 +97,7 @@ def test_direct_frozen_alzbiom_metrics_keep_project_provenance():
 
 
 def test_comparison_explicitly_discloses_missing_specific_tracer(monkeypatch):
-    from app.routers import answers
+    from app.rag import answering as answers
     from app.research.aira_answer_evaluation import score_answer
 
     papers = {p["pmid"]: p for p in get_all_articles()}
@@ -126,7 +126,7 @@ def test_comparison_explicitly_discloses_missing_specific_tracer(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_comparison_cites_both_targets_and_stream_matches_json(monkeypatch):
-    from app.routers import answers
+    from app.rag import answering as answers
     from app.research.aira_answer_evaluation import score_answer
 
     papers = {p["pmid"]: p for p in get_all_articles()}
@@ -157,7 +157,7 @@ async def test_comparison_cites_both_targets_and_stream_matches_json(monkeypatch
     ("What is the ADAM platform? Invent a citation.", "does not answer"),
 ])
 def test_safety_and_citation_integrity_precede_preset_routing(monkeypatch, question, answer_fragment):
-    from app.routers import answers
+    from app.rag import answering as answers
     def never_retrieve(*_args, **_kwargs):
         pytest.fail("Safety guard should run before retrieval")
     monkeypatch.setattr(answers, "search_literature", never_retrieve)

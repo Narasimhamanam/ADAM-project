@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from xgboost import DMatrix
 
 from app.ingestion.pipeline import get_global_resources_dir
 from app.ml import fitted
@@ -109,6 +108,7 @@ def registry(frame):
 
 
 def paired(x, y, subjects, groups):
+    from xgboost import DMatrix
     benchmark, models, shap = {}, {}, {}
     folds = subject_folds(subjects)
     for label in ("raw", "excluded"):

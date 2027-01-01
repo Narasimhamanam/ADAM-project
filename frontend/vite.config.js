@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import earlyFiles from './build/early-files.js'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), earlyFiles()],
   server: {
     host: '0.0.0.0',
     port: 5173,
@@ -30,7 +31,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
+          vendor: ['react', 'react-dom', 'react-router', '@tanstack/react-query'],
           icons: ['lucide-react'],
         },
       },
