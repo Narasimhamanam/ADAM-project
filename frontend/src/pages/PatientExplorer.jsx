@@ -272,10 +272,10 @@ export default function PatientExplorer() {
         {/* Left Column: Participant List & Filters */}
         <div className="card p-4 space-y-3 lg:col-span-1 flex flex-col h-[720px]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-surface-400">
+            <span className="text-xs font-bold  text-surface-400">
               Participants ({filteredSubjects.length}/{subjects.length})
             </span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-800 text-surface-400 font-mono">
+            <span className="text-xs px-1.5 py-0.5 rounded bg-surface-800 text-surface-400 font-mono">
               ADAM1_BASELINE
             </span>
           </div>
@@ -317,12 +317,12 @@ export default function PatientExplorer() {
 
           {/* Quick Filter Chips for Prominent Verified Subjects */}
           <div className="flex flex-wrap gap-1 pt-1 border-t border-surface-700/50">
-            <span className="text-[10px] text-surface-400 font-medium">Frequent:</span>
+            <span className="text-xs text-surface-400 font-medium">Frequent:</span>
             {filteredSubjects.slice(0, 5).map(s => s.subject_id || s.study_id).map((id) => (
               <button
                 key={id}
                 onClick={() => setSelectedSubjectId(id)}
-                className={`text-[10px] px-1.5 py-0.5 rounded font-mono transition-colors ${
+                className={`text-xs px-1.5 py-0.5 rounded font-mono transition-colors ${
                   selectedSubjectId === id
                     ? 'bg-primary-600 text-white font-bold'
                     : 'bg-surface-800 text-surface-300 hover:bg-surface-700'
@@ -363,7 +363,7 @@ export default function PatientExplorer() {
                   >
                     <div>
                       <div className="font-mono font-bold text-surface-100">{sid}</div>
-                      <div className="text-[11px] text-surface-400 mt-0.5">
+                      <div className="text-xs text-surface-400 mt-0.5">
                         {vCount} {vCount === 1 ? 'visit' : 'visits'} •{' '}
                         <span className={isAD ? 'text-rose-400 font-medium' : 'text-emerald-400 font-medium'}>
                           {isAD ? 'Alzheimer’s' : 'Control'}
@@ -432,36 +432,36 @@ export default function PatientExplorer() {
                 {/* Clinical Measurement Badges */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                   <div className="p-2.5 rounded-lg bg-surface-900 border border-surface-700/60">
-                    <span className="text-surface-400 block text-[11px]">Age Category:</span>
+                    <span className="text-surface-400 block text-xs">Age Category:</span>
                     <span className="text-surface-100 font-semibold font-mono">
                       {digitalTwinProfile?.clinical_baseline?.age_cat ?? missing}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-surface-900 border border-surface-700/60">
-                    <span className="text-surface-400 block text-[11px]">Biological Sex:</span>
+                    <span className="text-surface-400 block text-xs">Biological Sex:</span>
                     <span className="text-surface-100 font-semibold">
                       {digitalTwinProfile?.sex ?? missing}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-surface-900 border border-surface-700/60">
-                    <span className="text-surface-400 block text-[11px]">Observation Span:</span>
+                    <span className="text-surface-400 block text-xs">Observation Span:</span>
                     <span className="text-surface-100 font-semibold font-mono">
                       {totalFollowUpSpan > 0 ? `${totalFollowUpSpan} days` : 'Not measurable'}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-surface-900 border border-surface-700/60">
-                    <span className="text-surface-400 block text-[11px]">Modality Status:</span>
+                    <span className="text-surface-400 block text-xs">Modality Status:</span>
                     <span className="text-primary-400 font-semibold">Stool Metagenome (Verified)</span>
                   </div>
                 </div>
 
                 {/* Zero-Transition Governance Disclaimer */}
                 <div className="p-3 rounded-lg bg-surface-900/80 border border-surface-700/50 text-xs text-surface-300 space-y-1">
-                  <div className="flex items-center gap-1.5 text-sky-400 font-bold text-[11px] uppercase tracking-wider">
+                  <div className="flex items-center gap-1.5 text-sky-400 font-bold text-xs ">
                     <ShieldAlert size={14} />
                     <span>Scientific Governance &amp; Trajectory Limitation</span>
                   </div>
-                  <p className="text-[11px] leading-relaxed text-surface-400">
+                  <p className="text-xs leading-relaxed text-surface-400">
                     <strong>Zero Longitudinal Diagnosis Transitions:</strong> Across all 102 participants in the curated ADAM-1 dataset, disease classification remains static over time. The timeline below represents an <em>observed-history trajectory</em> showing recorded visits and retrospective classifier outputs, <u>not a validated forecast of incident dementia conversion</u>.
                   </p>
                 </div>
@@ -476,7 +476,7 @@ export default function PatientExplorer() {
               {activeTab === 'timeline' && (
                 <div className="card p-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-surface-50 uppercase tracking-wider flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-surface-50  flex items-center gap-2">
                       <Calendar size={15} className="text-primary-400" />
                       <span>Chronological Visit Observations</span>
                     </h3>
@@ -508,18 +508,18 @@ export default function PatientExplorer() {
                                   <span className="font-bold text-surface-100 font-mono">
                                     Visit {idx + 1}: Sample {v.sample_id || 'unavailable'}
                                   </span>
-                                  <span className="text-[11px] px-2 py-0.5 rounded bg-surface-800 text-surface-300 font-mono">
+                                  <span className="text-xs px-2 py-0.5 rounded bg-surface-800 text-surface-300 font-mono">
                                     Day {v.study_day ?? 'unavailable'}
                                   </span>
                                   {v.sample_date && (
-                                    <span className="text-[11px] text-surface-500 font-mono">
+                                    <span className="text-xs text-surface-500 font-mono">
                                       ({v.sample_date})
                                     </span>
                                   )}
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                  <span className="text-[11px] text-surface-400">Held-out classifier score:</span>
+                                  <span className="text-xs text-surface-400">Held-out classifier score:</span>
                                   <span className="font-mono font-bold text-surface-50">
                                     {Number.isFinite(prob) ? (prob * 100).toFixed(1) + '%' : 'Unavailable'}
                                   </span>
@@ -538,7 +538,7 @@ export default function PatientExplorer() {
 
                               {/* Key Taxa Highlights for this visit */}
                               {v.key_taxa && v.key_taxa.length > 0 && (
-                                <div className="pt-1 text-[11px] text-surface-400 flex flex-wrap gap-2">
+                                <div className="pt-1 text-xs text-surface-400 flex flex-wrap gap-2">
                                   <span className="font-semibold text-surface-300">Observed Taxa:</span>
                                   {v.key_taxa.slice(0, 3).map((t, tidx) => (
                                     <span key={tidx} className="font-mono bg-surface-800 px-1.5 py-0.5 rounded text-surface-200">
@@ -577,7 +577,7 @@ export default function PatientExplorer() {
               {activeTab === 'clinical' && (
                 <div className="card p-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-surface-50 uppercase tracking-wider flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-surface-50  flex items-center gap-2">
                       <Brain size={15} className="text-purple-400" />
                       <span>Observed Participant Profile</span>
                     </h3>
@@ -602,10 +602,10 @@ export default function PatientExplorer() {
 
                         <div className="p-3.5 rounded-lg bg-surface-900 border border-surface-700/60 space-y-2">
                           <h4 className="font-bold text-surface-200">Evidence Limits</h4>
-                          <p className="text-surface-400 leading-relaxed text-[11px]">
+                          <p className="text-surface-400 leading-relaxed text-xs">
                             Variation across visits is descriptive. Stable recorded labels do not prove stable cognition or biomarkers.
                           </p>
-                          <div className="p-2 rounded bg-surface-800 text-[10px] text-surface-300 font-mono">
+                          <div className="p-2 rounded bg-surface-800 text-xs text-surface-300 font-mono">
                             Future conversion forecast and patient-specific warnings: unavailable.
                           </div>
                         </div>

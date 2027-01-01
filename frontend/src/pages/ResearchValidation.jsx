@@ -133,7 +133,7 @@ export default function ResearchValidation() {
               <div className="card overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left text-surface-300">
-                    <thead className="bg-surface-900 text-surface-400 uppercase text-[10px] font-semibold border-b border-surface-700">
+                    <thead className="bg-surface-900 text-surface-400 uppercase text-xs font-semibold border-b border-surface-700">
                       <tr>
                         <th className="p-3">Dataset Name &amp; ID</th>
                         <th className="p-3">Accession</th>
@@ -151,21 +151,21 @@ export default function ResearchValidation() {
                           <tr key={ds.dataset_id} className="hover:bg-surface-850">
                             <td className="p-3">
                               <div className="font-bold text-surface-100">{ds.name}</div>
-                              <div className="font-mono text-[10px] text-surface-400">{ds.dataset_id}</div>
+                              <div className="font-mono text-xs text-surface-400">{ds.dataset_id}</div>
                             </td>
-                            <td className="p-3 font-mono text-[11px] text-surface-300">
+                            <td className="p-3 font-mono text-xs text-surface-300">
                               {ds.accession || 'N/A'}
                             </td>
                             <td className="p-3">
                               <div className="flex flex-wrap gap-1">
                                 {(ds.modalities || []).map((m, idx) => (
-                                  <span key={idx} className="text-[10px] px-1.5 py-0.5 rounded bg-surface-800 text-surface-300">
+                                  <span key={idx} className="text-xs px-1.5 py-0.5 rounded bg-surface-800 text-surface-300">
                                     {m}
                                   </span>
                                 ))}
                               </div>
                             </td>
-                            <td className="p-3 font-mono text-[11px]">
+                            <td className="p-3 font-mono text-xs">
                               {isVerifiedLocal ? (
                                 <span className="text-emerald-400 font-bold">
                                   {ds.downloaded_unique_participants} participants (registry)
@@ -178,7 +178,7 @@ export default function ResearchValidation() {
                             </td>
                             <td className="p-3">
                               <span
-                                className={`text-[10px] px-2 py-0.5 rounded-full font-semibold border ${
+                                className={`text-xs px-2 py-0.5 rounded-full font-semibold border ${
                                   isVerifiedLocal
                                     ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                                     : ds.access_status === 'CONTROLLED_ACCESS'
@@ -191,11 +191,11 @@ export default function ResearchValidation() {
                             </td>
                             <td className="p-3">
                               {isVerifiedLocal ? (
-                                <span className="text-emerald-400 font-semibold flex items-center gap-1 text-[11px]">
+                                <span className="text-emerald-400 font-semibold flex items-center gap-1 text-xs">
                                   <CheckCircle2 size={12} /> Local Verified
                                 </span>
                               ) : (
-                                <span className="text-surface-500 text-[11px] flex items-center gap-1">
+                                <span className="text-surface-500 text-xs flex items-center gap-1">
                                   <Lock size={11} /> Not Downloaded
                                 </span>
                               )}
@@ -203,7 +203,7 @@ export default function ResearchValidation() {
                             <td className="p-3">
                               <button
                                 onClick={() => setSelectedDataset(selectedDataset?.dataset_id === ds.dataset_id ? null : ds)}
-                                className="text-purple-400 hover:text-purple-300 font-semibold text-[11px]"
+                                className="text-purple-400 hover:text-purple-300 font-semibold text-xs"
                               >
                                 {selectedDataset?.dataset_id === ds.dataset_id ? 'Hide' : 'Details'}
                               </button>
@@ -221,7 +221,7 @@ export default function ResearchValidation() {
                     <div className="flex items-center justify-between">
                       <h4 className="font-bold text-surface-100 flex items-center gap-2">
                         <span>Cohort Provenance: {selectedDataset.name}</span>
-                        <span className="font-mono text-[10px] text-surface-400">({selectedDataset.dataset_id})</span>
+                        <span className="font-mono text-xs text-surface-400">({selectedDataset.dataset_id})</span>
                       </h4>
                       <button
                         onClick={() => setSelectedDataset(null)}
@@ -231,7 +231,7 @@ export default function ResearchValidation() {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-surface-300 text-[11px]">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-surface-300 text-xs">
                       <div>
                         <strong className="text-surface-400 block">Repository / Source URL:</strong>
                         {selectedDataset.official_url ? (
@@ -260,7 +260,7 @@ export default function ResearchValidation() {
                       </div>
                     </div>
 
-                    <div className="text-[11px] text-surface-400 pt-2 border-t border-surface-800">
+                    <div className="text-xs text-surface-400 pt-2 border-t border-surface-800">
                       <strong>Reconciliation Notes:</strong>{' '}
                       {selectedDataset.audit_reconciliation_notes ||
                         'Dataset cataloged in accordance with the ADAM-1 research evidence registry.'}

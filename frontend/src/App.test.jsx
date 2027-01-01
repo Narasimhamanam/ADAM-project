@@ -6,14 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { queryClient } from './api/queryClient'
 import { server } from './api/server'
-import { ThemeProvider } from './context/ThemeContext'
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
 function Address() { return <output data-testid="address">{useLocation().pathname}</output> }
 function open(path) {
-  return render(<QueryClientProvider client={queryClient}><MemoryRouter initialEntries={[path]}><ThemeProvider>
-    <App/><Address/></ThemeProvider></MemoryRouter></QueryClientProvider>)
+  return render(<QueryClientProvider client={queryClient}><MemoryRouter initialEntries={[path]}><App/><Address/></MemoryRouter></QueryClientProvider>)
 }
 
 beforeEach(() => {

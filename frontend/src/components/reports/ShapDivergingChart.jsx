@@ -16,11 +16,11 @@ export default function ShapDivergingChart({ predictionData }) {
       <div className="flex items-center justify-between border-b border-surface-700/60 pb-2 print:border-slate-200">
         <div className="flex items-center gap-2">
           <Zap size={16} className="text-teal-500 print:text-teal-700" />
-          <h2 className="text-xs font-bold uppercase tracking-wider text-surface-200 print:text-slate-800">
+          <h2 className="text-xs font-bold  text-surface-200 print:text-slate-800">
             Patient-Specific Model Explainability (TreeSHAP)
           </h2>
         </div>
-        <span className="text-[11px] text-surface-400 print:text-slate-500 font-mono">
+        <span className="text-xs text-surface-400 print:text-slate-500 font-mono">
           Additive Feature Attributions
         </span>
       </div>
@@ -30,10 +30,10 @@ export default function ShapDivergingChart({ predictionData }) {
         <div className="grid grid-cols-2 text-xs font-bold border-b border-surface-700/60 pb-2 print:border-slate-200">
           <div className="flex items-center gap-2 text-emerald-500 dark:text-emerald-400 print:text-emerald-800">
             <TrendingDown size={15} />
-            <span className="uppercase text-[11px] tracking-wider">Risk Decreasing (Protective)</span>
+            <span className="uppercase text-xs tracking-wider">Risk Decreasing (Protective)</span>
           </div>
           <div className="flex items-center justify-end gap-2 text-amber-500 dark:text-amber-400 print:text-amber-800">
-            <span className="uppercase text-[11px] tracking-wider">Risk Increasing (Vulnerability)</span>
+            <span className="uppercase text-xs tracking-wider">Risk Increasing (Vulnerability)</span>
             <TrendingUp size={15} />
           </div>
         </div>
@@ -53,7 +53,7 @@ export default function ShapDivergingChart({ predictionData }) {
                 {/* Left Side: Decreasing Bar (4 Cols) */}
                 <div className="col-span-4 flex items-center justify-end gap-2">
                   {isNegative && (
-                    <span className="font-mono text-[10px] text-emerald-500 dark:text-emerald-400 print:text-emerald-800 font-bold shrink-0">
+                    <span className="font-mono text-xs text-emerald-500 dark:text-emerald-400 print:text-emerald-800 font-bold shrink-0">
                       {item.shap_value.toFixed(4)}
                     </span>
                   )}
@@ -66,7 +66,7 @@ export default function ShapDivergingChart({ predictionData }) {
                         style={{
                           width: `${barWidthPercent}%`,
                           minHeight: '14px',
-                          backgroundColor: '#059669',
+                          backgroundColor: 'rgb(var(--control))',
                           WebkitPrintColorAdjust: 'exact',
                           printColorAdjust: 'exact',
                         }}
@@ -77,10 +77,10 @@ export default function ShapDivergingChart({ predictionData }) {
 
                 {/* Center: Feature Name (4 Cols - plenty of room, no truncation) */}
                 <div className="col-span-4 text-center px-2">
-                  <p className="font-bold text-[11px] text-surface-100 print:text-slate-900 leading-tight">
+                  <p className="font-bold text-xs text-surface-100 print:text-slate-900 leading-tight">
                     {item.feature}
                   </p>
-                  <p className="text-[9px] font-mono text-surface-400 print:text-slate-600">
+                  <p className="text-xs font-mono text-surface-400 print:text-slate-600">
                     Observed: {item.feature_value !== undefined ? Number(item.feature_value).toFixed(2) : '0.00'}
                   </p>
                 </div>
@@ -96,7 +96,7 @@ export default function ShapDivergingChart({ predictionData }) {
                         style={{
                           width: `${barWidthPercent}%`,
                           minHeight: '14px',
-                          backgroundColor: '#d97706',
+                          backgroundColor: 'rgb(var(--case))',
                           WebkitPrintColorAdjust: 'exact',
                           printColorAdjust: 'exact',
                         }}
@@ -104,7 +104,7 @@ export default function ShapDivergingChart({ predictionData }) {
                     )}
                   </div>
                   {!isNegative && (
-                    <span className="font-mono text-[10px] text-amber-500 dark:text-amber-400 print:text-amber-800 font-bold shrink-0">
+                    <span className="font-mono text-xs text-amber-500 dark:text-amber-400 print:text-amber-800 font-bold shrink-0">
                       +{item.shap_value.toFixed(4)}
                     </span>
                   )}
@@ -117,7 +117,7 @@ export default function ShapDivergingChart({ predictionData }) {
         {/* Prominent Causation Disclaimer */}
         <div className="pt-2 border-t border-surface-700/40 print:border-slate-200 flex items-start gap-2 text-xs text-surface-400 print:text-slate-600">
           <Info size={14} className="shrink-0 mt-0.5 text-teal-500" />
-          <p className="text-[11px] italic leading-normal">
+          <p className="text-xs italic leading-normal">
             <strong>Methodological Note:</strong> SHAP values explain mathematical contributions to the model prediction; they do not establish biological causation. Positive values denote additive risk-increasing contributions, while negative values denote protective, risk-decreasing attributions.
           </p>
         </div>

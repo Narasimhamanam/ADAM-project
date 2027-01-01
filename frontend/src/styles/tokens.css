@@ -1,0 +1,78 @@
+/*
+ * The design system's named values. Colours are space-separated channels, so Tailwind can add alpha.
+ *
+ * Colour roles, used the same way everywhere and always next to a word:
+ *   brand     actions, links, the current selection
+ *   case      Alzheimer's label, a score pushed towards it, errors, destructive actions
+ *   control   control label, a score pushed away from it
+ *   unsure    both answers possible, caveats, the guessing line
+ *
+ * Every text colour is at least 4.5 to 1 on ground, surface and soft. scripts/contrast.mjs checks the
+ * rendered pages.
+ */
+:root {
+  color-scheme: light;
+  --ground: 246 248 247;
+  --surface: 255 255 255;
+  --soft: 238 243 242;
+  --ink: 15 32 34;
+  --muted: 76 95 97;
+  --line: 211 220 218;
+  --line-strong: 124 140 139;
+  --brand: 10 100 102;
+  --on-brand: 255 255 255;
+  --case: 163 42 94;
+  --control: 44 92 158;
+  --unsure: 122 82 0;
+
+  /* Stained tissue behind the navigation, and the glass that floats over it. */
+  --stain-rose: #f3dfe6;
+  --stain-rose-deep: #e7bccd;
+  --stain-teal: #cfe4e3;
+  --stain-lilac: #dcd3ea;
+  --stain-cells: #7d5fa5;
+  --glass: rgb(255 255 255 / .72);
+  --glass-edge: rgb(255 255 255 / .8);
+  --glass-solid: rgb(255 255 255 / .96);
+
+  --shadow-raised: 0 1px 2px rgb(15 32 34 / .08), 0 14px 40px rgb(15 32 34 / .07);
+  --shadow-overlay: 0 24px 64px rgb(15 32 34 / .18);
+
+  --press: 120ms;
+  --select: 220ms;
+  --page: 280ms;
+  --draw: 420ms;
+  --enter: cubic-bezier(.2, .8, .2, 1);
+  --exit: cubic-bezier(.4, 0, 1, 1);
+}
+
+/* Screen only, so a page printed from dark mode comes out on white paper. */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --ground: 10 21 23;
+    --surface: 18 33 36;
+    --soft: 26 44 48;
+    --ink: 234 243 242;
+    --muted: 163 183 184;
+    --line: 36 55 58;
+    --line-strong: 96 118 120;
+    --brand: 111 211 205;
+    --on-brand: 6 32 31;
+    --case: 240 141 180;
+    --control: 141 183 242;
+    --unsure: 229 185 92;
+
+    --stain-rose: #1b2230;
+    --stain-rose-deep: #3a2338;
+    --stain-teal: #0f3a3e;
+    --stain-lilac: #2a2747;
+    --stain-cells: #a98fd0;
+    --glass: rgb(18 33 36 / .78);
+    --glass-edge: rgb(255 255 255 / .12);
+    --glass-solid: rgb(18 33 36 / .97);
+
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / .3), 0 14px 40px rgb(0 0 0 / .24);
+    --shadow-overlay: 0 24px 64px rgb(0 0 0 / .5);
+  }
+}

@@ -1,5 +1,16 @@
 # Changelog
 
+## Redesign phase 2: design system and theme
+
+| Finding | Resolution |
+| --- | --- |
+| Two sets of colour values and six accent colours competed. | Use one set, with a role for each colour. |
+| Light mode had text as faint as 1.6 to 1. | Point every old colour name at the new values and check rendered pages in both themes. |
+| The page started dark, then turned light, and ignored the system setting. | Choose the theme before the first paint. Offer System, Light and Dark. |
+| Text went down to 9 px. | Use 13 px as the smallest size. |
+| Ranges were small grey text beside the score. | Add a chart that draws the score, its range and the guessing line. |
+| The site icon was the logo of the build tool. | Use the ADAM-1 mark. |
+
 ## Redesign phase 1: core speed
 
 | Finding | Resolution |

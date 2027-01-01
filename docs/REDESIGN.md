@@ -6,7 +6,7 @@ The approved direction is **Slide glass**: glass for navigation and overlays, so
 |---|---|---|
 | 0 | Baseline measurements, clean-up, protected admin routes | Done |
 | 1 | Core speed | Done |
-| 2 | Design system and theme | Not started |
+| 2 | Design system and theme | Done |
 | 3 | Layout and pages | Not started |
 | 4 | Motion | Not started |
 | 5 | Features | Not started |
@@ -14,7 +14,7 @@ The approved direction is **Slide glass**: glass for navigation and overlays, so
 | 7 | Backend | Not started |
 | 8 | Testing and final polish | Not started |
 
-Phases 0 and 1 do not change how the site looks.
+Phases 0 and 1 do not change how the site looks. Phase 2 changes its colours, type and controls.
 
 ## Baseline
 
@@ -50,6 +50,14 @@ Set `CHROME_PATH` if Chrome is not installed in a standard place. `--check` comp
 - **A sleeping server** is retried for about two minutes with a message on screen. If it never answers, the page offers Try again and looks again every 15 seconds while the tab is open. Nothing is polled while the server is fine.
 - **API replies** are compressed, except streamed answers, and carry a cache lifetime (`backend/app/core/delivery.py`).
 - **Fonts** are served from the site. No request goes to Google.
+
+## Design system
+
+- **Named values** are in `frontend/src/styles/tokens.css`. Colours have roles, not hues: brand (actions, selection), case (Alzheimer's label, errors), control, and unsure (caveats, both answers possible, the guessing line). A colour always comes with a word.
+- **Shared controls** are in `frontend/src/components/ui/`: Button, Field, Select, Tabs, Table, Tag, Notice and Interval.
+- **Interval** draws a score with its range and the guessing line. Use it wherever a range was recorded. A range that includes guessing is hatched, and its text says so.
+- **Theme** is System, Light or Dark. A short script in `index.html` applies it before the first paint. Printing always uses the light colours.
+- **Contrast** is checked by `frontend/scripts/contrast.mjs`, which compares each piece of text with the pixels behind it, so gradients and glass count too.
 
 ## Access rules
 

@@ -9,7 +9,7 @@ import Skeleton from '../components/ui/Skeleton'
 function SettingsSection({ title, icon: Icon, children }) {
   return (
     <div className="card-raised p-5 space-y-4">
-      <h2 className="text-xs font-bold text-surface-50 flex items-center gap-2 uppercase tracking-wider">
+      <h2 className="text-xs font-bold text-surface-50 flex items-center gap-2 ">
         {Icon && <Icon size={15} className="text-accent-500" />}
         {title}
       </h2>
@@ -23,7 +23,7 @@ function SettingsRow({ label, value, mono = false }) {
   return (
     <div className="flex items-center justify-between py-1.5 text-xs">
       <span className="text-surface-400 font-medium">{label}</span>
-      <span className={`text-surface-100 ${mono ? 'font-mono text-[11px] bg-surface-800/80 border border-surface-700/60 px-2 py-0.5 rounded text-accent-400' : 'font-semibold'}`}>
+      <span className={`text-surface-100 ${mono ? 'font-mono text-xs bg-surface-800/80 border border-surface-700/60 px-2 py-0.5 rounded text-accent-400' : 'font-semibold'}`}>
         {value ?? '—'}
       </span>
     </div>
@@ -102,7 +102,7 @@ export default function Settings() {
               <p className="text-surface-200 font-semibold flex items-center gap-1.5">
                 <Cpu size={13} className="text-accent-500" /> Staged Module Capabilities
               </p>
-              <p className="text-[11px] leading-relaxed text-surface-400">
+              <p className="text-xs leading-relaxed text-surface-400">
                 Advanced integrations (provider credentials, external embedding pipelines, on-demand automated training epochs) are managed via backend environment configurations (.env) to maintain zero secrets in browser builds.
               </p>
             </div>

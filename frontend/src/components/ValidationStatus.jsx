@@ -27,7 +27,7 @@ function Reliability({ bins }) {
             <text x="268" y="158">1</text>
           </g>
         </svg>
-        <figcaption className="text-[11px] text-surface-400 mt-2">
+        <figcaption className="text-xs text-surface-400 mt-2">
           Solid line: observed fractions in nonempty bins. Dashed line: perfect calibration.
           Visits in this repeat: {points.reduce((n, b) => n + b.n, 0)}.
         </figcaption>
@@ -54,7 +54,7 @@ export default function ValidationStatus() {
           <ShieldCheck size={18} className="text-primary-400" />
           <span>Validation status</span>
         </h2>
-        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-800 text-surface-300 border border-surface-700">
+        <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface-800 text-surface-300 border border-surface-700">
           Independent Subject-Level
         </span>
       </div>
@@ -66,7 +66,7 @@ export default function ValidationStatus() {
           {/* Card 1: Internal Evaluation */}
           {metrics && (
             <div className="space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-surface-300">
+              <h3 className="text-xs font-bold  text-surface-300">
                 Internal repeated subject-level evaluation, full feature set
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -92,7 +92,7 @@ export default function ValidationStatus() {
           <div className="p-4 rounded-xl bg-surface-900/90 border border-surface-700/70 space-y-2">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-surface-200">External validation: AlzBiom cohort</h4>
-              <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                 No detectable transfer
               </span>
             </div>

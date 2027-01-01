@@ -114,7 +114,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
         {/* Navigation Category Label */}
         <div className="px-4 pt-4 pb-1">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-surface-400">
+          <p className="text-xs font-bold  text-surface-400">
             Research Workspace
           </p>
         </div>
@@ -148,7 +148,7 @@ export default function Sidebar({ isOpen, onClose }) {
                   />
                   <div className="flex-1 min-w-0">
                     <div className="truncate leading-tight">{label}</div>
-                    <div className="text-[10px] text-surface-500 truncate font-normal leading-tight mt-0.5">
+                    <div className="text-xs text-surface-500 truncate font-normal leading-tight mt-0.5">
                       {description}
                     </div>
                   </div>

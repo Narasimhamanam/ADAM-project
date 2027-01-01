@@ -21,7 +21,7 @@ export default function NestedComparison() {
 
       <div className="overflow-x-auto rounded-lg border border-surface-700/60">
         <table className="w-full text-xs text-left">
-          <thead className="bg-surface-850/80 text-surface-300 font-semibold uppercase tracking-wider border-b border-surface-700/60">
+          <thead className="bg-surface-850/80 text-surface-300 font-semibold  border-b border-surface-700/60">
             <tr>
               <th scope="col" className="p-3">Model</th>
               <th scope="col" className="p-3">Metric</th>
@@ -41,7 +41,7 @@ export default function NestedComparison() {
                       <span>{name}</span>
                       {isTrainingPrevConstant && (
                         <span
-                          className="cursor-help text-[10px] text-amber-400 border border-amber-500/30 px-1 rounded"
+                          className="cursor-help text-xs text-amber-400 border border-amber-500/30 px-1 rounded"
                           title="Training-prevalence baseline: calibration slope/intercept are not meaningful for constant predictor; AUROC varies from 0.5 solely due to cross-validation fold-prevalence fluctuations."
                         >
                           *
@@ -67,7 +67,7 @@ export default function NestedComparison() {
         </table>
       </div>
 
-      <div className="text-[11px] text-surface-400 space-y-1 bg-surface-900/60 p-3 rounded-lg border border-surface-700/50">
+      <div className="text-xs text-surface-400 space-y-1 bg-surface-900/60 p-3 rounded-lg border border-surface-700/50">
         <p><strong>* Footnote on baseline:</strong> For the training-prevalence baseline, calibration slope and intercept are mathematically not meaningful for a constant predictor, and AUROC differs from 0.5 only because fold-level prevalence changes across splits.</p>
         <p><strong>ADAM agent workflow:</strong> {run['ADAM agent workflow']}</p>
         <p><strong>Intervals:</strong> {run.interval}.</p>

@@ -1,11 +1,9 @@
 import React from 'react';
 import { NavLink } from 'react-router';
-import { Brain, Menu, Sun, Moon, Settings } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
+import { Brain, Menu, Settings } from 'lucide-react';
+import ThemePicker from '../ui/ThemePicker';
 
 export default function Header({ onMenuToggle }) {
-  const { theme, toggleTheme } = useTheme();
-
   return (
     <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-surface-700/70 bg-surface-900/90 backdrop-blur-md px-3 sm:px-4 lg:px-6 transition-colors duration-200 shadow-sm no-print print:hidden">
       {/* Left: Logo + Mobile Toggle */}
@@ -40,25 +38,7 @@ export default function Header({ onMenuToggle }) {
 
       {/* Right: Telemetry status, Theme toggle & Settings */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* Theme Toggle Button */}
-        <button
-          onClick={toggleTheme}
-          className="flex items-center gap-1 px-2 py-1.5 rounded-lg border border-surface-700/70 bg-surface-800/80 hover:bg-surface-700 text-surface-200 hover:text-surface-50 text-xs font-semibold transition-all duration-150 shadow-sm active:scale-95 shrink-0"
-          title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
-          aria-label="Toggle theme"
-        >
-          {theme === 'light' ? (
-            <>
-              <Moon size={14} className="text-primary-600" />
-              <span className="hidden sm:inline font-medium">Dark</span>
-            </>
-          ) : (
-            <>
-              <Sun size={14} className="text-amber-400" />
-              <span className="hidden sm:inline font-medium">Light</span>
-            </>
-          )}
-        </button>
+        <ThemePicker/>
 
         {/* Compact Settings Link */}
         <NavLink

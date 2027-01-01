@@ -30,7 +30,7 @@ function Table({ head, rows }) {
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="text-left text-surface-400 text-xs uppercase tracking-wide">
+        <tr className="text-left text-surface-400 text-xs ">
           {head.map((h) => <th key={h} className="py-2 pr-4 font-medium">{h}</th>)}
         </tr>
       </thead>

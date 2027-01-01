@@ -234,12 +234,12 @@ export default function LongitudinalTrajectory() {
               <Activity size={22} />
             </span>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-3">
+              <h1 className="text-2xl font-bold tracking-tight text-ink flex items-center gap-3">
                 Longitudinal Research History
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-surface-800 border border-surface-700 text-surface-300 font-mono font-normal">
                   Observed records
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono font-bold">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono font-bold">
                   RESEARCH_ONLY
                 </span>
               </h1>
@@ -269,7 +269,7 @@ export default function LongitudinalTrajectory() {
       <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-4 flex items-start gap-3">
         <AlertTriangle size={18} className="text-amber-400 shrink-0 mt-0.5" />
         <div className="text-xs space-y-1">
-          <span className="font-semibold text-amber-300 uppercase tracking-wider text-[11px]">
+          <span className="font-semibold text-amber-300  text-xs">
             Research-Only Analysis Notice
           </span>
           <p className="text-surface-300 leading-relaxed">
@@ -284,7 +284,7 @@ export default function LongitudinalTrajectory() {
       <div className="p-4 rounded-xl border border-surface-800 bg-surface-900/60 backdrop-blur-sm space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-surface-400 font-mono">
+            <span className="text-xs font-semibold  text-surface-400 font-mono">
               Select Subject:
             </span>
             <div className="relative">
@@ -293,7 +293,7 @@ export default function LongitudinalTrajectory() {
                 onChange={(e) => setSelectedSubjectId(e.target.value)}
                 disabled={subjectsLoading}
                 aria-label="Select Subject ID"
-                className="bg-surface-800 border border-surface-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-purple-500 pr-8 cursor-pointer"
+                className="bg-surface-800 border border-surface-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-ink focus:outline-none focus:border-purple-500 pr-8 cursor-pointer"
               >
                 {!subjects.length && <option value="">No subjects available</option>}
                 {subjects.map((s) => (
@@ -307,7 +307,7 @@ export default function LongitudinalTrajectory() {
 
           {/* Quick Switch Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-            <span className="text-[11px] text-surface-400 font-mono mr-1">Top Cohorts:</span>
+            <span className="text-xs text-surface-400 font-mono mr-1">Top Cohorts:</span>
             {QUICK_SUBJECTS.filter(sid => subjects.some(subject => subject.subject_id === sid)).map((sid) => (
               <button
                 key={sid}
@@ -388,7 +388,7 @@ export default function LongitudinalTrajectory() {
               icon={TrendingUp}
             />
             <div className="p-4 rounded-xl border border-surface-800 bg-surface-900/60 flex flex-col justify-between">
-              <span className="text-[11px] font-mono text-surface-400 uppercase tracking-wider">
+              <span className="text-xs font-mono text-surface-400 ">
                 Trajectory Direction
               </span>
               <div className="my-1">
@@ -408,7 +408,7 @@ export default function LongitudinalTrajectory() {
                   )
                 })()}
               </div>
-              <span className="text-[10px] text-surface-400 truncate">
+              <span className="text-xs text-surface-400 truncate">
                 {trajectory.monthly_slope_percentage_points !== null
                   ? `${trajectory.monthly_slope_percentage_points > 0 ? '+' : ''}${trajectory.monthly_slope_percentage_points.toFixed(2)} pp/30d`
                   : 'Slope: N/A'}
@@ -420,7 +420,7 @@ export default function LongitudinalTrajectory() {
           <div className="p-4 rounded-xl border border-surface-800 bg-surface-900/40 flex items-start gap-3">
             <Info size={18} className="text-purple-400 shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
-              <span className="font-semibold text-purple-300 font-mono text-[11px] uppercase tracking-wider">
+              <span className="font-semibold text-purple-300 font-mono text-xs ">
                 Research Scientific Interpretation
               </span>
               <p className="text-surface-200 text-sm leading-relaxed">
@@ -433,7 +433,7 @@ export default function LongitudinalTrajectory() {
           <div className="rounded-xl border border-surface-800 bg-surface-900/70 p-5 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-surface-800 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <h3 className="text-sm font-bold text-ink flex items-center gap-2">
                   <BarChart2 size={16} className="text-purple-400" />
                   Multi-Signal Longitudinal Trajectory Curve
                 </h3>
@@ -458,7 +458,7 @@ export default function LongitudinalTrajectory() {
                       'px-3 py-1 text-xs font-semibold rounded-md transition whitespace-nowrap',
                       activeSignalTab === tab.id
                         ? 'bg-purple-600 text-white shadow-sm'
-                        : 'text-surface-300 hover:text-white hover:bg-surface-700/50'
+                        : 'text-surface-300 hover:text-ink hover:bg-surface-700/50'
                     )}
                   >
                     {tab.label}
@@ -487,7 +487,7 @@ export default function LongitudinalTrajectory() {
                       x="10"
                       y={215 - v * 180}
                       fill="currentColor"
-                      className="text-[10px] font-mono fill-surface-400"
+                      className="text-xs font-mono fill-surface-400"
                     >
                       {activeSignalTab === 'probability'
                         ? `${(v * 100).toFixed(0)}%`
@@ -524,10 +524,10 @@ export default function LongitudinalTrajectory() {
                           fill="none"
                           stroke={
                             activeSignalTab === 'probability'
-                              ? '#A855F7'
+                              ? 'rgb(var(--brand))'
                               : activeSignalTab === 'diversity'
-                              ? '#06B6D4'
-                              : '#F59E0B'
+                              ? 'rgb(var(--control))'
+                              : 'rgb(var(--unsure))'
                           }
                           strokeWidth="2.5"
                           strokeLinecap="round"
@@ -543,7 +543,7 @@ export default function LongitudinalTrajectory() {
                           y1={getY(obs[0])}
                           x2="760"
                           y2={getY(obs[0])}
-                          stroke="#A855F7"
+                          stroke="rgb(var(--brand))"
                           strokeWidth="1"
                           strokeDasharray="2 4"
                           opacity="0.4"
@@ -567,8 +567,8 @@ export default function LongitudinalTrajectory() {
                               cx={cx}
                               cy={cy}
                               r={isSelected ? '7' : '5'}
-                              fill={isSelected ? '#EC4899' : '#A855F7'}
-                              stroke="#0F172A"
+                              fill={isSelected ? 'rgb(var(--case))' : 'rgb(var(--brand))'}
+                              stroke="rgb(var(--surface))"
                               strokeWidth="2"
                               className="transition-all hover:scale-125"
                             />
@@ -579,7 +579,7 @@ export default function LongitudinalTrajectory() {
                               textAnchor="middle"
                               fill="currentColor"
                               className={clsx(
-                                'text-[10px] font-mono transition',
+                                'text-xs font-mono transition',
                                 isSelected ? 'fill-pink-400 font-bold' : 'fill-surface-400'
                               )}
                             >
@@ -592,7 +592,7 @@ export default function LongitudinalTrajectory() {
                               textAnchor="middle"
                               fill="currentColor"
                               className={clsx(
-                                'text-[10px] font-mono transition',
+                                'text-xs font-mono transition',
                                 isSelected ? 'fill-pink-300 font-bold' : 'fill-surface-300'
                               )}
                             >
@@ -610,7 +610,7 @@ export default function LongitudinalTrajectory() {
                 })()}
               </svg>
 
-              <div className="flex items-center justify-between text-[11px] text-surface-400 font-mono pt-1">
+              <div className="flex items-center justify-between text-xs text-surface-400 font-mono pt-1">
                 <span>Start: Day {trajectory.baseline_day}</span>
                 <span>Active Observation: Day {currentObs ? currentObs.study_day : 0} ({currentObs ? currentObs.sample_id : ''})</span>
                 <span>Max Observed: Day {trajectory.latest_day}</span>
@@ -621,11 +621,11 @@ export default function LongitudinalTrajectory() {
             <div className="p-4 rounded-xl border border-surface-800 bg-surface-900/40 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <span className="text-xs font-semibold text-white flex items-center gap-1.5 font-mono">
+                  <span className="text-xs font-semibold text-ink flex items-center gap-1.5 font-mono">
                     <Sliders size={14} className="text-purple-400" />
                     Trajectory Horizon Exploration (Observed Follow-Up Window)
                   </span>
-                  <p className="text-[11px] text-surface-400">
+                  <p className="text-xs text-surface-400">
                     Filter trajectory up to a specific study day. Extrapolation beyond observed dates is strictly prohibited.
                   </p>
                 </div>
@@ -640,7 +640,7 @@ export default function LongitudinalTrajectory() {
                     onChange={(e) => setCustomHorizonInput(e.target.value)}
                     aria-label="Cutoff Day"
                     placeholder={`Max: ${trajectory.max_observed_day}`}
-                    className="w-24 bg-surface-800 border border-surface-700 rounded-lg px-2.5 py-1 text-xs text-white font-mono focus:outline-none focus:border-purple-500"
+                    className="w-24 bg-surface-800 border border-surface-700 rounded-lg px-2.5 py-1 text-xs text-ink font-mono focus:outline-none focus:border-purple-500"
                   />
                   <button
                     onClick={() => {
@@ -689,7 +689,7 @@ export default function LongitudinalTrajectory() {
                     Day {currentObs.study_day}
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold text-white">
+                    <h3 className="text-sm font-bold text-ink">
                       Observation Detail: Sample <span className="font-mono text-purple-400">{currentObs.sample_id}</span>
                     </h3>
                     <p className="text-xs text-surface-400">
@@ -713,26 +713,26 @@ export default function LongitudinalTrajectory() {
               {/* Observation Metrics Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
                 <div className="p-3 rounded-lg bg-surface-800/60 border border-surface-700/60">
-                  <span className="text-surface-400 block text-[10px] uppercase">Shannon Alpha Diversity</span>
-                  <span className="text-white text-sm font-bold">{currentObs.diversity_metrics.shannon_index}</span>
-                  <span className="text-surface-400 block text-[10px]">Simpson: {currentObs.diversity_metrics.simpson_index}</span>
+                  <span className="text-surface-400 block text-xs uppercase">Shannon Alpha Diversity</span>
+                  <span className="text-ink text-sm font-bold">{currentObs.diversity_metrics.shannon_index}</span>
+                  <span className="text-surface-400 block text-xs">Simpson: {currentObs.diversity_metrics.simpson_index}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface-800/60 border border-surface-700/60">
-                  <span className="text-surface-400 block text-[10px] uppercase">Bray-Curtis to Baseline</span>
-                  <span className="text-white text-sm font-bold">{currentObs.diversity_metrics.bray_curtis_to_baseline}</span>
-                  <span className="text-surface-400 block text-[10px]">Berger-Parker: {currentObs.diversity_metrics.berger_parker_dominance}</span>
+                  <span className="text-surface-400 block text-xs uppercase">Bray-Curtis to Baseline</span>
+                  <span className="text-ink text-sm font-bold">{currentObs.diversity_metrics.bray_curtis_to_baseline}</span>
+                  <span className="text-surface-400 block text-xs">Berger-Parker: {currentObs.diversity_metrics.berger_parker_dominance}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface-800/60 border border-surface-700/60">
-                  <span className="text-surface-400 block text-[10px] uppercase">Clinical Frailty Scale (CFS)</span>
-                  <span className="text-white text-sm font-bold">{trajectory.history?.observations[selectedVisitIndex]?.clinical_values.clinical_frailty_scale ?? 'Not recorded'}</span>
-                  <span className="text-surface-400 block text-[10px]">Malnutrition Score: {trajectory.history?.observations[selectedVisitIndex]?.clinical_values.malnutrition_indicator_sco ?? 'Not recorded'}</span>
+                  <span className="text-surface-400 block text-xs uppercase">Clinical Frailty Scale (CFS)</span>
+                  <span className="text-ink text-sm font-bold">{trajectory.history?.observations[selectedVisitIndex]?.clinical_values.clinical_frailty_scale ?? 'Not recorded'}</span>
+                  <span className="text-surface-400 block text-xs">Malnutrition Score: {trajectory.history?.observations[selectedVisitIndex]?.clinical_values.malnutrition_indicator_sco ?? 'Not recorded'}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface-800/60 border border-surface-700/60">
-                  <span className="text-surface-400 block text-[10px] uppercase">AD Classification State</span>
+                  <span className="text-surface-400 block text-xs uppercase">AD Classification State</span>
                   <span className={clsx('text-sm font-bold', currentObs.ad_prediction === 1 ? 'text-rose-400' : 'text-emerald-400')}>
                     {currentObs.ad_prediction === 1 ? 'AD-like model output' : 'Control-like model output'}
                   </span>
-                  <span className="text-surface-400 block text-[10px]">Prob: {(currentObs.ad_probability * 100).toFixed(1)}%</span>
+                  <span className="text-surface-400 block text-xs">Prob: {(currentObs.ad_probability * 100).toFixed(1)}%</span>
                 </div>
               </div>
 
@@ -756,15 +756,15 @@ export default function LongitudinalTrajectory() {
                               feat.shap_value > 0 ? 'bg-rose-400' : 'bg-teal-400'
                             )}
                           />
-                          <span className="truncate text-white" title={feat.feature}>
+                          <span className="truncate text-ink" title={feat.feature}>
                             {feat.feature}
                           </span>
                         </div>
                         <div className="flex items-center gap-3 shrink-0 ml-2">
-                          <span className="text-surface-400 text-[11px]">val: {feat.feature_value.toFixed(2)}</span>
+                          <span className="text-surface-400 text-xs">val: {feat.feature_value.toFixed(2)}</span>
                           <span
                             className={clsx(
-                              'font-bold text-[11px]',
+                              'font-bold text-xs',
                               feat.shap_value > 0 ? 'text-rose-400' : 'text-teal-400'
                             )}
                           >
@@ -792,7 +792,7 @@ export default function LongitudinalTrajectory() {
                       <BookOpen size={14} />
                       Related literature (not individual evidence)
                     </span>
-                    <span className="text-[10px] text-surface-400 truncate max-w-xs" title={`SHA-256: ${literatureData.prompt_hash}`}>
+                    <span className="text-xs text-surface-400 truncate max-w-xs" title={`SHA-256: ${literatureData.prompt_hash}`}>
                       Hash: {literatureData.prompt_hash.slice(0, 12)}...
                     </span>
                   </div>
@@ -808,15 +808,15 @@ export default function LongitudinalTrajectory() {
                         className="p-3 rounded-lg bg-surface-900/80 border border-surface-800 text-xs space-y-1"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-white hover:text-purple-300 transition">
+                          <span className="font-bold text-ink hover:text-purple-300 transition">
                             {art.title}
                           </span>
                           {/^[0-9]+$/.test(art.pmid ?? '') && <a className="text-purple-300 underline shrink-0" href={`https://pubmed.ncbi.nlm.nih.gov/${art.pmid}/`} target="_blank" rel="noreferrer">PubMed {art.pmid}</a>}
                         </div>
-                        <p className="text-[11px] text-surface-400 font-mono">
+                        <p className="text-xs text-surface-400 font-mono">
                           {art.authors} • {art.journal} ({art.year})
                         </p>
-                        <p className="text-surface-300 text-[11px] line-clamp-2 leading-relaxed">
+                        <p className="text-surface-300 text-xs line-clamp-2 leading-relaxed">
                           {art.claim || art.snippet || art.abstract}
                         </p>
                       </div>
@@ -830,7 +830,7 @@ export default function LongitudinalTrajectory() {
           {/* ── EXTENSIBLE RISK MODEL ARCHITECTURE (SECTION 12 & 21) ──────── */}
           {capabilities && (
             <div className="rounded-xl border border-surface-800 bg-surface-900/60 p-5 space-y-3">
-              <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
+              <h3 className="text-xs font-bold text-ink  font-mono flex items-center gap-2">
                 <Layers size={14} className="text-purple-400" />
                 Extensible Risk Model Architecture & Time-to-Event Governance
               </h3>
@@ -839,10 +839,10 @@ export default function LongitudinalTrajectory() {
                 {/* 1. Classification */}
                 <div className="p-3 rounded-lg bg-surface-800/40 border border-surface-700/60 space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">Cross-Sectional Model</span>
+                    <span className="text-xs font-bold text-ink">Cross-Sectional Model</span>
                     <StatusBadge status="ACTIVE" size="xs" />
                   </div>
-                  <p className="text-[11px] text-surface-400">
+                  <p className="text-xs text-surface-400">
                     ADAM-1 XGBoost Biomarker Classifier trained on 1044 metagenomic & clinical features with subject-level splitting.
                   </p>
                 </div>
@@ -850,10 +850,10 @@ export default function LongitudinalTrajectory() {
                 {/* 2. Longitudinal */}
                 <div className="p-3 rounded-lg bg-surface-800/40 border border-surface-700/60 space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">Longitudinal Trajectory</span>
+                    <span className="text-xs font-bold text-ink">Longitudinal Trajectory</span>
                     <StatusBadge status="ACTIVE" size="xs" />
                   </div>
-                  <p className="text-[11px] text-surface-400">
+                  <p className="text-xs text-surface-400">
                     Empirical trajectory tracking model-estimated AD probability across observed follow-up days.
                   </p>
                 </div>
@@ -861,12 +861,12 @@ export default function LongitudinalTrajectory() {
                 {/* 3. Time-to-event */}
                 <div className="p-3 rounded-lg bg-surface-800/40 border border-surface-700/60 space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">Time-to-Event Model</span>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                    <span className="text-xs font-bold text-ink">Time-to-Event Model</span>
+                    <span className="px-1.5 py-0.5 rounded text-xs font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
                       NOT AVAILABLE
                     </span>
                   </div>
-                  <p className="text-[11px] text-surface-400">
+                  <p className="text-xs text-surface-400">
                     {capabilities.future_time_to_event_model.reason}
                   </p>
                 </div>
@@ -882,7 +882,7 @@ export default function LongitudinalTrajectory() {
           <div className="bg-surface-900 border border-surface-800 rounded-2xl w-full max-w-4xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-surface-800 pb-3">
               <div>
-                <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <h3 className="text-base font-bold text-ink flex items-center gap-2">
                   <GitCompare size={18} className="text-purple-400" />
                   Side-by-Side Subject Trajectory Comparison
                 </h3>
@@ -892,7 +892,7 @@ export default function LongitudinalTrajectory() {
               </div>
               <button
                 onClick={() => setCompareModalOpen(false)}
-                className="text-surface-400 hover:text-white p-1 rounded-lg"
+                className="text-surface-400 hover:text-ink p-1 rounded-lg"
               >
                 ✕
               </button>
@@ -910,7 +910,7 @@ export default function LongitudinalTrajectory() {
                     updated[idx] = e.target.value
                     setCompareSubjectIds(updated)
                   }}
-                  className="bg-surface-800 border border-surface-700 rounded-lg px-3 py-1 text-xs text-white font-mono"
+                  className="bg-surface-800 border border-surface-700 rounded-lg px-3 py-1 text-xs text-ink font-mono"
                 >
                   {subjects.map((s) => (
                     <option key={s.subject_id} value={s.subject_id}>
@@ -948,7 +948,7 @@ export default function LongitudinalTrajectory() {
                   <tbody className="divide-y divide-surface-800 text-surface-200">
                     {comparisonResults.map((c, i) => (
                       <tr key={i} className="hover:bg-surface-800/40">
-                        <td className="p-3 font-bold text-white">{c.subject_id}</td>
+                        <td className="p-3 font-bold text-ink">{c.subject_id}</td>
                         <td className="p-3">{c.diagnosis_status}</td>
                         <td className="p-3">{c.observation_count}</td>
                         <td className="p-3">{c.follow_up_days}d</td>
@@ -958,7 +958,7 @@ export default function LongitudinalTrajectory() {
                           {c.probability_change_percentage_points > 0 ? '+' : ''}{c.probability_change_percentage_points.toFixed(1)} pp
                         </td>
                         <td className="p-3">
-                          <span className="px-2 py-0.5 rounded bg-surface-800 text-[10px] border border-surface-700">
+                          <span className="px-2 py-0.5 rounded bg-surface-800 text-xs border border-surface-700">
                             {c.trajectory_direction}
                           </span>
                         </td>
@@ -997,7 +997,7 @@ function ObservedHistory({ history, observations, selectedVisitIndex, comparison
   return (
     <section aria-label="Observed visit history" className="rounded-xl border border-surface-800 bg-surface-900/60 p-5 space-y-4">
       <div>
-        <h2 className="font-bold text-white">Observed visit history</h2>
+        <h2 className="font-bold text-ink">Observed visit history</h2>
         <p className="text-xs text-surface-400">Source: recorded ADAM research cohort samples. A gap means no sample is shown, not that health stayed unchanged.</p>
       </div>
       <p className="text-sm text-surface-300">

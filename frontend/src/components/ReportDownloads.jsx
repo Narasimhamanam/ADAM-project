@@ -84,7 +84,7 @@ export default function ReportDownloads({ record }) {
         </div>
       )}
 
-      <p className="text-[11px] text-surface-400 leading-tight">
+      <p className="text-xs text-surface-400 leading-tight">
         Research use only. Cohort identifiers and records are de-identified or synthetic.
       </p>
     </div>

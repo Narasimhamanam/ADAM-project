@@ -271,13 +271,13 @@ export default function Analyze() {
         {/* Quick Sample Chips & Search Filter */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-surface-700/50">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] text-surface-400 font-medium">Quick Select:</span>
+            <span className="text-xs text-surface-400 font-medium">Quick Select:</span>
             {filteredSamples.slice(0, 6).map((sample) => sample.sample_id).map((sid) => (
               <button
                 disabled={running}
                 key={sid}
                 onClick={() => setSelectedSampleId(sid)}
-                className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
+                className={`px-2 py-0.5 rounded text-xs font-mono transition-colors ${
                   selectedSampleId === sid
                     ? 'bg-accent-500 text-white font-bold'
                     : 'bg-surface-800 text-surface-300 hover:bg-surface-700 hover:text-surface-100'
@@ -390,7 +390,7 @@ export default function Analyze() {
       {/* ── B. Analysis Progress (5 Sequence Stages) ── */}
       {running && (
         <div className="card p-5 space-y-3">
-          <h3 className="text-xs font-bold text-surface-400 uppercase tracking-wider flex items-center gap-2">
+          <h3 className="text-xs font-bold text-surface-400  flex items-center gap-2">
             <RotateCw size={13} className="animate-spin text-accent-400" />
             <span>Workflow Execution in Progress</span>
           </h3>
@@ -408,11 +408,11 @@ export default function Analyze() {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-[11px] font-mono">Stage {s.step}</span>
+                    <span className="font-bold text-xs font-mono">Stage {s.step}</span>
                     {isCurrent && <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent-400 animate-ping" />}
                   </div>
                   <div className="font-semibold text-surface-100">{s.label}</div>
-                  <p className="text-[10px] text-surface-400 mt-1 line-clamp-2">{s.desc}</p>
+                  <p className="text-xs text-surface-400 mt-1 line-clamp-2">{s.desc}</p>
                 </div>
               )
             })}
@@ -430,7 +430,7 @@ export default function Analyze() {
           <div className="card p-5 space-y-4 border-l-4 border-l-accent-500">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-surface-700/60">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-surface-400">Primary Inference Result</span>
+                <span className="text-xs font-bold  text-surface-400">Primary Inference Result</span>
                 <span className="text-xs px-2 py-0.5 rounded-md bg-surface-800 text-surface-300 font-mono">
                   {analysisResult.model}
                 </span>
@@ -438,7 +438,7 @@ export default function Analyze() {
                   Sample {analysisResult.sample_id}
                 </span>
               </div>
-              <span className="text-[11px] text-surface-400 font-mono">
+              <span className="text-xs text-surface-400 font-mono">
                 {new Date(analysisResult.timestamp).toLocaleTimeString()}
               </span>
             </div>
@@ -490,8 +490,8 @@ export default function Analyze() {
               {/* Ground-Truth Evaluation Benchmark Label */}
               <div className="p-3 rounded-lg bg-surface-900 border border-surface-700/60 space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-surface-400 uppercase tracking-wider">Ground Truth Status</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-800 text-sky-400 font-mono font-semibold">
+                  <span className="text-xs font-bold text-surface-400 ">Ground Truth Status</span>
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-surface-800 text-sky-400 font-mono font-semibold">
                     Research Evaluation Only
                   </span>
                 </div>
@@ -501,7 +501,7 @@ export default function Analyze() {
                     {analysisResult.ground_truth === 1 ? 'Alzheimer’s Disease (1)' : 'Control (0)'}
                   </span>
                 </div>
-                <div className="text-[10px] text-surface-400">
+                <div className="text-xs text-surface-400">
                   {analysisResult.predicted_label === analysisResult.ground_truth ? (
                     <span className="text-emerald-400 font-semibold flex items-center gap-1">
                       <CheckCircle2 size={11} /> Matches recorded cohort label
@@ -516,7 +516,7 @@ export default function Analyze() {
             </div>
 
             {/* Scientific Notice */}
-            <div className="p-2.5 rounded-lg bg-surface-900/60 border border-surface-700/40 text-[11px] text-surface-400 flex items-center gap-2">
+            <div className="p-2.5 rounded-lg bg-surface-900/60 border border-surface-700/40 text-xs text-surface-400 flex items-center gap-2">
               <Info size={14} className="text-accent-400 shrink-0" />
               <span>
                 <strong>Research Notice:</strong> This prediction represents machine learning evaluation on stool metagenomics and host covariates. It is not an FDA-cleared diagnostic test or clinical diagnosis.
@@ -529,11 +529,11 @@ export default function Analyze() {
             {/* Left: SHAP Attributions */}
             <div className="card p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-surface-50 uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-xs font-bold text-surface-50  flex items-center gap-2">
                   <Zap size={14} className="text-amber-400" />
                   <span>Key Biomarker Attributions (SHAP)</span>
                 </h3>
-                <span className="text-[10px] text-surface-400">Top positive/negative drivers</span>
+                <span className="text-xs text-surface-400">Top positive/negative drivers</span>
               </div>
 
               {analysisResult.shap_values && analysisResult.shap_values.length > 0 ? (
@@ -552,16 +552,16 @@ export default function Analyze() {
             {/* Right: Literature Citations & Multi-Agent Consensus */}
             <div className="card p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-surface-50 uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-xs font-bold text-surface-50  flex items-center gap-2">
                   <BookOpen size={14} className="text-primary-400" />
                   <span>Supporting Literature &amp; RAG Evidence</span>
                 </h3>
-                <span className="text-[10px] text-surface-400">PubMed vector store</span>
+                <span className="text-xs text-surface-400">PubMed vector store</span>
               </div>
 
               {analysisResult.summary_text && (
                 <div className="p-3 rounded-lg bg-surface-900 border border-surface-700/60 text-xs text-surface-200 leading-relaxed">
-                  <p className="font-bold text-[11px] text-accent-400 uppercase tracking-wider mb-1">
+                  <p className="font-bold text-xs text-accent-400  mb-1">
                     Multi-Agent Clinical Synthesis:
                   </p>
                   <p className="whitespace-pre-line">{analysisResult.summary_text}</p>
@@ -582,14 +582,14 @@ export default function Analyze() {
                             href={art.doi ? `https://doi.org/${art.doi}` : `https://pubmed.ncbi.nlm.nih.gov/${art.pmid}/`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-accent-400 hover:underline shrink-0 flex items-center gap-1 text-[10px]"
+                            className="text-accent-400 hover:underline shrink-0 flex items-center gap-1 text-xs"
                           >
                             <span>Source</span>
                             <ExternalLink size={10} />
                           </a>
                         )}
                       </div>
-                      <p className="text-[11px] text-surface-400 line-clamp-2">
+                      <p className="text-xs text-surface-400 line-clamp-2">
                         {art.abstract || art.snippet || art.excerpt}
                       </p>
                     </div>
@@ -615,7 +615,7 @@ export default function Analyze() {
 
             {detailsExpanded && (
               <div className="mt-3 pt-3 border-t border-surface-700/60 space-y-3 text-xs">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-surface-400 font-mono text-[11px]">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-surface-400 font-mono text-xs">
                   <div>
                     <span className="block text-surface-500">Sample ID:</span>
                     <span className="text-surface-200">{analysisResult.sample_id}</span>
@@ -635,8 +635,8 @@ export default function Analyze() {
                 </div>
 
                 <div>
-                  <span className="block text-[11px] font-bold text-surface-400 mb-1">Raw API Payload Response:</span>
-                  <pre className="p-3 rounded-lg bg-surface-950 border border-surface-800 text-[10px] text-surface-300 font-mono overflow-x-auto max-h-48">
+                  <span className="block text-xs font-bold text-surface-400 mb-1">Raw API Payload Response:</span>
+                  <pre className="p-3 rounded-lg bg-surface-950 border border-surface-800 text-xs text-surface-300 font-mono overflow-x-auto max-h-48">
                     {JSON.stringify(analysisResult.raw_data, null, 2)}
                   </pre>
                 </div>
