@@ -42,7 +42,7 @@ router = APIRouter(prefix="/trajectory", tags=["longitudinal-trajectory"])
     summary="List all subjects with longitudinal summary metadata",
     description="Returns all 102 subjects grouped by real subject ID (study_id), with observation counts, filtering, and optional pagination.",
 )
-async def list_subjects(
+def list_subjects(
     page: Optional[int] = Query(None, ge=1, description="Page number (1-indexed)"),
     page_size: Optional[int] = Query(None, ge=1, le=200, description="Items per page"),
     diagnosis: Optional[str] = Query(None, description="Filter: 'ad', 'control', or 'all'"),
@@ -114,7 +114,7 @@ async def list_subjects(
     summary="Get longitudinal AD risk trajectory for a specific subject",
     description="Builds patient timeline grouped by real subject identifier with chronological ordering, probability change, slope, and SHAP factors.",
 )
-async def get_subject_trajectory(
+def get_subject_trajectory(
     subject_id: str,
     include_shap: bool = Query(True, description="Compute local SHAP explanations per observation"),
     max_horizon_day: Optional[int] = Query(None, description="Optional time horizon filter (day)"),
@@ -153,7 +153,7 @@ async def get_subject_trajectory(
     summary="Retrieve evidence-grounded literature for a trajectory observation",
     description="Queries indexed PubMed corpus using top biomarkers and diversity changes from the specified longitudinal observation.",
 )
-async def get_observation_literature(
+def get_observation_literature(
     subject_id: str,
     sample_id: str,
 ) -> ObservationLiteratureResponse:
@@ -205,7 +205,7 @@ async def get_observation_literature(
     summary="Compare longitudinal risk trajectories across multiple subjects",
     description="Side-by-side comparison of baseline vs latest model probability, slope, and direction.",
 )
-async def compare_trajectories(payload: TrajectoryCompareRequest) -> TrajectoryCompareResponse:
+def compare_trajectories(payload: TrajectoryCompareRequest) -> TrajectoryCompareResponse:
     svc = get_trajectory_service()
     try:
         comps = svc.compare_subjects(payload.subject_ids)
@@ -225,7 +225,7 @@ async def compare_trajectories(payload: TrajectoryCompareRequest) -> TrajectoryC
     summary="Cohort-level longitudinal coverage and stability evaluation",
     description="Calculates coverage of repeated subjects, median follow-up span, and confirms zero subject leakage.",
 )
-async def evaluate_cohort() -> CohortTrajectoryEvaluationResponse:
+def evaluate_cohort() -> CohortTrajectoryEvaluationResponse:
     svc = get_trajectory_service()
     try:
         eval_metrics = svc.evaluate_cohort_trajectories()
@@ -241,7 +241,7 @@ async def evaluate_cohort() -> CohortTrajectoryEvaluationResponse:
     summary="Risk model architecture and time-to-event capability status",
     description="Provides clean architectural separation of cross-sectional classification, longitudinal trajectory, and future time-to-event status.",
 )
-async def get_model_capabilities() -> RiskModelCapabilitiesResponse:
+def get_model_capabilities() -> RiskModelCapabilitiesResponse:
     caps = RiskModelArchitecture.get_capabilities()
     return RiskModelCapabilitiesResponse(**caps)
 
@@ -255,12 +255,12 @@ subjects_router = APIRouter(prefix="/subjects", tags=["subjects"])
     response_model=SubjectTrajectoryResponse,
     summary="Get longitudinal risk trajectory for subject (Section 17 alias)",
 )
-async def get_subject_trajectory_alias(
+def get_subject_trajectory_alias(
     subject_id: str,
     include_shap: bool = Query(True),
     max_horizon_day: Optional[int] = Query(None),
 ) -> SubjectTrajectoryResponse:
-    return await get_subject_trajectory(subject_id, include_shap, max_horizon_day)
+    return get_subject_trajectory(subject_id, include_shap, max_horizon_day)
 
 
 @subjects_router.get(
@@ -268,10 +268,10 @@ async def get_subject_trajectory_alias(
     response_model=SubjectTrajectoryResponse,
     summary="Get chronological observation timeline for subject (Section 17 alias)",
 )
-async def get_subject_timeline_alias(
+def get_subject_timeline_alias(
     subject_id: str,
     include_shap: bool = Query(True),
     max_horizon_day: Optional[int] = Query(None),
 ) -> SubjectTrajectoryResponse:
-    return await get_subject_trajectory(subject_id, include_shap, max_horizon_day)
+    return get_subject_trajectory(subject_id, include_shap, max_horizon_day)
 

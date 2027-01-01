@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.research.causal_audit import Audit, NOTICE
+from app.research.causal_audit import NOTICE, load_audit
 
 
 class AcademicRoute(APIRoute):
@@ -32,7 +32,7 @@ _lock = Lock()
 
 @lru_cache(maxsize=1)
 def _load():
-    return Audit()
+    return load_audit()
 
 
 def engine():

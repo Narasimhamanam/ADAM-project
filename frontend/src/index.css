@@ -99,8 +99,8 @@
   }
 
   /* Text contrast protection in light mode */
-  html[data-theme="light"] :not(.btn-primary):not([class*="bg-accent-"]):not([class*="bg-primary-"]):not([class*="bg-success-"]):not([class*="bg-danger-"]) > .text-white,
-  html.light :not(.btn-primary):not([class*="bg-accent-"]):not([class*="bg-primary-"]):not([class*="bg-success-"]):not([class*="bg-danger-"]) > .text-white {
+  html[data-theme="light"] :not(.btn-primary):not([class*="bg-accent-"]):not([class*="bg-primary-"]):not([class*="bg-success-"]):not([class*="bg-danger-"]) > .text-white:not([class*="bg-accent-"]):not([class*="bg-primary-"]):not([class*="bg-success-"]):not([class*="bg-danger-"]),
+  html.light :not(.btn-primary):not([class*="bg-accent-"]):not([class*="bg-primary-"]):not([class*="bg-success-"]):not([class*="bg-danger-"]) > .text-white:not([class*="bg-accent-"]):not([class*="bg-primary-"]):not([class*="bg-success-"]):not([class*="bg-danger-"]) {
     color: #1E3A5F !important;
   }
 
@@ -548,6 +548,7 @@ html, body {
 .glass-shell h1{font-size:clamp(18px,2vw,26px);letter-spacing:-.025em}
 .glass-shell main>.space-y-5>.grid>.card{display:block;padding:1.25rem;font-weight:600}
 .glass-shell input:not([type=checkbox]):not([type=range]),.glass-shell textarea,.glass-shell select,.aira-dialog textarea,.aira-dialog select{border:1px solid var(--glass-edge);background:var(--glass-base);color:var(--glass-text);padding:.5rem .65rem;max-width:100%}
+.glass-shell input:is(.pl-8,.pl-9):not([type=checkbox]):not([type=range]){padding-left:2.25rem}
 .glass-button,.chat-options select,.chat-actions button,.dialog-tools button,.chat-history button,.chat-empty button,.composer button,.bubble>button,.assistant-heading button{padding:.45rem .7rem;background:var(--glass-base);color:var(--glass-tint);border:1px solid var(--glass-edge);border-radius:10px}
 .export-actions,.chat-actions,.dialog-tools,.assistant-heading,.composer,.chat-options,.answer-title{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 .export-actions button,.aira-launch{display:inline-flex;align-items:center;gap:.4rem}
@@ -576,6 +577,7 @@ html, body {
 .bubble p,.bubble details,.bubble small,.bubble>button,.chat-empty button{margin-top:.5rem}
 .bubble summary{cursor:pointer;color:var(--glass-tint)}
 .chat-actions{margin-top:.7rem}
+.bubble>button{margin-right:.5rem}
 .chat-actions [aria-pressed=true]{outline:2px solid var(--glass-tint)}
 .composer{flex-wrap:nowrap}.composer textarea{flex:1;min-width:0;resize:none}
 @supports(backdrop-filter:blur(1px)){.glass-shell>aside,.glass-shell header.sticky{background-color:color-mix(in srgb,var(--glass-base) 92%,transparent);backdrop-filter:blur(14px) saturate(115%)}}

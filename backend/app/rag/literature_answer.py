@@ -13,8 +13,9 @@ MAX_SOURCES = 5
 POSITION_WEIGHT = 1.0
 
 
-def rank(passages, groups, weights, kind):
-    """One best sentence per document, strongest first. Weakly matching passages are dropped."""
+def rank(passages, groups, weights, kind, by_author=False):
+    """One best sentence per document, strongest first. Weakly matching passages are dropped,
+    unless the search was already limited to the author that the question names."""
     best = {}
     for position, p in enumerate(passages):
         found = nlp.score_passage(groups, weights, p["meta"]["title"] + " " + p["meta"].get("authors", ""),
@@ -22,17 +23,20 @@ def rank(passages, groups, weights, kind):
         if not found:
             continue
         score, text, offset, direct, coverage = found
-        if (direct < MIN_SENTENCE or coverage <= (0.6 if len(groups) == 2 else MIN_PASSAGE)) and len(groups) > 1:
+        if (direct < MIN_SENTENCE or coverage <= (0.6 if len(groups) == 2 else MIN_PASSAGE)) and len(groups) > 1 and not by_author:
             continue
         score += POSITION_WEIGHT / (1 + position / 5)
         design = (p["meta"].get("study_type") or "") + " " + p["meta"]["title"]
         animal = bool(nlp.ANIMAL.search(p["meta"]["title"] + " " + p["excerpt"]))
         if kind != "definition":
             score += 0.08 * bool(nlp.SYNTHESIS.search(design)) - 0.12 * animal
-        row = dict(p, animal=animal, score=score, claim=text, offset=p["start_char"] + offset)
+        row = dict(p, coverage=coverage, animal=animal, score=score, claim=text, offset=p["start_char"] + offset)
         doc = p["meta"]["source_id"]
         if doc not in best or score > best[doc]["score"]:
             best[doc] = row
+    if by_author and best:
+        top = max(r["coverage"] for r in best.values())
+        best = {doc: r for doc, r in best.items() if r["coverage"] == top}
     return sorted(best.values(), key=lambda r: (-r["score"], r["meta"]["source_id"]))
 
 
@@ -40,8 +44,9 @@ def source(row):
     meta = row["meta"]
     return dict(title=meta["title"], pmid=meta.get("pmid"), doi=meta.get("doi"),
                 year=meta.get("publication_date", "")[:4], authors=meta.get("authors"), journal=meta.get("journal"),
-                study_type="; ".join(filter(None, (meta.get("study_type"),
-                                                   "animal or laboratory work mentioned" if row.get("animal") else None))) or None, sample_size=None, claim=row["claim"],
+                study_type="; ".join(filter(None, (meta.get("study_type"), "animal or laboratory work mentioned"
+                                                   if row.get("animal") else None))) or None,
+                sample_size=None, claim=row["claim"],
                 source_id=meta["source_id"], chunk_id=row["id"], start_char=row["offset"], field=row["field"])
 
 

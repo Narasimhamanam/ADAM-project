@@ -68,7 +68,9 @@ def validate_no_subject_leakage(train_study_ids: List[str], test_study_ids: List
     if overlap:
         raise SubjectLeakageError(f"SUBJECT LEAKAGE DETECTED! Overlapping study_ids: {sorted(list(overlap))}")
 ```
-3. If subject overlap is detected between training and test sets, the pipeline immediately raises `SubjectLeakageError` and aborts rather than continuing.
+3. Each visit is scored by the one of five models that was not trained on that participant. Earlier versions used a
+   single model trained on about 75% of participants, so their displayed scores were partly in-sample.
+4. If subject overlap is detected between training and test sets, the pipeline immediately raises `SubjectLeakageError` and aborts rather than continuing.
 
 ---
 

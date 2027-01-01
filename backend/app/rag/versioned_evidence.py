@@ -14,6 +14,10 @@ from app.rag import literature_answer, nlp, pubmed
 
 logger = get_logger(__name__)
 CANDIDATES, ENOUGH = 150, 8
+# Author names are stored with weight C, so a name never matches ordinary words.
+AUTHOR_MATCH = r"regexp_replace(phraseto_tsquery('english',%s)::text, '''([^'']+)''', '''\1'':C', 'g')::tsquery"
+# Words that tend to appear where a paper says what something is.
+DEFINING = "'progress | character | defin | group | process | caus'::tsquery"
 NO_MATCH = "No indexed passage covers enough of the question. Try naming the condition, organism, drug or biomarker."
 
 
@@ -70,18 +74,28 @@ def _analyse(cur, version, question, total):
 
 def search(cur, version, question, total, body_only=False, limit=CANDIDATES, rerank=True, minimum=None):
     """Ranked (rows, groups, notes, complete matches). Relaxes the query only when strict matching finds little."""
-    groups, weights, notes = _analyse(cur, version, question, total)
+    author, text = nlp.split_author(question)
+    kind = nlp.question_type(question)
+    groups, weights, notes = _analyse(cur, version, text, total)
     unique = {}
     for group, weight in zip(groups, weights):
         unique.setdefault(group[0].lower(), (group, weight))
     # Long questions keep their most specific concepts; this also bounds the SQL combinations.
     order = sorted(unique.values(), key=lambda p: -p[1])[:7]
-    if not order:
+    if not order and not author:
         return [], [], notes, 0
     groups, weights = [p[0] for p in order], [p[1] for p in order]
+    extra, extra_params = "", []
+    if author:
+        extra = " && " + AUTHOR_MATCH
+        extra_params = [author]
+    elif kind == "definition" and len(groups) == 1 and not body_only:
+        extra = f" && {DEFINING}"
     passages, complete = {}, 0
-    for needed in range(len(groups), (minimum or max(1, ceil(len(groups) / 2))) - 1, -1):
+    for needed in range(len(groups), min(len(groups), minimum or max(1, ceil(len(groups) / 2))) - 1, -1):
         expression, params = _tsquery(groups, needed, body_only)
+        if extra:
+            expression, params = (f"({expression}){extra}" if groups else extra[4:]), [*params, *extra_params]
         cur.execute(f"""WITH q AS MATERIALIZED (SELECT {expression} AS q),
             hits AS MATERIALIZED (
                 SELECT p.id, p.doc_id, ts_rank_cd('{{0.1,0.2,0.6,1.0}}', p.terms, q.q, 1) AS rank
@@ -101,8 +115,8 @@ def search(cur, version, question, total, body_only=False, limit=CANDIDATES, rer
             break
     if not rerank:
         return list(passages.values()), groups, notes, complete
-    ranked = literature_answer.rank(passages.values(), groups, weights, nlp.question_type(question))
-    return ranked, groups, notes, complete
+    ranked = literature_answer.rank(passages.values(), groups, weights, kind, bool(author))
+    return ranked, [[author]] * bool(author) + groups, notes, complete
 
 
 def _finish(question, targets, find, result):
@@ -128,7 +142,8 @@ def _finish(question, targets, find, result):
     else:
         rows, groups, notes, complete = find(question)
         result["concepts"] = [g[0] for g in groups]
-        result["matching_documents"] = complete
+        if nlp.question_type(question) != "definition" or len(groups) != 1:  # Definition searches are narrowed.
+            result["matching_documents"] = complete
         if rows:
             literature_answer.compose(question, rows, result)
             if nlp.question_type(question) == "count":
@@ -144,36 +159,43 @@ def _live(question, targets, result):
     scope = " OR ".join(pubmed.TOPICS.values())
 
     def find(text):
-        groups = nlp.concepts(text)[:7]
-        if not groups:
+        author, topic = nlp.split_author(text)
+        groups = nlp.concepts(topic)[:7]
+        if not groups and not author:
             return [], [], [], 0
-        found = lookup(text, groups)
+        found = lookup(text, groups, author)
         if not found[3]:
             # Only an empty result suggests a misspelling; retry once with known domain words.
             fixes = {i: nlp.known_spelling(g[0]) for i, g in enumerate(groups) if len(g) == 1 and len(g[0]) >= 5}
             fixes = {i: g for i, g in fixes.items() if g}
             if fixes:
                 notes = [f"{groups[i][0]} → {g[0]}" for i, g in fixes.items()]
-                retry = lookup(text, [fixes.get(i, g) for i, g in enumerate(groups)])
+                retry = lookup(text, [fixes.get(i, g) for i, g in enumerate(groups)], author)
                 return retry[0], retry[1], notes, retry[3]
         return found
 
-    def lookup(text, groups):
+    def lookup(text, groups, author):
+        kind, fixed = nlp.question_type(text), f"({scope}) AND hasabstract"
+        if author:
+            fixed += f" AND {re.sub(r'[^\w -]', '', author)}[au]"
+        elif kind == "definition" and len(groups) == 1:
+            fixed += " AND review[pt]"
         weights = [1.0] * len(groups)
         # Only letters, digits, spaces and hyphens reach PubMed, so a question cannot add search operators.
         clean = [[re.sub(r"[^\w -]", "", v) for v in g] for g in groups]
         clauses = ["(" + " OR ".join([f'"{v}"[tiab]' for v in g]
                                      + [f'{g[0]}[au]'] * (len(g) == 1 and g[0][:1].isupper())) + ")" for g in clean]
-        count, ids = pubmed.search(client, f"({scope}) AND hasabstract AND " + " AND ".join(clauses),
+        count, ids = pubmed.search(client, " AND ".join([fixed, *clauses]),
                                    retmax=40, sort="relevance")
-        if len(ids) < ENOUGH and len(clauses) > 2:
+        if len(ids) < ENOUGH and len(clauses) > (1 if author else 2):
             loose = " OR ".join("(" + " AND ".join(c) + ")" for c in combinations(clauses, len(clauses) - 1))
-            ids += [i for i in pubmed.search(client, f"({scope}) AND hasabstract AND ({loose})",
+            ids += [i for i in pubmed.search(client, f"{fixed} AND ({loose})",
                                              retmax=40, sort="relevance")[1] if i not in ids]
         rows = pubmed.fetch(client, ids) if ids else []
         passages = [dict(id=r["source_id"], field="abstract", start_char=0, excerpt=r["abstract"],
                          meta={k: v for k, v in r.items() if k != "abstract"}) for r in rows if r.get("abstract")]
-        return literature_answer.rank(passages, groups, weights, nlp.question_type(text)), groups, [], count
+        return (literature_answer.rank(passages, groups, weights, kind, bool(author)),
+                [[author]] * bool(author) + groups, [], count)
 
     with httpx.Client(timeout=10) as client:
         total, _ = pubmed.search(client, f"({scope}) AND hasabstract", retmax=0)
@@ -240,13 +262,15 @@ def evidence(question, targets, restricted, result):
                                        lambda text: search(cur, version, text, coverage[0]), result)
         except psycopg2.Error as exc:
             logger.warning("aira_snapshot_failed", error=type(exc).__name__)
-    if os.getenv("AIRA_LIVE_PUBMED", "false").lower() == "true":
+    if os.getenv("AIRA_LIVE_PUBMED", "true").lower() != "false":
         try:
             result.clear()
             result.update(original, **ready)
             return _live(question, targets, result)
         except (httpx.HTTPError, ValueError, pubmed.ET.ParseError) as exc:
             logger.warning("aira_live_search_failed", error=type(exc).__name__)
+            unavailable.update(answer="PubMed did not respond.",
+                               explanation="The literature search could not be completed. Please try again in a minute.")
     result.clear()
     result.update(original, **unavailable)
     return result
