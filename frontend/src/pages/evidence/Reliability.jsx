@@ -33,7 +33,7 @@ function WhyTheyDiffer({ leaky }) {
     ['Medicines kept, then left out', `${number(causal.raw)} and ${number(causal.excluded)}`, 'None recorded', 'XGBoost, scored visit by visit, fitted on about half the people.', 'Only for the difference between the two.'],
     ['A second cohort', number(external.auroc), range(external.ci95), `Bacteria-only logistic regression, ${external.participants} people.`, 'Yes, for bacteria alone.'],
   ]
-  return <section id="why" className="section scroll-mt-24">
+  return <section id="why" className="section">
     <h2>Why do scores differ?</h2>
     <p>Six evaluations appear on this site. They asked different questions, so their numbers were never meant to match.</p>
     <div className="mt-5"><Table hideCaption caption="Every evaluation, and what it measured" columns={['Evaluation', figure('AUROC'), figure('95% range or spread'), 'What was tested', 'Use it to judge new people?']} rows={rows}/></div>

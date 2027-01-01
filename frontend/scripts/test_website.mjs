@@ -43,6 +43,41 @@ const journeys = {
     await page.goBack()
     await page.waitForSelector('.visit-detail')
   },
+  async 'on a phone, every tab stop can be seen'(page) {
+    await page.setViewport({ width: 390, height: 700, hasTouch: true, isMobile: true })
+    for (const path of ['/overview', '/patients', '/patients?participant=CH1-011', '/evidence/reliability', '/assistant']) {
+      await page.goto(origin + path, { waitUntil: 'networkidle0' })
+      await page.evaluate(() => document.activeElement.blur())
+      const hidden = []
+      for (let stop = 0; stop < 45; stop++) {
+        await page.keyboard.press('Tab')
+        await new Promise(resolve => setTimeout(resolve, 30))
+        const state = await page.evaluate(() => {
+          const element = document.activeElement
+          if (element === document.body || element.dataset.seen) return 'end'
+          element.dataset.seen = 1
+          const { left, right, top, bottom } = element.getBoundingClientRect()
+          const at = (x, y) => { const found = document.elementFromPoint(x, y); return found && (element.contains(found) || found.contains(element) || found.closest('label')?.contains(element)) }
+          const across = [.1, .5, .9].map(part => left + (right - left) * part), down = Math.min(Math.max((top + bottom) / 2, 4), innerHeight - 4)
+          return across.some(x => at(x, down)) ? '' : `${element.tagName} ${element.getAttribute('aria-label') ?? element.innerText?.slice(0, 40)} at ${Math.round(top)}`
+        })
+        if (state === 'end') break
+        if (state) hidden.push(state)
+      }
+      assert.deepEqual(hidden, [], path)
+    }
+  },
+  async 'on a phone, the question stays above the keyboard'(page) {
+    await page.setViewport({ width: 390, height: 844, hasTouch: true, isMobile: true })
+    await page.goto(origin + '/assistant')
+    await page.waitForSelector('.tab-bar a')
+    await page.tap('.composer textarea')
+    await page.waitForFunction(() => !document.querySelector('.tab-bar').checkVisibility())
+    await page.setViewport({ width: 390, height: 480, hasTouch: true, isMobile: true }) // what opening the keyboard does
+    await page.waitForFunction(() => { const { top, bottom } = document.querySelector('.composer-row').getBoundingClientRect(); return top > 0 && bottom <= innerHeight })
+    await page.evaluate(() => document.activeElement.blur())
+    await page.waitForFunction(() => document.querySelector('.tab-bar').checkVisibility())
+  },
   async 'find a participant from Overview by keyboard'(page) {
     await page.goto(origin + '/overview')
     await page.locator('main [role=combobox]').click()
@@ -137,7 +172,7 @@ let failed = 0
 await Promise.all(Object.entries(journeys).map(async ([name, journey]) => {
   const context = await browser.createBrowserContext()
   const page = await context.newPage()
-  page.setDefaultTimeout(60_000)
+  page.setDefaultTimeout(30_000)
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   try { await journey(page); assert.deepEqual(errors, []); console.log(`passed  ${name}`) } catch (error) { failed++; console.log(`FAILED  ${name}\n${error.stack}`) } finally { await context.close() }

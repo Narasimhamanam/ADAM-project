@@ -4,6 +4,10 @@
 @font-face { font-family: 'Instrument Sans Fallback'; src: local('Arial'), local('Liberation Sans'); size-adjust: 101.9%; ascent-override: 95.2%; descent-override: 24.5%; line-gap-override: 0%; }
 
 @layer base {
+  /* Nothing that gets focus or is scrolled to ends up behind the header, the phone tab bar or AIRA's field. */
+  html { scroll-padding-top: 5.5rem; scroll-padding-bottom: 1.5rem; }
+  html:has(.composer) { scroll-padding-bottom: 9.5rem; }
+  @media (max-width: 639px) { html { scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); } html:has(.composer) { scroll-padding-bottom: 15rem; } }
   *, ::before, ::after { border-color: rgb(var(--line)); }
   body { background: rgb(var(--ground)); color: rgb(var(--ink)); font-size: 1rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-weight: 600; text-wrap: balance; letter-spacing: -.015em; }

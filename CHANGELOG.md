@@ -1,5 +1,16 @@
 # Changelog
 
+## Redesign phase 6: mobile and accessibility
+
+| Finding | Resolution |
+| --- | --- |
+| On phones, the tab bar hid links and buttons reached with a keyboard. | Keep focused items clear of the header and the tab bar, and test every tab stop. |
+| The tab bar stayed above the on-screen keyboard while typing to AIRA. | Hide it while typing, and keep the field above the keyboard. |
+| In Safari's engine, Run a model scrolled sideways at 320 px. | Cut off long choices inside their field. |
+| The theme buttons and AIRA's options were less than 44 px high. | Make them 44 px. |
+| High-contrast mode lost edges and the current item. | Draw them as lines. |
+| Only Chromium was checked. | Check every page in Firefox in CI, and in WebKit by hand. |
+
 ## Redesign phase 5: features
 
 | Finding | Resolution |

@@ -10,7 +10,7 @@ The approved direction is **Slide glass**: glass for navigation and overlays, so
 | 3 | Layout and pages | Done |
 | 4 | Motion | Done |
 | 5 | Features | Done |
-| 6 | Mobile and accessibility | Not started |
+| 6 | Mobile and accessibility | Done |
 | 7 | Backend | Not started |
 | 8 | Testing and final polish | Not started |
 
@@ -97,6 +97,24 @@ Frame times were measured in a test browser without a graphics card, with the pr
 - **Kept in the browser only:** the last five participants opened (`localStorage`, with a Clear button) and AIRA's conversations (`sessionStorage`, gone when the tab closes).
 
 `cmdk` is the one library added. It is not part of the first download.
+
+## Phones, keyboards and other browsers
+
+- **Phones** have a tab bar at the bottom. While someone types to AIRA, the keyboard takes its place and the field stays above it (`hooks/useKeyboardInset.js`).
+- **Targets** are at least 44 by 44 px on phones and tablets, except links and terms inside a sentence, table or list of papers.
+- **Keyboard.** Nothing that gets focus ends up behind the header or the tab bar. Search is a native dialog, so focus stays in it and returns to where it was.
+- **Wide screens** show the list, the history and the visit side by side.
+- **High-contrast mode** draws edges and the current item as lines.
+
+| Check | What it covers | Runs in CI |
+|---|---|---|
+| `check_pages.mjs` | Chromium, 18 addresses, 320 to 2,560 px: errors, overflow, target size, axe rules for WCAG 2.2 A and AA | Yes |
+| `contrast.mjs` | Chromium, both themes: every piece of text against the pixels behind it | Yes |
+| `test_website.mjs` | Chromium: eleven visits from start to finish, including by keyboard and on a phone | Yes |
+| `check_browsers.mjs firefox` | Firefox, the same addresses and widths: errors, overflow, headings, styles | Yes |
+| `check_browsers.mjs webkit` | WebKitGTK, which shares Safari's engine: the same | No, run it by hand |
+
+Not checked: Safari itself, real phones and tablets, and screen readers. Automatic rules find only part of what a person using a screen reader would notice.
 
 ## Access rules
 

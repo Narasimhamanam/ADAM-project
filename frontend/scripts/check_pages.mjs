@@ -32,6 +32,15 @@ await each(widths.flatMap(width => PAGES.map(path => ({ width, path }))), async 
       overflow: [...document.querySelectorAll('body *')].filter(element => element.getBoundingClientRect().right > innerWidth + 1 && !element.closest('.table-wrap, .tabs, .raw, .tissue, .sr-only, .interval-scale')).slice(0, 3).map(element => `${element.tagName}.${element.className}`) }))
     if (headings !== 1) report(`${headings} main headings`)
     if (overflow.length) report(`wider than the screen: ${overflow.join(', ')}`)
+    // On phones and tablets, everything that is not a word in a sentence is easy to hit with a thumb.
+    if (width < 1024) {
+      const small = await page.evaluate(() => [...document.querySelectorAll('a, button, select, summary, textarea, input')].filter(element => {
+        if (element.matches('.term, .cite, .skip-link, .table .link, p .link, .papers .link') || element.closest('[popover]:not(:popover-open)') || !element.checkVisibility()) return false
+        const { width, height } = (element.closest('.check, .theme-picker label') ?? element).getBoundingClientRect()
+        return width > 1 && (height < 43.5 || width < 43.5)
+      }).map(element => { const { width, height } = element.getBoundingClientRect(); return `${element.getAttribute('aria-label') ?? element.innerText ?? element.tagName} ${Math.round(width)}×${Math.round(height)}` }))
+      if (small.length) report(`small targets: ${[...new Set(small)].slice(0, 4).join(', ')}`)
+    }
     await page.evaluate(axe)
     const broken = await page.evaluate(() => window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'], rules: { 'color-contrast': { enabled: false } } }).then(({ violations }) => violations.map(({ id, nodes }) => `${id}: ${nodes.slice(0, 2).map(node => node.html.slice(0, 120)).join(' ')}`)))
     broken.forEach(report)

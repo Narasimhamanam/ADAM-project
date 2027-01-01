@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ArrowUp, Check, Copy, RefreshCw, Square, ThumbsDown, ThumbsUp } from 'lucide-react'
 import { useCopy } from '../hooks/useCopy'
+import { useKeyboardInset } from '../hooks/useKeyboardInset'
 import { useConversation } from '../context/Conversation'
 import { SampleSearch } from '../components/SampleSearch'
 import Button from '../components/ui/Button'
@@ -79,6 +80,7 @@ export default function Assistant() {
   const [params, setParams] = useSearchParams()
   const sample = params.get('sample')?.toUpperCase() ?? ''
   const [draft, setDraft] = useState('')
+  useKeyboardInset()
   const field = useRef(null), lastQuestion = useRef(null)
   const { messages } = chat.active
   const last = messages.at(-1)

@@ -43,6 +43,8 @@
   .visit-list a:hover { background: rgb(var(--soft)); }
   .visit-list a[aria-current] { background: rgb(var(--brand) / .12); box-shadow: inset 3px 0 0 rgb(var(--brand)); }
   .visit-detail { min-width: 0; padding: clamp(1rem, 2.5vw, 2rem); border-radius: 16px; background: rgb(var(--surface)); box-shadow: var(--shadow-raised); }
+  /* Wide screens have room for the list, the history and the visit side by side. */
+  @media (min-width: 1600px) { .page:has(.explorer) { max-width: 108rem; } .explorer { grid-template-columns: 21rem minmax(0, 1fr); } .visits-overview { position: sticky; top: 5.5rem; } }
   @media (min-width: 1280px) { .visits { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; } }
 
   /* Charts */
@@ -76,7 +78,7 @@
   .assistant-head { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: end; }
   .assistant-head > :first-child { max-width: 62ch; }
   .conversation { display: grid; gap: 1.5rem; align-content: start; padding-block: 1.5rem; }
-  .question { scroll-margin-top: 6rem; max-width: 40ch; margin-top: 1rem; padding-left: 1rem; border-left: 3px solid rgb(var(--brand)); overflow-wrap: anywhere; }
+  .question { max-width: 40ch; margin-top: 1rem; padding-left: 1rem; border-left: 3px solid rgb(var(--brand)); overflow-wrap: anywhere; }
   .answer { display: grid; gap: 2rem clamp(2rem, 4vw, 4rem); }
   .answer-text { display: grid; gap: 1rem; align-content: start; max-width: 68ch; }
   .answer-actions { display: flex; align-items: center; gap: .125rem; margin-left: -.75rem; color: rgb(var(--muted)); }
@@ -113,7 +115,14 @@
   .composer-options > div { padding-inline: .75rem; }
   .composer-options .combobox-list { top: auto; bottom: calc(100% - 1.5rem); }
   .composer-note { padding-inline: .75rem; font-size: .8125rem; color: rgb(var(--muted)); }
-  @media (max-width: 639px) { .composer { bottom: calc(4.5rem + env(safe-area-inset-bottom)); margin-inline: -.5rem; } }
+  @media (pointer: coarse) { .composer-options > summary { min-height: 44px; padding-block: .625rem; } .cite { min-width: 2rem; height: 2rem; } }
+  @media (max-width: 639px) {
+    .composer { bottom: calc(4.5rem + env(safe-area-inset-bottom)); margin-inline: -.5rem; }
+    /* While someone types, the keyboard takes the place of the tab bar. */
+    .composer:has(textarea:focus) { bottom: calc(.5rem + var(--keyboard, 0px)); }
+    .composer:has(textarea:focus) .composer-options { display: none; }
+    :root:has(.composer textarea:focus) .tab-bar { display: none; }
+  }
 }
 
 @layer components {
@@ -124,7 +133,7 @@
   .recent a:hover { background: rgb(var(--ink) / .12); }
 
   .glossary { max-width: 64rem; }
-  .glossary > div { display: grid; gap: .25rem 2rem; padding-block: 1rem; border-top: 1px solid rgb(var(--line)); scroll-margin-top: 6rem; }
+  .glossary > div { display: grid; gap: .25rem 2rem; padding-block: 1rem; border-top: 1px solid rgb(var(--line)); }
   .glossary dt { font-weight: 600; }
   .glossary dd { max-width: 64ch; }
   @media (min-width: 640px) { .glossary > div { grid-template-columns: 14rem 1fr; } }

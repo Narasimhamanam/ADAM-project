@@ -129,6 +129,11 @@ jobs:
           node frontend/scripts/test_website.mjs
           node frontend/scripts/check_pages.mjs
           node frontend/scripts/contrast.mjs
+          geckodriver --port 4444 > geckodriver.log 2>&1 &
+          GECKO_PID=$!
+          sleep 2
+          node frontend/scripts/check_browsers.mjs firefox || { cat geckodriver.log; exit 1; }
+          kill "$GECKO_PID"
           (cd frontend && CHROME_PATH="$(node -e "import('puppeteer').then(async p => console.log(await p.default.executablePath()))")" node scripts/measure.mjs --check)
           stop_api
           # Repo-local synthetic evidence in the disposable Actions service only.

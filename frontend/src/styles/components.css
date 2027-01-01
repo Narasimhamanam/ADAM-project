@@ -22,7 +22,8 @@
   .control { width: 100%; min-height: 44px; padding: .5rem .75rem; border: 1px solid rgb(var(--line-strong)); border-radius: 10px; background: rgb(var(--surface)); color: rgb(var(--ink)); font-size: 1rem; }
   .control::placeholder { color: rgb(var(--muted)); opacity: 1; }
   .control[aria-invalid='true'] { border-color: rgb(var(--case)); box-shadow: inset 0 0 0 1px rgb(var(--case)); }
-  select.control { appearance: none; padding-right: 2.25rem; text-overflow: ellipsis; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: right 17px center, right 12px center; background-size: 5px 5px; background-repeat: no-repeat; }
+  /* Safari counts the hidden end of a long choice as page width unless it is cut off. */
+  select.control { appearance: none; overflow: hidden; padding-right: 2.25rem; text-overflow: ellipsis; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: right 17px center, right 12px center; background-size: 5px 5px; background-repeat: no-repeat; }
   .check { display: inline-flex; align-items: center; gap: .625rem; min-height: 44px; cursor: pointer; }
   .check input { width: 20px; height: 20px; accent-color: rgb(var(--brand)); }
 
@@ -43,7 +44,7 @@
   .sheet { background: rgb(var(--surface)); border-radius: 16px; box-shadow: var(--shadow-raised); padding: clamp(1rem, 2.5vw, 2rem); }
 
   .theme-picker { display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgb(var(--soft)); }
-  .theme-picker label { position: relative; display: grid; place-items: center; width: 44px; height: 38px; border-radius: 9px; cursor: pointer; }
+  .theme-picker label { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 9px; cursor: pointer; }
   .theme-picker label:has(:checked) { background: rgb(var(--surface)); color: rgb(var(--brand)); box-shadow: 0 1px 2px rgb(var(--ink) / .2); }
   .theme-picker label:has(:focus-visible) { outline: 3px solid rgb(var(--brand)); }
   .theme-picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
