@@ -82,6 +82,8 @@ class Settings(BaseSettings):
 
     # Security
     secret_key: str = "change-this-in-production"
+    # Required for administrative routes. Empty keeps them switched off.
+    admin_token: str = ""
 
     # Logging
     log_level: str = "INFO"

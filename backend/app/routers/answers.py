@@ -3,10 +3,11 @@ import os
 import re
 from typing import Literal
 from pydantic import BaseModel, Field
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 import json
 
+from app.core.access import limited
 from app.rag.literature_store import get_all_articles, search_literature
 from app.rag.domain_router import normalize_and_spellcheck, route_query_scope, EXAMPLE_CHIPS
 
@@ -332,11 +333,11 @@ def answer_question(payload):
     return result
 
 
-@router.post("/answers")
+@router.post("/answers", dependencies=[Depends(limited("answers"))])
 def evidence_answer(question: Question):
     return answer_question(question)
 
-@router.post("/answers/stream")
+@router.post("/answers/stream", dependencies=[Depends(limited("answers"))])
 def stream_answer(question: Question):
     def events():
         yield json.dumps({"phase": "Searching literature"}) + "\n"
@@ -354,7 +355,7 @@ class Feedback(BaseModel):
     pmids: list[str] = Field(max_length=5)
 
 
-@router.post("/answers/feedback", status_code=204)
+@router.post("/answers/feedback", status_code=204, dependencies=[Depends(limited("answers"))])
 def save_feedback(feedback: Feedback):
     from fastapi import HTTPException, Response
     from app.core.logging import get_logger

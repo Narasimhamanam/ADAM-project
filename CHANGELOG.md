@@ -1,5 +1,15 @@
 # Changelog
 
+## Redesign phase 0: baseline and clean-up
+
+| Finding | Resolution |
+| --- | --- |
+| Anyone could start ingestion or model training, or change the GARD request status. A new `seed` on the comparison route also trained models and wrote files. | Require an `X-Admin-Token` header that matches `ADMIN_TOKEN`. Limit how often AIRA, predictions and default training runs can be called. |
+| An unknown sample showed "Could not load this record" because the API client discarded the response status. | Keep the status, and show "Record not found." |
+| The site icon pointed to a missing file. | Use the existing `favicon.svg`. |
+| 46 files in `frontend/src` were never used by the app. | Delete them, with the one test and the API client functions that only served them. |
+| Speed was not measured anywhere. | Add `frontend/scripts/measure.mjs`, a recorded baseline and a CI budget. See `docs/REDESIGN.md`. |
+
 ## Live site fixes
 
 | Finding | Resolution |

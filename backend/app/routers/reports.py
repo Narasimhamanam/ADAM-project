@@ -8,11 +8,12 @@ from threading import Lock
 from typing import Literal
 
 import pandas as pd
-from fastapi import APIRouter, Path
+from fastapi import APIRouter, Depends, Path
 from fastapi.responses import JSONResponse, Response
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.figure import Figure
 
+from app.core.access import limited
 from app.ml.data_loader import load_dataset_df
 from app.ml.predict_service import get_cached_split, get_or_load_model, get_sample_prediction_details
 from app.research.digital_twin import clinical_matches
@@ -87,7 +88,7 @@ def render_pdf(r):
     return buffer.getvalue()
 
 
-@router.get("/{sample_id}")
+@router.get("/{sample_id}", dependencies=[Depends(limited("predictions"))])
 async def download_report(sample_id: str = Path(min_length=1, max_length=80, pattern=r"^[A-Za-z0-9_-]+$"),
                           format: Literal["json", "pdf"] = "json"):
     report = await record_report(sample_id)

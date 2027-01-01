@@ -14,8 +14,9 @@ from __future__ import annotations
 from functools import lru_cache
 from threading import Lock
 from typing import List, Optional, Dict, Any, Literal
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
+from app.core.access import require_admin
 
 from app.research.dataset_registry import (
     get_all_datasets,
@@ -298,7 +299,7 @@ class GardStatusUpdateRequest(BaseModel):
     user: Optional[str] = "Researcher"
 
 
-@router.post("/gard/status", summary="Update GARD data-request state")
+@router.post("/gard/status", summary="Update GARD data-request state (admin)", dependencies=[Depends(require_admin)])
 def update_gard_status(req: GardStatusUpdateRequest):
     """Update tracking status for the GARD data request."""
     updated = update_gard_request_state(

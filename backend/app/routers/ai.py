@@ -6,8 +6,9 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Optional, List
-from fastapi import APIRouter, Query, HTTPException, status
+from fastapi import APIRouter, Depends, Query, HTTPException, status
 
+from app.core.access import limited
 from app.core.logging import get_logger
 from app.rag.llm_client import get_llm_client
 from app.rag.literature_store import search_literature, get_all_articles
@@ -48,6 +49,7 @@ from app.rag.intent import classify_query_intent
 
 @router.post(
     "/chat",
+    dependencies=[Depends(limited("answers"))],
     response_model=ChatResponse,
     summary="Chat with ADAM-1 AI Research Assistant",
     description="Interactive conversational interface augmented with PubMed literature RAG context.",
@@ -89,6 +91,7 @@ async def chat_research_assistant(payload: ChatRequest) -> ChatResponse:
 
 @router.get(
     "/literature/search",
+    dependencies=[Depends(limited("answers"))],
     response_model=LiteratureSearchResponse,
     summary="Semantic vector search over PubMed literature corpus",
 )
@@ -124,6 +127,7 @@ async def list_literature_articles() -> List[LiteratureArticle]:
 
 @router.post(
     "/agent/execute",
+    dependencies=[Depends(limited("answers"))],
     response_model=AgentExecuteResponse,
     summary="Execute AIRA Multi-Agent task workflow",
 )

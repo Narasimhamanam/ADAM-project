@@ -1,0 +1,88 @@
+{
+  "stage": "after Phase 0, before any speed or design work",
+  "lighthouse": "lighthouse@13.9.1",
+  "apiDelayMs": 300,
+  "runs": 3,
+  "results": {
+    "overview": {
+      "performance": 79,
+      "accessibility": 96,
+      "bestPractices": 100,
+      "seo": 91,
+      "firstContentMs": 1793,
+      "largestContentMs": 1793,
+      "layoutShift": 0.422,
+      "downloadKb": 294
+    },
+    "causal": {
+      "performance": 89,
+      "accessibility": 96,
+      "bestPractices": 100,
+      "seo": 91,
+      "firstContentMs": 1738,
+      "largestContentMs": 3630,
+      "layoutShift": 0,
+      "downloadKb": 270
+    },
+    "patients": {
+      "performance": 94,
+      "accessibility": 90,
+      "bestPractices": 100,
+      "seo": 91,
+      "firstContentMs": 1747,
+      "largestContentMs": 3000,
+      "layoutShift": 0.01,
+      "downloadKb": 273
+    },
+    "analyze": {
+      "performance": 99,
+      "accessibility": 89,
+      "bestPractices": 100,
+      "seo": 91,
+      "firstContentMs": 1728,
+      "largestContentMs": 1728,
+      "layoutShift": 0.018,
+      "downloadKb": 266
+    },
+    "assistant": {
+      "performance": 100,
+      "accessibility": 95,
+      "bestPractices": 100,
+      "seo": 91,
+      "firstContentMs": 1521,
+      "largestContentMs": 1521,
+      "layoutShift": 0,
+      "downloadKb": 173
+    },
+    "research": {
+      "performance": 99,
+      "accessibility": 95,
+      "bestPractices": 100,
+      "seo": 91,
+      "firstContentMs": 1704,
+      "largestContentMs": 1704,
+      "layoutShift": 0,
+      "downloadKb": 228
+    },
+    "rigor": {
+      "performance": 92,
+      "accessibility": 95,
+      "bestPractices": 100,
+      "seo": 91,
+      "firstContentMs": 1641,
+      "largestContentMs": 3322,
+      "layoutShift": 0,
+      "downloadKb": 229
+    },
+    "reports": {
+      "performance": 90,
+      "accessibility": 96,
+      "bestPractices": 100,
+      "seo": 91,
+      "firstContentMs": 1769,
+      "largestContentMs": 3475,
+      "layoutShift": 0,
+      "downloadKb": 230
+    }
+  }
+}

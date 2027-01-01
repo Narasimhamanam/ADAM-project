@@ -29,6 +29,7 @@ export function ConversationProvider({children}) {
     try{
       const response=await fetch(apiClient.defaults.baseURL+'/ai/answers/stream',{method:'POST',
         headers:{'Content-Type':'application/json'},body:JSON.stringify({question,audience,sample_id:useRecord?record:null}),signal:ctl.signal})
+      if(response.status===429){const {detail}=await response.json();append({role:'error',question,text:detail});return}
       if(!response.ok)throw new Error('Evidence service unavailable')
       const reader=response.body.getReader(), decoder=new TextDecoder()
       let pending='',completed=false

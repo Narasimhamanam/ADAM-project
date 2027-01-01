@@ -45,7 +45,8 @@ async def test_failed_prediction_is_reported_as_unavailable(monkeypatch):
 def test_application_source_contains_no_hardcoded_pmc_citations():
     """Literature identifiers come from the verified corpus, never from component defaults."""
     sources = [*(ROOT / "backend/app/agents").rglob("*.py"), *(ROOT / "frontend/src/components/reports").rglob("*.jsx"),
-               ROOT / "frontend/src/pages/Reports.jsx"]
+               *(ROOT / "frontend/src/pages").rglob("*.jsx")]
+    assert len(sources) > 10
     for path in sources:
         text = path.read_text(encoding="utf-8")
         assert not re.search(r"PMC\d{6,}", text), path

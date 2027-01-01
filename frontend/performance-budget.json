@@ -1,0 +1,4 @@
+{
+  "minimum": { "accessibility": 89, "bestPractices": 100, "seo": 91 },
+  "maximum": { "downloadKb": 300 }
+}

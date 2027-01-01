@@ -1,7 +1,7 @@
 /**
  * test_trajectory_frontend.cjs
  * Validates frontend trajectory module integrations, route configurations,
- * phase mappings, API client bindings, and report exports.
+ * phase mappings, and API client bindings.
  */
 const fs = require('fs');
 const path = require('path');
@@ -41,20 +41,7 @@ for (const kw of requiredKeywords) {
 }
 console.log('✓ LongitudinalTrajectory.jsx contains all required research governance, multi-signal, and safety notices.');
 
-// 2. Verify LongitudinalRiskTrajectoryReport.jsx exists
-const trajReportPath = path.join(__dirname, '..', 'src', 'components', 'reports', 'LongitudinalRiskTrajectoryReport.jsx');
-if (!fs.existsSync(trajReportPath)) {
-  console.error('FAIL: LongitudinalRiskTrajectoryReport.jsx does not exist!');
-  process.exit(1);
-}
-const trajReportContent = fs.readFileSync(trajReportPath, 'utf8');
-if (!trajReportContent.includes('Longitudinal AD Risk Trajectory Analysis') || !trajReportContent.includes('Research Disclaimer:')) {
-  console.error('FAIL: Missing key disclaimer or title in LongitudinalRiskTrajectoryReport.jsx');
-  process.exit(1);
-}
-console.log('✓ LongitudinalRiskTrajectoryReport.jsx contains all clinical research sections.');
-
-// 3. Verify App.jsx routes
+// 2. Verify App.jsx routes
 const appPath = path.join(__dirname, '..', 'src', 'App.jsx');
 const appContent = fs.readFileSync(appPath, 'utf8');
 if (!appContent.includes('path="/research/longitudinal" element={<LongitudinalTrajectory') || !appContent.includes('path="/trajectory" element={<Navigate to="/patients"') || !appContent.includes('path="/patients" element={<PatientExplorer')) {
@@ -63,7 +50,7 @@ if (!appContent.includes('path="/research/longitudinal" element={<LongitudinalTr
 }
 console.log('✓ App.jsx redirects /trajectory to the Patient Explorer.');
 
-// 4. Verify Sidebar.jsx navigation
+// 3. Verify Sidebar.jsx navigation
 const sidebarPath = path.join(__dirname, '..', 'src', 'components', 'layout', 'Sidebar.jsx');
 const sidebarContent = fs.readFileSync(sidebarPath, 'utf8');
 if (!sidebarContent.includes('/patients')) {
@@ -72,7 +59,7 @@ if (!sidebarContent.includes('/patients')) {
 }
 console.log('✓ Sidebar.jsx includes Patient Explorer navigation.');
 
-// 5. Verify featurePhases.js
+// 4. Verify featurePhases.js
 const featPath = path.join(__dirname, '..', 'src', 'config', 'featurePhases.js');
 const featContent = fs.readFileSync(featPath, 'utf8');
 if (!featContent.includes("'/trajectory':") || !featContent.includes('Longitudinal AD Risk Trajectory')) {
@@ -81,7 +68,7 @@ if (!featContent.includes("'/trajectory':") || !featContent.includes('Longitudin
 }
 console.log('✓ featurePhases.js maps /trajectory to Phase 3.');
 
-// 6. Verify client.js API exports
+// 5. Verify client.js API exports
 const clientPath = path.join(__dirname, '..', 'src', 'api', 'client.js');
 const clientContent = fs.readFileSync(clientPath, 'utf8');
 const clientExports = [
@@ -99,14 +86,5 @@ for (const fn of clientExports) {
   }
 }
 console.log('✓ client.js exports all trajectory API bindings.');
-
-// 7. Verify Reports.jsx integration
-const reportsPath = path.join(__dirname, '..', 'src', 'pages', 'Reports.jsx');
-const reportsContent = fs.readFileSync(reportsPath, 'utf8');
-if (!reportsContent.includes('LongitudinalRiskTrajectoryReport') || !reportsContent.includes('7b. Longitudinal AD Risk Trajectory')) {
-  console.error('FAIL: Reports.jsx missing LongitudinalRiskTrajectoryReport integration!');
-  process.exit(1);
-}
-console.log('✓ Reports.jsx integrates LongitudinalRiskTrajectoryReport in presentation and markdown export.');
 
 console.log('ALL FRONTEND INTEGRATION TESTS PASSED SUCCESSFULLY!');

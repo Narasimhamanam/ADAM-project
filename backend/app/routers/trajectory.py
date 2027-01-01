@@ -10,9 +10,10 @@ from __future__ import annotations
 import hashlib
 import time
 from typing import Optional, List
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 
+from app.core.access import limited
 from app.core.logging import get_logger
 from app.ml.longitudinal import (
     get_trajectory_service,
@@ -149,6 +150,7 @@ def get_subject_trajectory(
 
 @router.get(
     "/subjects/{subject_id}/sample/{sample_id}/literature",
+    dependencies=[Depends(limited("answers"))],
     response_model=ObservationLiteratureResponse,
     summary="Retrieve evidence-grounded literature for a trajectory observation",
     description="Queries indexed PubMed corpus using top biomarkers and diversity changes from the specified longitudinal observation.",

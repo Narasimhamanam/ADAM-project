@@ -3,12 +3,13 @@ from functools import lru_cache
 from pathlib import Path
 from threading import Lock
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.access import limited
 from app.research.causal_audit import NOTICE, load_audit
 
 
@@ -22,7 +23,7 @@ class AcademicRoute(APIRoute):
             except RequestValidationError:
                 return JSONResponse(dict(disclaimer=NOTICE, detail="Invalid research input"), 422)
             except HTTPException as exc:
-                return JSONResponse(dict(disclaimer=NOTICE, detail=exc.detail), exc.status_code)
+                return JSONResponse(dict(disclaimer=NOTICE, detail=exc.detail), exc.status_code, headers=exc.headers)
         return checked
 
 
@@ -73,7 +74,7 @@ def sample(sample_id: str):
         raise HTTPException(404, "Unknown sample") from None
 
 
-@router.post("/counterfactual")
+@router.post("/counterfactual", dependencies=[Depends(limited("predictions"))])
 def counterfactual(change: Change):
     audit_engine = engine()
     try:
@@ -84,7 +85,7 @@ def counterfactual(change: Change):
         raise HTTPException(422, str(exc)) from None
 
 
-@router.post("/explain")
+@router.post("/explain", dependencies=[Depends(limited("predictions"))])
 def explain(body: Sample):
     from app.agents.aira_agents import get_aira_coordinator
     rows = sample(body.sample_id)["rows"]

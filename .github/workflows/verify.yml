@@ -133,6 +133,7 @@ jobs:
           node frontend/scripts/test_website.mjs
           node frontend/scripts/smoke_test.mjs
           node frontend/scripts/test_research_twin.mjs
+          (cd frontend && CHROME_PATH="$(node -e "import('puppeteer').then(async p => console.log(await p.default.executablePath()))")" node scripts/measure.mjs --check)
           stop_api
           # Repo-local synthetic evidence in the disposable Actions service only.
           export AIRA_IMPORT_DSN=postgresql://adam_user:adam_ci_only@localhost:5432/adam_enhanced
