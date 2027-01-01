@@ -16,7 +16,9 @@ const SHOTS = [
   ['reliability', '/evidence/reliability'], ['medicines', '/evidence/medicines'], ['analyze', '/analyze'],
   ['assistant', '/assistant'], ['settings', '/settings'],
 ].flatMap(([name, path]) => [{ name: `${name}-phone-light`, path, width: 390, theme: 'light' }, { name: `${name}-laptop-dark`, path, width: 1280, theme: 'dark' }])
-const MOST = 0.001 // Share of pixels that may differ. Text edges vary a little between machines.
+// Machines draw the edges of letters differently, so small blocks are compared by their average colour.
+// Moving the header by 4 px changes at least 4% of the blocks on every picture.
+const BLOCK = 4, CLEARLY = 45, MOST = 0.01
 const base = process.env.WEBSITE_URL || 'http://127.0.0.1:3000'
 const folder = join(import.meta.dirname, '../visual'), different = join(folder, 'different')
 const update = process.argv.includes('--update')
@@ -24,20 +26,24 @@ const browser = await puppeteer.launch({ headless: true, executablePath: process
 rmSync(different, { recursive: true, force: true })
 mkdirSync(folder, { recursive: true })
 
-/** Share of pixels that differ clearly, or a sentence when the sizes differ. */
+/** Share of blocks that differ clearly, or a sentence when the sizes differ. */
 async function compare(page, before, after) {
-  return page.evaluate(async images => {
+  return page.evaluate(async (images, block, clearly) => {
     const [a, b] = await Promise.all(images.map(async data => {
       const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
-      const canvas = new OffscreenCanvas(picture.width, picture.height), context = canvas.getContext('2d')
+      const { width, height } = picture, across = Math.floor(width / block), down = Math.floor(height / block)
+      const context = new OffscreenCanvas(width, height).getContext('2d')
       context.drawImage(picture, 0, 0)
-      return context.getImageData(0, 0, picture.width, picture.height)
+      const pixels = context.getImageData(0, 0, width, height).data, blocks = new Float32Array(across * down * 3)
+      for (let y = 0; y < down * block; y++) for (let x = 0; x < across * block; x++) for (let colour = 0; colour < 3; colour++)
+        blocks[(Math.floor(y / block) * across + Math.floor(x / block)) * 3 + colour] += pixels[(y * width + x) * 4 + colour] / block ** 2
+      return { size: `${width}×${height}`, blocks }
     }))
-    if (a.width !== b.width || a.height !== b.height) return `was ${a.width}×${a.height}, is ${b.width}×${b.height}`
+    if (a.size !== b.size) return `was ${a.size}, is ${b.size}`
     let count = 0
-    for (let i = 0; i < a.data.length; i += 4) if (Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]) > 48) count++
-    return count / (a.data.length / 4)
-  }, [before.toString('base64'), after.toString('base64')])
+    for (let i = 0; i < a.blocks.length; i += 3) if ([0, 1, 2].reduce((sum, colour) => sum + Math.abs(a.blocks[i + colour] - b.blocks[i + colour]), 0) > clearly) count++
+    return count / (a.blocks.length / 3)
+  }, [before.toString('base64'), after.toString('base64')], BLOCK, CLEARLY)
 }
 
 let problems = 0
@@ -52,11 +58,11 @@ await each(SHOTS, async ({ name, path, width, theme }) => {
     const picture = Buffer.from(await page.screenshot()), file = join(folder, `${name}.png`)
     if (update) return writeFileSync(file, picture)
     const result = existsSync(file) ? await compare(await context.newPage(), readFileSync(file), picture) : 'has no saved picture'
+    console.log(`${name}: ${typeof result === 'number' ? `${(result * 100).toFixed(2)}% of the picture differs` : result}`)
     if (typeof result === 'number' && result <= MOST) return
     problems++
     mkdirSync(different, { recursive: true })
     writeFileSync(join(different, `${name}.png`), picture)
-    console.log(`${name}: ${typeof result === 'number' ? `${(result * 100).toFixed(2)}% of the picture differs` : result}`)
   } finally { await context.close() }
 })
 await browser.close()
