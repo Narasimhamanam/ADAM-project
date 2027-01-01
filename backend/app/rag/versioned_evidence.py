@@ -177,7 +177,8 @@ def _live(question, targets, result):
     def lookup(text, groups, author):
         kind, fixed = nlp.question_type(text), f"({scope}) AND hasabstract"
         if author:
-            fixed += f" AND {re.sub(r'[^\w -]', '', author)}[au]"
+            name = re.sub(r"[^\w -]", "", author)
+            fixed += f" AND {name}[au]"
         elif kind == "definition" and len(groups) == 1:
             fixed += " AND review[pt]"
         weights = [1.0] * len(groups)
