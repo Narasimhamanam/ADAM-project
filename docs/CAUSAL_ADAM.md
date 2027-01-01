@@ -5,7 +5,7 @@ The bundled data contain no observed control-to-AD transition.
 
 ## Run
 
-Use Python 3.12 and the repository requirements. From backend run
+Use Python 3.12 and `backend/requirements-dev.txt`. From backend run
 
 ```sh
 python -m app.research.run_causal_audit --output causal-audit.json

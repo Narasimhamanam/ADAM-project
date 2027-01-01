@@ -11,8 +11,6 @@ import json
 from pathlib import Path
 import re
 
-import numpy as np
-from scipy.stats import binomtest, mannwhitneyu
 
 from app.ml.data_loader import load_dataset_df
 from app.ml.diversity import get_taxa_columns
@@ -112,6 +110,7 @@ def extract(rows, genera):
 
 def cohort_directions(frame, columns):
     """Participant-level contrast: each subject's visits are averaged before testing."""
+    from scipy.stats import mannwhitneyu
     out = {}
     for genus, names in columns.items():
         values = frame[names].astype(float).fillna(0).sum(axis=1)
@@ -127,6 +126,7 @@ def cohort_directions(frame, columns):
 
 
 def compare(votes, cohort, min_papers=MIN_PAPERS):
+    from scipy.stats import binomtest
     counts = defaultdict(Counter)
     for v in votes:
         counts[v["genus"]][v["direction"]] += 1

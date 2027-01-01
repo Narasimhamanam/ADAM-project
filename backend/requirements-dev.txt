@@ -1,0 +1,6 @@
+# What the tests and the repeated-split analysis need on top of the running API.
+-r requirements.txt
+pytest==8.3.4
+pytest-asyncio==0.24.0
+pytest-httpx==0.35.0
+optuna==4.2.1

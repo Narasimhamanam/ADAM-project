@@ -1,5 +1,16 @@
 # Changelog
 
+## Redesign phase 7: backend
+
+| Finding | Resolution |
+| --- | --- |
+| The idle server used 351 MB of the free plan's 512 MB. | Load modelling and plotting libraries on first use. Idle use is now 151 MB. |
+| Every AIRA question opened a new connection and counted PubMed's topic papers again. | Keep the connection, count once a day, and do both at start-up. |
+| A slow PubMed could outlast the website's time limit and was reported as this server failing. | Stop after 25 seconds and name PubMed. |
+| A participant's record sent each visit twice. | Let the website leave the second copy out. |
+| Agents and reports imported route files. | Move shared logic out of the routes. |
+| The server installed the test tools. | Move them to `requirements-dev.txt`. |
+
 ## Redesign phase 6: mobile and accessibility
 
 | Finding | Resolution |

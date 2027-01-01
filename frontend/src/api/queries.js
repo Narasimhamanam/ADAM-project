@@ -36,7 +36,7 @@ export const queries = {
   sample: id => live(`/samples/${at(id)}`),
   participants: () => live('/trajectory/subjects'),
   history: (id, { explain = false, until } = {}) =>
-    live(`/trajectory/subjects/${at(id)}?include_shap=${explain}${until == null ? '' : `&max_horizon_day=${until}`}`),
+    live(`/trajectory/subjects/${at(id)}?include_visits=false&include_shap=${explain}${until == null ? '' : `&max_horizon_day=${until}`}`),
   profile: id => live(`/research/digital-twin/ADAM1_BASELINE/${at(id)}`),
   visitLiterature: (participant, sample) =>
     live(`/trajectory/subjects/${at(participant)}/sample/${at(sample)}/literature`),

@@ -10,22 +10,8 @@ import os
 import hashlib
 import json
 import tempfile
-from typing import Dict, Any, Optional, List, Tuple
+from typing import Dict, Any, Optional, List
 import numpy as np
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (
-    accuracy_score,
-    roc_auc_score,
-    f1_score,
-    precision_score,
-    recall_score,
-    confusion_matrix,
-    roc_curve,
-)
-from xgboost import XGBClassifier
 import joblib
 
 from app.core.logging import get_logger
@@ -56,6 +42,11 @@ def training_fingerprint(X, y, features, seed=42, params=None) -> str:
 
 def get_model_instance(model_name: str, params: Optional[Dict[str, Any]] = None, seed: int = 42, scale_pos_weight: float = 1.0) -> Any:
     """Instantiate a model with appropriate default/configured hyperparameters."""
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.linear_model import LogisticRegression
+    from xgboost import XGBClassifier
     model_key = normalize_model_name(model_name)
     params = params or {}
 
@@ -113,6 +104,7 @@ def evaluate_model(
     y_test: np.ndarray,
 ) -> Dict[str, Any]:
     """Compute comprehensive performance metrics and ROC curve points."""
+    from sklearn.metrics import accuracy_score, roc_auc_score, f1_score, precision_score, recall_score, confusion_matrix, roc_curve
     y_pred_proba = model.predict_proba(X_test)[:, 1] if hasattr(model, "predict_proba") else model.predict(X_test)
     y_pred = (y_pred_proba >= 0.5).astype(int)
 
@@ -155,6 +147,7 @@ def train_and_evaluate(
     save_model: bool = True,
 ) -> Dict[str, Any]:
     """Train model, evaluate metrics, compute feature importances, and optionally serialize."""
+    from sklearn.pipeline import Pipeline
     model = get_model_instance(model_name, params=params, seed=seed, scale_pos_weight=scale_pos_weight)
     
     model.fit(X_train, y_train)

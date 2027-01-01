@@ -6,7 +6,7 @@ from app.main import app
 
 @pytest.mark.asyncio
 async def test_missing_rigor_report_is_explicit_404():
-    with patch('app.routers.research.load_rigor_report', return_value=None):
+    with patch('app.research.saved_reports.load_report', return_value=None):
         async with AsyncClient(transport=ASGITransport(app=app), base_url='http://test') as client:
             assert (await client.get('/api/research/rigor')).status_code == 404
 

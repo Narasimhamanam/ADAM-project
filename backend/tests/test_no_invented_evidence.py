@@ -34,7 +34,7 @@ async def test_synthesis_follows_each_samples_own_prediction():
 async def test_failed_prediction_is_reported_as_unavailable(monkeypatch):
     async def fail(*args, **kwargs):
         raise RuntimeError("model offline")
-    monkeypatch.setattr("app.routers.ml.predict_risk", fail)
+    monkeypatch.setattr("app.ml.predict_service.predict_one", fail)
     result = await AIRACoordinator().run_workflow("all", "assess", {"sample_id": "FB100"})
     classification = result["structured_agents"]["classification"]
     assert classification["predicted_probability"] is None

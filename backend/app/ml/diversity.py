@@ -14,7 +14,6 @@ import pandas as pd
 from functools import lru_cache
 from pathlib import Path
 from app.ingestion.pipeline import get_global_resources_dir
-from scipy.spatial.distance import braycurtis, jaccard, canberra
 
 from app.core.logging import get_logger
 
@@ -90,6 +89,7 @@ def compute_beta_diversity(
     2. Jaccard Distance: Dissimilarity of presence/absence binary profiles in [0, 1]
     3. Canberra Distance: sum(|u - v| / (|u| + |v|)) sensitive to rare taxa
     """
+    from scipy.spatial.distance import braycurtis, jaccard, canberra
     u = np.asarray(sample_vector, dtype=np.float64)
     v = np.asarray(reference_vector, dtype=np.float64)
 

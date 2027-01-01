@@ -7,7 +7,7 @@
   .site-mark { display: inline-flex; align-items: center; gap: .625rem; min-height: 44px; margin-right: auto; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
   .site-brain { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: rgb(var(--brand)); color: rgb(var(--on-brand)); }
   .site-nav { display: none; }
-  .icon-button { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; cursor: pointer; }
+  .icon-button { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; cursor: pointer; }
   .icon-button:hover { background: rgb(var(--ink) / .07); }
 
   @media (min-width: 640px) {

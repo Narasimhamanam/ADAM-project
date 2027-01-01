@@ -93,6 +93,7 @@ Before opening a pull request, run the checks relevant to your changes:
 
 ```bash
 cd backend
+pip install -r requirements-dev.txt
 python -m pytest tests -q
 ```
 

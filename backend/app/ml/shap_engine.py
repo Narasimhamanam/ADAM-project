@@ -7,24 +7,21 @@ Supports native XGBoost TreeSHAP (pred_contribs=True) and shap library fallback.
 """
 from __future__ import annotations
 
+from importlib.util import find_spec
 from typing import Dict, Any, List, Optional
 import numpy as np
-import xgboost as xgb
 
 from app.core.logging import get_logger
 
 logger = get_logger(__name__)
 
-# Optional import of shap
-try:
-    import shap
-    HAS_SHAP = True
-except ImportError:
-    HAS_SHAP = False
+# shap is optional, and large. It is only loaded when a forest is explained.
+HAS_SHAP = find_spec("shap") is not None
 
 
 def _compute_xgboost_shap(model: Any, X: np.ndarray) -> np.ndarray:
     """Compute exact TreeSHAP values using XGBoost native predictor."""
+    import xgboost as xgb
     booster = model.get_booster()
     dmat = xgb.DMatrix(X)
     # pred_contribs=True returns (N, M + 1) where the last column is the bias term
@@ -68,6 +65,7 @@ def compute_shap_explanations(
             # Native XGBoost TreeSHAP
             shap_array = _compute_xgboost_shap(clf, explain_transformed)
         elif HAS_SHAP and hasattr(clf, "estimators_"):
+            import shap
             explainer = shap.TreeExplainer(clf)
             sv = explainer.shap_values(explain_transformed)
             shap_array = sv[1] if isinstance(sv, list) and len(sv) == 2 else sv
@@ -133,6 +131,7 @@ def explain_single_sample(
     """
     Compute local SHAP breakdown for a single input patient vector.
     """
+    import xgboost as xgb
     if sample_vector.ndim == 1:
         sample_vector = sample_vector.reshape(1, -1)
 
@@ -158,6 +157,7 @@ def explain_single_sample(
             base_val = float(contribs[0, -1])
             method = "TreeSHAP (XGBoost Native)"
         elif HAS_SHAP and hasattr(clf, "estimators_"):
+            import shap
             explainer = shap.TreeExplainer(clf)
             sv = explainer.shap_values(sample_transformed)
             method = "TreeSHAP (Random Forest)"

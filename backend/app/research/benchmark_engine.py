@@ -11,24 +11,11 @@ Implements rigorous machine learning benchmark protocols:
 """
 from __future__ import annotations
 
-import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple, Any
 from enum import Enum
 import numpy as np
 import pandas as pd
-from sklearn.metrics import (
-    accuracy_score,
-    balanced_accuracy_score,
-    confusion_matrix,
-    f1_score,
-    precision_score,
-    recall_score,
-    roc_auc_score,
-    average_precision_score,
-    brier_score_loss,
-)
-from sklearn.model_selection import StratifiedGroupKFold
 
 
 class BenchmarkStatus(str, Enum):
@@ -140,6 +127,7 @@ def compute_binary_metrics_with_ci(
     Computes all standard discrimination and calibration metrics,
     with 95% Bootstrap Confidence Intervals sampled at the SUBJECT level.
     """
+    from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score, average_precision_score, brier_score_loss
     y_true = np.asarray(y_true)
     y_pred_proba = np.asarray(y_pred_proba, dtype=float)
     subject_ids = np.asarray(subject_ids)

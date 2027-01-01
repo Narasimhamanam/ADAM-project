@@ -9,13 +9,10 @@ from __future__ import annotations
 
 import os
 import threading
-from copy import deepcopy
-from typing import List, Tuple, Dict, Any, Optional
+from typing import List, Dict, Any, Optional
 
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
-from sklearn.utils.class_weight import compute_class_weight
 
 from app.core.logging import get_logger
 from app.ingestion.pipeline import get_global_resources_dir
@@ -92,6 +89,8 @@ def preprocess_and_split(
        (matching Cell 13 of original ADAM research notebooks).
     5. Validates 0 subject overlap between train and test splits.
     """
+    from sklearn.model_selection import train_test_split
+    from sklearn.utils.class_weight import compute_class_weight
     if excluded_columns is None:
         excluded_columns = DEFAULT_EXCLUDED_COLUMNS
 
@@ -186,6 +185,7 @@ def split_validation_from_train(
     Partition train_df at subject-level into train_sub and val_sub for threshold tuning.
     Guarantees that test_df remains completely isolated.
     """
+    from sklearn.model_selection import train_test_split
     if excluded_columns is None:
         excluded_columns = DEFAULT_EXCLUDED_COLUMNS
 

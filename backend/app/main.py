@@ -40,6 +40,7 @@ settings = get_settings()
 _ingestion_lock = asyncio.Lock()
 _ingestion_task: Optional[asyncio.Task] = None
 _prewarm_task: Optional[asyncio.Task] = None
+_literature_task: Optional[asyncio.Task] = None
 
 
 async def run_background_ingestion() -> None:
@@ -65,6 +66,11 @@ async def run_background_ingestion() -> None:
 async def _initialize_and_ingest() -> None:
     if await initialize_with_backoff():
         await run_background_ingestion()
+
+
+async def _warm_literature() -> None:
+    from app.rag.versioned_evidence import warm
+    await asyncio.to_thread(warm)
 
 
 async def _prewarm_performance_cache() -> None:
@@ -97,7 +103,7 @@ async def _prewarm_performance_cache() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Manage startup and shutdown lifecycle events."""
-    global _ingestion_task, _prewarm_task
+    global _ingestion_task, _prewarm_task, _literature_task
     # ── Startup ──────────────────────────────────────────────────────────
     logger.info(
         "Starting ADAM-1 Enhanced backend",
@@ -113,7 +119,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             raise RuntimeError("Required database unavailable after startup retries")
         _ingestion_task = asyncio.create_task(run_background_ingestion())
 
-    # 3. Pre-warm performance cache so the first user page load is instant
+    _literature_task = asyncio.create_task(_warm_literature())
+
+    # Pre-warm performance cache so the first user page load is instant
     _prewarm_task = (asyncio.create_task(_prewarm_performance_cache())
                      if settings.prewarm_performance_cache else None)
 
@@ -128,7 +136,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 async def _shutdown_background_tasks() -> None:
     # ── Shutdown ─────────────────────────────────────────────────────────
     logger.info("Shutting down ADAM-1 Enhanced backend")
-    for task, name in [(_ingestion_task, "ingestion"), (_prewarm_task, "prewarm")]:
+    for task, name in [(_ingestion_task, "ingestion"), (_prewarm_task, "prewarm"), (_literature_task, "literature")]:
         if task and not task.done():
             logger.info(f"Cancelling background {name} task on shutdown")
             task.cancel()

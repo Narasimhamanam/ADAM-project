@@ -4,6 +4,7 @@ import re
 import threading
 import time
 import xml.etree.ElementTree as ET
+from functools import lru_cache
 
 import httpx
 
@@ -18,10 +19,30 @@ TOPICS = {
                       ' OR "brain-gut axis"[Title/Abstract])',
 }
 _lock, _last = threading.Lock(), [0.0]
+REQUEST_SECONDS = 10
 
 
-def call(endpoint, client, **params):
-    """Rate-limited POST with retries. NCBI allows 3 requests a second, or 10 with a key."""
+@lru_cache(maxsize=1)
+def shared_client():
+    """One client for the life of the server, so later questions skip the secure connection set-up."""
+    return httpx.Client(timeout=REQUEST_SECONDS, limits=httpx.Limits(keepalive_expiry=60))
+
+
+def _left(deadline):
+    """Seconds until the deadline. Raises once it has passed."""
+    if deadline is None:
+        return float("inf")
+    left = deadline - time.monotonic()
+    if left <= 0:
+        raise httpx.ReadTimeout("The time allowed for PubMed has passed")
+    return left
+
+
+def call(endpoint, client, deadline=None, **params):
+    """Rate-limited POST with retries. NCBI allows 3 requests a second, or 10 with a key.
+
+    With a deadline, in time.monotonic() seconds, waiting and retrying stop there.
+    """
     key = os.getenv("NCBI_API_KEY")
     if key:
         params["api_key"] = key
@@ -32,7 +53,8 @@ def call(endpoint, client, **params):
                 time.sleep(wait)
             _last[0] = time.monotonic()
         try:
-            response = client.post(BASE + endpoint, data={"db": "pubmed", "tool": "adam-aira", **params})
+            limit = {"timeout": min(REQUEST_SECONDS, _left(deadline))} if deadline else {}
+            response = client.post(BASE + endpoint, data={"db": "pubmed", "tool": "adam-aira", **params}, **limit)
             if response.status_code == 200:
                 return response
             # NCBI intermittently answers valid requests with 400, so that is retried too.
@@ -41,12 +63,12 @@ def call(endpoint, client, **params):
         except httpx.TransportError:
             if attempt == 4:
                 raise
-        time.sleep(2 ** attempt)
+        time.sleep(min(2 ** attempt, _left(deadline)))
     raise httpx.HTTPError(f"PubMed {endpoint} did not succeed after retries")
 
 
-def search(client, term, **params):
-    data = call("esearch.fcgi", client, term=term, retmode="json", **params).json()["esearchresult"]
+def search(client, term, deadline=None, **params):
+    data = call("esearch.fcgi", client, deadline, term=term, retmode="json", **params).json()["esearchresult"]
     if "ERROR" in data or "count" not in data:
         raise ValueError(f"PubMed rejected the query: {data.get('ERROR', 'no count returned')}")
     return int(data["count"]), data.get("idlist", [])
@@ -107,10 +129,10 @@ def parse(xml):
         yield row
 
 
-def fetch(client, pmids):
+def fetch(client, pmids, deadline=None):
     for attempt in range(3):
         try:
-            return list(parse(call("efetch.fcgi", client, id=",".join(pmids), retmode="xml").content))
+            return list(parse(call("efetch.fcgi", client, deadline, id=",".join(pmids), retmode="xml").content))
         except ET.ParseError:  # A cut-off response is not valid XML.
             if attempt == 2:
                 raise

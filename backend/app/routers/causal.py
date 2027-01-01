@@ -1,6 +1,5 @@
 """Dedicated Causal-ADAM API. No reads or writes to baseline model caches."""
 from functools import lru_cache
-from pathlib import Path
 from threading import Lock
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -11,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.access import limited
 from app.research.causal_audit import NOTICE, load_audit
+from app.research.saved_reports import load_named
 
 
 class AcademicRoute(APIRoute):
@@ -59,8 +59,7 @@ def audit():
 @router.get("/literature")
 def literature():
     """Recorded comparison of published genus directions with this cohort."""
-    from app.research.rigor import ARTIFACT_DIR, load_report
-    report = load_report(str(Path(ARTIFACT_DIR) / "literature_concordance.json"))
+    report = load_named("literature_concordance.json")
     if not report:
         raise HTTPException(404, "The literature comparison has not been generated")
     return report

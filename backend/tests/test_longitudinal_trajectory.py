@@ -312,3 +312,14 @@ def test_same_day_rows_are_not_additional_days_of_follow_up(sample_longitudinal_
     assert traj["history"]["distinct_observed_days"] == 2
     assert traj["history"]["observations"][-1]["days_since_previous_sample"] == 0
     assert traj["history"]["longest_gap_days"] == 30
+
+
+def test_a_reader_can_leave_out_the_second_copy_of_each_visit():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    client = TestClient(app)
+    full = client.get("/api/trajectory/subjects/CH1-011")
+    lean = client.get("/api/trajectory/subjects/CH1-011?include_visits=false")
+    assert full.json()["visits"] and lean.json()["visits"] is None
+    assert {k: v for k, v in full.json().items() if k != "visits"} == {k: v for k, v in lean.json().items() if k != "visits"}
+    assert len(lean.content) < len(full.content) / 2

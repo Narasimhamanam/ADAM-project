@@ -11,7 +11,7 @@ The approved direction is **Slide glass**: glass for navigation and overlays, so
 | 4 | Motion | Done |
 | 5 | Features | Done |
 | 6 | Mobile and accessibility | Done |
-| 7 | Backend | Not started |
+| 7 | Backend | Done |
 | 8 | Testing and final polish | Not started |
 
 The phases up to 2 kept the old pages. Phase 3 replaced them.
@@ -115,6 +115,24 @@ Frame times were measured in a test browser without a graphics card, with the pr
 | `check_browsers.mjs webkit` | WebKitGTK, which shares Safari's engine: the same | No, run it by hand |
 
 Not checked: Safari itself, real phones and tablets, and screen readers. Automatic rules find only part of what a person using a screen reader would notice.
+
+## Backend
+
+Measured on Linux with Python 3.11, one worker, `VmRSS` of the server process:
+
+| Moment | Before | After |
+| --- | --- | --- |
+| Idle, a few seconds after start | 351 MB | 151 MB |
+| After opening a participant's record | not measured | 242 MB |
+| After a prediction with each of XGBoost and random forest | not measured | 349 MB |
+
+- **Modelling, plotting and language-model libraries load on first use.** The first request that needs one is slower: 0.4 to 0.9 seconds here, and more on a small server. `tests/test_lean_start.py` fails if one is imported at start-up again.
+- **Model outputs are unchanged.** Twenty replies (timelines, predictions with all three models, a workflow run, causal results and a report) were equal before and after, apart from times and dates. The stored fits were rebuilt because their key covers the source files. Every stored score, model and split is equal; only recorded latencies and memory use differ.
+- **AIRA keeps its PubMed connection open** and counts the topic papers once a day. It does both when the server starts, which sends PubMed the topic list and no question. This removes one request from each question, about 0.4 seconds.
+- **A live search stops after 25 seconds** and says that PubMed took too long. Retries could previously outlast the website's 90-second limit, and the visitor was told that this server had not answered.
+- **A participant's record is half the size before compression.** `include_visits=false` leaves out `visits`, which repeats `observations`. Without it the reply is as before.
+- **Routes only handle requests.** Shared work is in `app/rag/answering.py`, `app/ml/predict_service.py` and `app/research/saved_reports.py`. A test stops other modules from importing a route.
+- **`requirements.txt` is what the server needs.** `requirements-dev.txt` adds the test tools and Optuna, which only the repeated-split analysis uses.
 
 ## Access rules
 

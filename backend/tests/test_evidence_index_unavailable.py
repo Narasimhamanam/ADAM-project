@@ -5,7 +5,7 @@ import httpx
 import pytest
 
 from app.main import app
-from app.routers import answers
+from app.rag import answering as answers
 
 
 @pytest.mark.asyncio

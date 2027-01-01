@@ -204,7 +204,7 @@ Full interactive API docs: `http://localhost:8000/docs` (Swagger UI)
 
 ## 🧪 Automated Test Suite & Verification
 
-Run the backend tests from `backend/` after installing `requirements.txt`:
+Run the backend tests from `backend/` after installing `requirements-dev.txt`:
 
 ```bash
 python -m pytest tests -q

@@ -7,7 +7,9 @@ Clinical Frailty, and Biomarkers with semantic vector retrieval.
 from __future__ import annotations
 
 import os
-from typing import List, Dict, Any, Optional
+from functools import lru_cache
+from threading import Lock
+from typing import List, Dict, Any
 from app.rag.embeddings import SemanticSearchEngine
 from app.core.logging import get_logger
 
@@ -31,13 +33,20 @@ for doc in PUBMED_CORPUS_RAW:
     d["snippet"] = abst[:250] + ("..." if len(abst) > 250 else "")
     PUBMED_CORPUS.append(d)
 
-_SEARCH_ENGINE = SemanticSearchEngine()
-_SEARCH_ENGINE.index_documents(PUBMED_CORPUS)
+_ENGINE_LOCK = Lock()
+
+
+@lru_cache(maxsize=1)
+def _build_engine() -> SemanticSearchEngine:
+    engine = SemanticSearchEngine()
+    engine.index_documents(PUBMED_CORPUS)
+    return engine
 
 
 def get_literature_engine() -> SemanticSearchEngine:
-    """Return initialized semantic literature engine."""
-    return _SEARCH_ENGINE
+    """The search engine for the bundled set, indexed on first use."""
+    with _ENGINE_LOCK:
+        return _build_engine()
 
 
 def search_literature(query: str, top_k: int = 5, min_threshold: float = 0.05) -> List[Dict[str, Any]]:

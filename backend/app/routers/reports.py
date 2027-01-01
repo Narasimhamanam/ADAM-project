@@ -10,15 +10,13 @@ from typing import Literal
 import pandas as pd
 from fastapi import APIRouter, Depends, Path
 from fastapi.responses import JSONResponse, Response
-from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.figure import Figure
 
 from app.core.access import limited
 from app.ml.data_loader import load_dataset_df
 from app.ml.predict_service import get_cached_split, get_or_load_model, get_sample_prediction_details
 from app.research.digital_twin import clinical_matches
+from app.research.saved_reports import rigor_with_validation
 from app.rag.literature_store import get_all_articles
-from app.routers.research import get_rigor_report
 
 router = APIRouter(prefix="/reports", tags=["Research reports"])
 PDF_LOCK = Lock()
@@ -29,7 +27,7 @@ async def record_report(sample_id):
     prediction = await get_sample_prediction_details(sample_id, "xgboost")
     frame = load_dataset_df()
     row = frame.loc[frame["Sample ID"] == prediction.sample_id].iloc[0]
-    rigor = get_rigor_report()
+    rigor = rigor_with_validation()
     split = get_cached_split()
     model = await asyncio.to_thread(get_or_load_model, "xgboost", split)
     version = hashlib.sha256(model.get_booster().save_raw()).hexdigest()
@@ -56,6 +54,8 @@ async def record_report(sample_id):
 
 
 def render_pdf(r):
+    from matplotlib.backends.backend_pdf import PdfPages
+    from matplotlib.figure import Figure
     v = r["validation"]
     lines = [("Record", [f"Subject {r['study_id']} | {r['cohort']} | Visit day {r['visit_day']}",
                          *[f"{k}: {number if number is not None else 'Unavailable'}" for k,number in r["clinical_covariates"].items()]]),

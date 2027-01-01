@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, Optional
 import numpy as np
 import pandas as pd
 from fastapi import HTTPException, status
@@ -26,6 +26,8 @@ from app.ml.models import train_and_evaluate, load_saved_model, training_fingerp
 from app.ml.shap_engine import explain_single_sample
 from app.schemas.ml import (
     FeatureContribution,
+    PredictRequest,
+    PredictResponse,
     GroundTruthDetail,
     PatientMetadata,
     PredictionDetail,
@@ -261,3 +263,98 @@ async def get_sample_prediction_details(
         confidence=confidence,
         feature_contributions=contributions,
     )
+
+
+async def predict_one(payload: PredictRequest) -> PredictResponse:
+    """Score one recorded sample, or one set of values, and explain the score."""
+    try:
+        model_name = (payload.model_name or "xgboost").lower()
+        split = get_cached_split(seed=42)
+        feature_names = split["feature_columns"]
+
+        model = await asyncio.to_thread(get_or_load_model, model_name, split)
+
+        # Extract and sanitize sample vector matching exact training feature order
+        if payload.sample_id:
+            df = load_dataset_df()
+            matching = df[df["Sample ID"] == payload.sample_id]
+            if matching.empty:
+                raise HTTPException(status_code=404, detail=f"Sample ID {payload.sample_id} not found in cohort")
+            
+            sample_row = matching.iloc[0]
+            feature_vals = []
+            for col in feature_names:
+                if col in sample_row:
+                    val = pd.to_numeric(sample_row[col], errors="coerce")
+                    feature_vals.append(0.0 if pd.isna(val) else float(val))
+                else:
+                    feature_vals.append(0.0)
+            vector = np.array(feature_vals, dtype=np.float64)
+            sample_id = payload.sample_id
+        elif payload.features:
+            feature_vals = []
+            for col in feature_names:
+                val = pd.to_numeric(payload.features.get(col, 0.0), errors="coerce")
+                feature_vals.append(0.0 if pd.isna(val) else float(val))
+            vector = np.array(feature_vals, dtype=np.float64)
+            sample_id = "custom_profile"
+        else:
+            # Default to first test sample
+            vector = split["X_test"][0]
+            sample_id = split["test_sample_ids"][0] if split.get("test_sample_ids") else "test_sample_0"
+
+        # Compute SHAP explanation and probabilities in background thread to avoid event loop starving
+        explanation = await asyncio.to_thread(
+            explain_single_sample,
+            model=model,
+            sample_vector=vector,
+            feature_names=feature_names,
+            X_background=split["X_train"],
+            top_k=15,
+        )
+
+        proba = float(explanation["prediction_probability"])
+        label = int(explanation["prediction_binary"])
+        confidence = float(max(proba, 1.0 - proba))
+        risk_level = "High Risk" if proba >= 0.65 else "Moderate Risk" if proba >= 0.35 else "Low Risk"
+
+        logger.info(
+            "Executed ML inference",
+            model_name=model_name,
+            sample_id=sample_id,
+            vector_shape=vector.shape,
+            risk_probability=round(proba, 4),
+            predicted_label=label,
+            confidence=round(confidence, 4),
+        )
+
+        contributions = [
+            FeatureContribution(
+                feature=c["feature"],
+                feature_value=c["feature_value"],
+                shap_value=c["shap_value"],
+                impact=c["impact"],
+            )
+            for c in explanation["feature_contributions"]
+        ]
+
+        return PredictResponse(
+            model_name=model_name,
+            sample_id=sample_id,
+            alzheimers_risk_probability=proba,
+            predicted_label=label,
+            alzheimers_prediction=label,
+            risk_level=risk_level,
+            confidence=confidence,
+            feature_contributions=contributions,
+            fitted_with_participant=fitted_with(payload.sample_id),
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Prediction failed", error=str(e))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Prediction failed: {str(e)}",
+        )

@@ -6,23 +6,20 @@ and global/local SHAP biomarker explanations.
 """
 from __future__ import annotations
 
-import os
 import asyncio
 from typing import Dict, Any, List, Optional
-import numpy as np
-import pandas as pd
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 
 from app.core.access import check_admin_token, limited, require_admin
 from app.core.logging import get_logger
 from app.ml.data_loader import load_dataset_df, preprocess_and_split
-from app.ml.models import train_and_evaluate, get_model_instance, load_saved_model
+from app.ml.models import train_and_evaluate, get_model_instance
 from app.ml.baseline_loader import (
     load_baseline_experiments,
     get_aggregated_benchmarks,
     load_baseline_shap_rankings,
 )
-from app.ml.shap_engine import compute_shap_explanations, explain_single_sample
+from app.ml.shap_engine import compute_shap_explanations
 from app.schemas.ml import (
     ExperimentRecord,
     BenchmarkSummaryResponse,
@@ -30,14 +27,12 @@ from app.schemas.ml import (
     TrainResponse,
     PredictRequest,
     PredictResponse,
-    FeatureContribution,
     ShapGlobalResponse,
-    ShapFeatureRank,
     WorkflowExecuteRequest,
     PerformanceComparisonResponse,
     SamplePredictionResponse,
 )
-from app.ml.predict_service import fitted_with, get_sample_prediction_details, get_or_load_model
+from app.ml.predict_service import fitted_with, get_cached_split, get_sample_prediction_details, predict_one
 from app.ml.performance import get_full_performance_comparison
 from app.ml.ablation import evaluate_ablation_run
 from app.ml.efficiency import profile_pipeline_efficiency
@@ -51,16 +46,6 @@ router = APIRouter(prefix="/ml", tags=["machine-learning"])
 
 # In-memory cached trained models
 _TRAINED_MODELS: Dict[str, Any] = {}
-_CACHED_DATA: Optional[Dict[str, Any]] = None
-
-
-def get_cached_split(seed: int = 42) -> Dict[str, Any]:
-    """Cache data split in memory for fast prediction & SHAP."""
-    global _CACHED_DATA
-    if _CACHED_DATA is None or _CACHED_DATA.get("seed") != seed:
-        df = load_dataset_df()
-        _CACHED_DATA = preprocess_and_split(df, seed=seed)
-    return _CACHED_DATA
 
 
 @router.get(
@@ -154,97 +139,7 @@ async def train_model(payload: TrainRequest) -> TrainResponse:
     description="Calculates Alzheimer's disease probability and SHAP feature contributions for a given sample or feature vector.",
 )
 async def predict_risk(payload: PredictRequest) -> PredictResponse:
-    try:
-        model_name = (payload.model_name or "xgboost").lower()
-        split = get_cached_split(seed=42)
-        feature_names = split["feature_columns"]
-
-        model = await asyncio.to_thread(get_or_load_model, model_name, split)
-
-        # Extract and sanitize sample vector matching exact training feature order
-        if payload.sample_id:
-            df = load_dataset_df()
-            matching = df[df["Sample ID"] == payload.sample_id]
-            if matching.empty:
-                raise HTTPException(status_code=404, detail=f"Sample ID {payload.sample_id} not found in cohort")
-            
-            sample_row = matching.iloc[0]
-            feature_vals = []
-            for col in feature_names:
-                if col in sample_row:
-                    val = pd.to_numeric(sample_row[col], errors="coerce")
-                    feature_vals.append(0.0 if pd.isna(val) else float(val))
-                else:
-                    feature_vals.append(0.0)
-            vector = np.array(feature_vals, dtype=np.float64)
-            sample_id = payload.sample_id
-        elif payload.features:
-            feature_vals = []
-            for col in feature_names:
-                val = pd.to_numeric(payload.features.get(col, 0.0), errors="coerce")
-                feature_vals.append(0.0 if pd.isna(val) else float(val))
-            vector = np.array(feature_vals, dtype=np.float64)
-            sample_id = "custom_profile"
-        else:
-            # Default to first test sample
-            vector = split["X_test"][0]
-            sample_id = split["test_sample_ids"][0] if split.get("test_sample_ids") else "test_sample_0"
-
-        # Compute SHAP explanation and probabilities in background thread to avoid event loop starving
-        explanation = await asyncio.to_thread(
-            explain_single_sample,
-            model=model,
-            sample_vector=vector,
-            feature_names=feature_names,
-            X_background=split["X_train"],
-            top_k=15,
-        )
-
-        proba = float(explanation["prediction_probability"])
-        label = int(explanation["prediction_binary"])
-        confidence = float(max(proba, 1.0 - proba))
-        risk_level = "High Risk" if proba >= 0.65 else "Moderate Risk" if proba >= 0.35 else "Low Risk"
-
-        logger.info(
-            "Executed ML inference",
-            model_name=model_name,
-            sample_id=sample_id,
-            vector_shape=vector.shape,
-            risk_probability=round(proba, 4),
-            predicted_label=label,
-            confidence=round(confidence, 4),
-        )
-
-        contributions = [
-            FeatureContribution(
-                feature=c["feature"],
-                feature_value=c["feature_value"],
-                shap_value=c["shap_value"],
-                impact=c["impact"],
-            )
-            for c in explanation["feature_contributions"]
-        ]
-
-        return PredictResponse(
-            model_name=model_name,
-            sample_id=sample_id,
-            alzheimers_risk_probability=proba,
-            predicted_label=label,
-            alzheimers_prediction=label,
-            risk_level=risk_level,
-            confidence=confidence,
-            feature_contributions=contributions,
-            fitted_with_participant=fitted_with(payload.sample_id),
-        )
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error("Prediction failed", error=str(e))
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Prediction failed: {str(e)}",
-        )
+    return await predict_one(payload)
 
 
 @router.get(

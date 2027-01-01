@@ -18,14 +18,12 @@ Handles:
 """
 from __future__ import annotations
 
-import json
 import os
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional, Type
 
-from groq import Groq, APIError, RateLimitError
 from pydantic import BaseModel
 
 from app.config import get_settings
@@ -91,6 +89,7 @@ class GroqClient:
     """Encapsulates the Groq Python SDK client for ADAM reasoning agents."""
 
     def __init__(self, api_key: Optional[str] = None):
+        from groq import Groq
         self._api_key = api_key or os.environ.get("GROQ_API_KEY") or get_settings().groq_api_key
         self._client: Optional[Groq] = None
         if self._api_key and self._api_key.strip():
@@ -118,6 +117,7 @@ class GroqClient:
         max_retries: int = 4,
     ) -> GroqCallResult:
         """Execute text generation for the Summarization Agent."""
+        from groq import APIError, RateLimitError
         if not self.is_available:
             return GroqCallResult(
                 status="LIVE_FAILED",
@@ -247,6 +247,7 @@ class GroqClient:
         max_retries: int = 4,
     ) -> GroqCallResult:
         """Execute structured JSON schema generation and Pydantic validation for the Classification Agent."""
+        from groq import APIError, RateLimitError
         if not self.is_available:
             return GroqCallResult(
                 status="LIVE_FAILED",

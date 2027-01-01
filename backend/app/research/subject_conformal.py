@@ -6,7 +6,6 @@ from math import ceil
 from time import perf_counter
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, roc_auc_score
 
 from app.ml.data_loader import DEFAULT_EXCLUDED_COLUMNS
 from app.ml.diversity import get_taxa_columns
@@ -67,6 +66,7 @@ def compact_columns(X: np.ndarray, subjects: np.ndarray, taxonomy: np.ndarray) -
 
 
 def summarize(labels, probabilities, sets, subjects):
+    from sklearn.metrics import accuracy_score, brier_score_loss, f1_score, roc_auc_score
     rows = np.arange(len(labels))
     covered = sets[rows, labels]
     singleton = sets.sum(axis=1) == 1
