@@ -13,8 +13,9 @@ python -m uvicorn app.main:app
 ```
 
 From frontend run npm ci and npm run dev. Open /causal or follow the Rigor Suite link.
-The API fits ten models once per process on first use. Restart after data changes.
-It does not load pickles, reuse trained baseline models or write prediction caches.
+The API loads ten stored models from `artifacts/fitted/causal.npz`, so a small server does not train them
+while a visitor waits. The file records a hash of the data and code. If either changed, the API fits again.
+Rebuild it with `python -m app.research.build_fitted`. It contains no pickles and no baseline models.
 The CLI replaces only a dedicated causal-audit.json. Its report includes study sample IDs.
 Keep sample data within the authorized research environment.
 

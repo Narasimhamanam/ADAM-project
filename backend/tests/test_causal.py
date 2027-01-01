@@ -13,6 +13,21 @@ from app.research.subject_conformal import run_subject_benchmark, subject_folds
 from app.routers.causal import router, engine
 
 
+def assert_close(a, b):
+    if isinstance(a, dict):
+        assert a.keys() == b.keys()
+        for key in a:
+            assert_close(a[key], b[key])
+    elif isinstance(a, (list, tuple)):
+        assert len(a) == len(b)
+        for x, y in zip(a, b):
+            assert_close(x, y)
+    elif isinstance(a, float):
+        assert a == pytest.approx(b, abs=1e-6)
+    else:
+        assert a == b
+
+
 @pytest.fixture(scope="module")
 def audit():
     return engine()
@@ -44,7 +59,14 @@ def test_registry_and_raw_parity(audit):
 
 
 def test_determinism(audit, tmp_path):
-    assert Audit().report == audit.report
+    fresh = Audit()
+    skip = {"software"}  # Library and Python versions describe the machine that fitted the models.
+    assert_close({k: v for k, v in fresh.report.items() if k not in skip},
+                 {k: v for k, v in audit.report.items() if k not in skip})
+    for name in ("raw", "excluded"):
+        np.testing.assert_allclose(fresh.shap[name], audit.shap[name], atol=1e-5)
+    row = audit.effects[0]
+    assert_close(fresh.simulate(audit.ids[0], row["feature"], 0.0), audit.simulate(audit.ids[0], row["feature"], 0.0))
     path = tmp_path / "causal-audit.json"
     save(audit.report, path)
     assert json.loads(path.read_text()) == audit.report

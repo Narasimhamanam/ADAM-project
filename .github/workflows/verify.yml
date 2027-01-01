@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - run: python -m pip install -r requirements.txt
@@ -124,7 +124,7 @@ jobs:
             wait "$API_PID" 2>/dev/null || true
           }
           trap stop_api EXIT
-          start_api -u AIRA_READ_DSN -u AIRA_INDEX_VERSION
+          start_api -u AIRA_READ_DSN -u AIRA_INDEX_VERSION AIRA_LIVE_PUBMED=false
           (cd frontend && VITE_API_URL=http://127.0.0.1:8000 npm run preview) > /tmp/adam-web.log 2>&1 &
           for attempt in $(seq 1 60); do
             if curl -fsS 'http://127.0.0.1:3000/api/ml/samples?limit=1' >/dev/null 2>&1; then break; fi

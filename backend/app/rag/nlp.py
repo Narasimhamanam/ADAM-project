@@ -44,7 +44,7 @@ SYNONYMS = [
 # Short or ambiguous names count only when written in this exact case.
 CASED = {"MCI", "PET", "PPI", "PPIs", "FMT", "AD", "BBB", "LPS", "MRI", "CSF", "SCFA", "SCFAs", "T2DM", "APOE"}
 
-STOP = set("""mention mentions mentioned mentioning a about above after all also am an and any are as at be because been before being between both but
+STOP = set("""producing mention mentions mentioned mentioning a about above after all also am an and any are as at be because been before being between both but
 by can could did do does doing during each etc explain few find finding findings for found from further give had has
 have having how however i if in indicate indicated into is it its itself know known known like made main make many may me
 might more most much must my no nor not now of on only or other our out over own paper papers patient patients people
@@ -129,6 +129,19 @@ def concepts(question):
     return out
 
 
+AUTHOR = re.compile(r"\b([A-Z][\w'’-]+)(?:,? (?:and|&) [A-Z][\w'’-]+)?(?:,? et al\b\.?| and colleagues\b|(?<=\w)'s (?:study|paper|team)\b)"
+                    r"|\bdid ([A-Z][\w'’-]+) (?:find|report|conclude|observe|publish|write|discover)\b")
+
+
+def split_author(question):
+    """(author named in the question or None, question without the name)."""
+    m = AUTHOR.search(question)
+    if not m:
+        return None, question
+    name = m[1] or m[2]
+    return name, question[:m.start()] + " " + question[m.end():]
+
+
 def question_type(question):
     q = question.strip().lower()
     if re.match(r"how many (?:papers|studies|articles|publications)\b", q):
@@ -175,6 +188,8 @@ def score_passage(groups, weights, title, body, kind="open"):
             continue
         hit = matched(groups, text)
         direct = sum(w for w, h in zip(weights, hit) if h) / total
+        if not groups:
+            direct = 1.0  # Only an author was named; any finding in the paper will do.
         if not direct:
             continue
         # A sentence may rely on its own title for part of the question's context.
@@ -188,7 +203,9 @@ def score_passage(groups, weights, title, body, kind="open"):
         if kind == "definition":
             value += 0.1 * bool(DEFINITION_CUE.search(text))
             opening = re.match(r"(?:the |an? )?([\w' -]{2,60}?)(?: \([^)]*\))?,? (?:is|are|refers?|describes|involves) ", text, re.I)
-            value += 0.35 * bool(opening and any(matched(groups, opening[1])))
+            if opening and any(matched(groups, opening[1])):
+                value += 0.35 + 0.5 * bool(re.match(r"(?:an?|the (?:most|leading|main)|one of|defined|characteri[sz]ed)\b",
+                                                    text[opening.end():], re.I))
         value -= 0.05 * max(0.0, math.log(len(text) / 220)) + 0.15 * text.endswith("?")
         if best is None or value > best[0]:
             best = (value, text, offset, direct, passage)

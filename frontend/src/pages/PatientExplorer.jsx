@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import ResearchTwinLab from '../components/ResearchTwinLab'
+import ParticipantSimulation from '../components/ParticipantSimulation'
+import { VisitChart, VisitMeasurements } from '../components/VisitHistory'
 import {
   Users,
   Search,
@@ -47,6 +49,7 @@ export default function PatientExplorer() {
   const [loadingList, setLoadingList] = useState(true)
   const [listError, setListError] = useState(null)
   const [detailError, setDetailError] = useState(null)
+  const [profileError, setProfileError] = useState(null)
 
   const [activeTab, setActiveTab] = useState('timeline')
 
@@ -87,33 +90,16 @@ export default function PatientExplorer() {
     setDigitalTwinProfile(null)
     setLoadingSubject(true)
     setDetailError(null)
-
+    setProfileError(null)
+    // The profile only adds detail, so the recorded visits never wait for it.
+    fetchDigitalTwinProfile('ADAM1_BASELINE', subjId)
+      .then(profile => { if (request === detailSequence.current) setDigitalTwinProfile(profile) })
+      .catch(err => { if (request === detailSequence.current) setProfileError(err.message) })
     try {
-      // Parallel fetch of subject trajectory and digital twin profile with timeout protection
-      const [trajRes, twinRes] = await Promise.allSettled([
-        fetchSubjectTrajectory(subjId, false), // includeShap=false keeps browsing instant and memory-safe
-        fetchDigitalTwinProfile('ADAM1_BASELINE', subjId),
-      ])
-
-      if (request !== detailSequence.current) return
-      if (trajRes.status === 'fulfilled' && trajRes.value) {
-        setTrajectoryData(trajRes.value)
-      } else if (trajRes.status === 'rejected') {
-        console.warn('Trajectory fetch warning:', trajRes.reason)
-      }
-
-      if (twinRes.status === 'fulfilled' && twinRes.value) {
-        setDigitalTwinProfile(twinRes.value)
-      } else if (twinRes.status === 'rejected') {
-        console.warn('Digital twin fetch warning:', twinRes.reason)
-      }
-
-      if (trajRes.status === 'rejected' && twinRes.status === 'rejected') {
-        setDetailError('Could not load participant detail records from server.')
-      }
+      const visits = await fetchSubjectTrajectory(subjId, false)
+      if (request === detailSequence.current) setTrajectoryData(visits)
     } catch (err) {
-      console.error('Failed to load participant detail:', err)
-      setDetailError(err.message || 'Failed to retrieve participant records.')
+      if (request === detailSequence.current) setDetailError(err.message || 'Failed to retrieve participant records.')
     } finally {
       if (request === detailSequence.current) setLoadingSubject(false)
     }
@@ -192,10 +178,12 @@ export default function PatientExplorer() {
         clinical: obs.clinical_features || {},
         diversity: obs.diversity_metrics || {},
         key_taxa: keyTaxa,
+        species: obs.key_species_abundance || {},
       }
     })
   }, [trajectoryData])
 
+  const missing = profileError ? 'Unavailable' : 'Loading…'
   const totalFollowUpSpan = useMemo(() => {
     if (timelineObservations.length > 1) {
       const days = timelineObservations.map((o) => o.study_day).filter(Number.isFinite)
@@ -214,7 +202,7 @@ export default function PatientExplorer() {
             <span>Participant &amp; Longitudinal History Explorer</span>
           </h1>
           <p className="text-xs text-surface-400 mt-0.5">
-            Explore recorded cohort visits, then try future scenarios in a separate synthetic lab.
+            Explore recorded visits and measurements, then test how the models respond to changes.
           </p>
         </div>
 
@@ -254,7 +242,6 @@ export default function PatientExplorer() {
         </div>
       </div>
 
-      {activeTab === 'lab' ? <ResearchTwinLab /> : <>
       <Link to="/research/longitudinal" className="inline-block text-sm font-semibold text-primary-300 underline">
         Open detailed longitudinal history
       </Link>
@@ -408,8 +395,8 @@ export default function PatientExplorer() {
 
           {loadingSubject ? (
             <div className="card p-12 text-center space-y-3">
-              <LoadingSpinner size="md" />
-              <p className="text-xs text-surface-400">Loading participant records &amp; trajectory...</p>
+              <LoadingSpinner message="Loading participant records…" />
+              <p className="text-xs text-surface-400">A server that has been idle can take a minute to wake.</p>
             </div>
           ) : (
             <>
@@ -417,9 +404,6 @@ export default function PatientExplorer() {
               <div className="card p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-surface-700/60">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-surface-800 border border-surface-700 flex items-center justify-center font-mono font-bold text-primary-400">
-                      {(selectedSubjectId || '').replace('CH', '')}
-                    </div>
                     <div>
                       <h2 className="text-lg font-bold text-surface-50 font-mono flex items-center gap-2">
                         {selectedSubjectId || 'Unavailable'}
@@ -451,13 +435,13 @@ export default function PatientExplorer() {
                   <div className="p-2.5 rounded-lg bg-surface-900 border border-surface-700/60">
                     <span className="text-surface-400 block text-[11px]">Age Category:</span>
                     <span className="text-surface-100 font-semibold font-mono">
-                      {digitalTwinProfile?.clinical_baseline?.age_cat ?? 'Unavailable'}
+                      {digitalTwinProfile?.clinical_baseline?.age_cat ?? missing}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-surface-900 border border-surface-700/60">
                     <span className="text-surface-400 block text-[11px]">Biological Sex:</span>
                     <span className="text-surface-100 font-semibold">
-                      {digitalTwinProfile?.sex ?? 'Unavailable'}
+                      {digitalTwinProfile?.sex ?? missing}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-surface-900 border border-surface-700/60">
@@ -484,6 +468,11 @@ export default function PatientExplorer() {
                 </div>
               </div>
 
+              {activeTab === 'lab' && <>
+                <ParticipantSimulation key={selectedSubjectId} subjectId={selectedSubjectId} visits={timelineObservations} />
+                <ResearchTwinLab />
+              </>}
+
               {/* ── Tab 1: Longitudinal Timeline ── */}
               {activeTab === 'timeline' && (
                 <div className="card p-5 space-y-4">
@@ -496,6 +485,14 @@ export default function PatientExplorer() {
                       Follow-up Span: {totalFollowUpSpan > 0 ? `${totalFollowUpSpan} days` : 'Not measurable'}
                     </span>
                   </div>
+
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <VisitChart visits={timelineObservations} label="Held-out classifier score" max={1}
+                      read={v => v.ad_probability} format={v => `${Math.round(v * 100)}%`} />
+                    <VisitChart visits={timelineObservations} label="Shannon diversity"
+                      read={v => v.diversity.shannon_index} format={v => v.toFixed(1)} />
+                  </div>
+                  <p className="text-xs text-surface-400">Scores come from a model that never saw this participant. They are uncalibrated and not a forecast.</p>
 
                   {timelineObservations.length > 0 ? (
                     <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-700">
@@ -523,7 +520,7 @@ export default function PatientExplorer() {
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                  <span className="text-[11px] text-surface-400">Retrospective classifier score:</span>
+                                  <span className="text-[11px] text-surface-400">Held-out classifier score:</span>
                                   <span className="font-mono font-bold text-surface-50">
                                     {Number.isFinite(prob) ? (prob * 100).toFixed(1) + '%' : 'Unavailable'}
                                   </span>
@@ -565,6 +562,10 @@ export default function PatientExplorer() {
               )}
 
               {/* ── Tab 2: Digital Twin & Biomarkers ── */}
+              {activeTab === 'clinical' && timelineObservations.length > 0 && <section className="card p-5 space-y-3">
+                <h3 className="text-sm font-bold text-surface-50">Recorded measurements by visit</h3>
+                <VisitMeasurements visits={timelineObservations} />
+              </section>}
               {activeTab === 'clinical' && digitalTwinProfile && <section className="card p-4 space-y-2">
                 <h3>Clinical matches for {digitalTwinProfile.participant_id}</h3>
                 <p>First visit per subject. Similarity equals one minus the mean range-scaled difference in age, frailty and malnutrition. Descriptive similarity has no calibrated confidence interval.</p>
@@ -613,7 +614,7 @@ export default function PatientExplorer() {
                     </div>
                   ) : (
                     <div className="p-6 text-center text-xs text-surface-500 bg-surface-900 rounded-lg">
-                      Digital twin profile unavailable.
+                      {profileError || 'Loading profile…'}
                     </div>
                   )}
                 </div>
@@ -623,7 +624,6 @@ export default function PatientExplorer() {
           )}
         </div>
       </div>
-      </>}
     </div>
   )
 }

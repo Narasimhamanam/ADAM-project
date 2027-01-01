@@ -70,7 +70,9 @@ void main(){
     base *= 1.15;
   }
 
-  gl_FragColor = vec4(base, 1.0 - smoothstep(0.97, 1.0, r));
+  // Premultiplied alpha: without it the corners outside the sphere show as a bright square.
+  float alpha = 1.0 - smoothstep(0.97, 1.0, r);
+  gl_FragColor = vec4(clamp(base, 0.0, 1.0) * alpha, alpha);
 }`
 
 export default function OrbCanvas({ state }) {

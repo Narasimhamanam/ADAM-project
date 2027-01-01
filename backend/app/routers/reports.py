@@ -28,7 +28,7 @@ async def record_report(sample_id):
     prediction = await get_sample_prediction_details(sample_id, "xgboost")
     frame = load_dataset_df()
     row = frame.loc[frame["Sample ID"] == prediction.sample_id].iloc[0]
-    rigor = await get_rigor_report()
+    rigor = get_rigor_report()
     split = get_cached_split()
     model = await asyncio.to_thread(get_or_load_model, "xgboost", split)
     version = hashlib.sha256(model.get_booster().save_raw()).hexdigest()

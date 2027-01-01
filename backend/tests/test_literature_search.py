@@ -129,3 +129,47 @@ def test_language_model_answers_are_used_only_when_they_pass(live, monkeypatch, 
     out = answer_question(Question(question="butyrate and amyloid burden"))
     assert out["answer_mode"] == mode
     assert ("cured" in out["answer"]) is False
+
+
+def test_live_search_is_the_default_and_an_outage_is_named(monkeypatch):
+    import httpx
+    from app.rag import pubmed
+    for name in ("AIRA_LIVE_PUBMED", "AIRA_READ_DSN", "AIRA_INDEX_VERSION", "AIRA_EVIDENCE_MODE"):
+        monkeypatch.delenv(name, raising=False)
+
+    def down(*args, **kwargs):
+        raise httpx.ConnectError("down")
+    monkeypatch.setattr(pubmed, "search", down)
+    assert answer_question(Question(question="butyrate and amyloid"))["answer"] == "PubMed did not respond."
+
+
+@pytest.mark.parametrize("question,author", [
+    ("What did Haran et al. find regarding butyrate-producing bacteria?", "Haran"),
+    ("What did Haran find about P-glycoprotein?", "Haran"),
+    ("What did Park and Lee et al. report?", "Park"),
+    ("Smith and colleagues on tau", "Smith"),
+    ("Does butyrate reduce amyloid?", None),
+    ("Did Lecanemab show benefit?", None),
+])
+def test_named_author(question, author):
+    found, rest = nlp.split_author(question)
+    assert found == author and (not author or author not in rest)
+
+
+def test_author_question_searches_only_that_author(monkeypatch):
+    from app.rag import pubmed
+    monkeypatch.setenv("AIRA_LIVE_PUBMED", "true")
+    for name in ("AIRA_READ_DSN", "AIRA_INDEX_VERSION", "AIRA_EVIDENCE_MODE"):
+        monkeypatch.delenv(name, raising=False)
+    terms = []
+    monkeypatch.setattr(pubmed, "search", lambda client, term, **k: terms.append(term) or (0, []))
+    out = answer_question(Question(question="What did Haran et al. find regarding butyrate-producing bacteria?"))
+    assert len(terms) > 2 and all("Haran[au]" in t for t in terms[1:])
+    assert out["sources"] == []
+
+
+def test_definition_prefers_a_sentence_that_defines():
+    groups = nlp.concepts("What is AD?")
+    score = lambda text: nlp.score_passage(groups, [1.0], "Alzheimer's disease", text, "definition")[0]
+    assert score("Alzheimer's disease (AD) is a neurodegenerative disorder with memory loss.") > score(
+        "Conclusions: Alzheimer's disease incidence decreased significantly in this study.")

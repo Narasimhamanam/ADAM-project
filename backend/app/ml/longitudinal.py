@@ -21,6 +21,7 @@ from datetime import datetime, date
 
 from app.core.logging import get_logger
 from app.ml.data_loader import load_dataset_df, DEFAULT_EXCLUDED_COLUMNS
+from app.ml.subject_predictions import subject_held_out
 from app.ml.models import load_saved_model, train_and_evaluate, get_model_instance
 from app.ml.diversity import compute_alpha_diversity, compute_beta_diversity, get_taxa_columns
 from app.ml.shap_engine import explain_single_sample
@@ -234,7 +235,14 @@ class LongitudinalTrajectoryService:
                 f"The first recorded study day is {int(sorted_rows['day'].iloc[0])}."
             )
 
-        model, feature_cols = self._ensure_model()
+        # Score each visit with the model that never saw this subject.
+        try:
+            held_out = subject_held_out(self.df)
+            model = held_out.models[held_out.fold[active_rows["Sample ID"].iloc[0]]]
+            feature_cols, model_version = held_out.features, "xgboost_subject_held_out_v1"
+        except ValueError:  # Too few subjects to hold any out.
+            held_out, model_version = None, "xgboost_adam_v1.0"
+            model, feature_cols = self._ensure_model()
         taxa_cols = get_taxa_columns(self.df)
         observations = []
         history_observations = []
@@ -449,7 +457,7 @@ class LongitudinalTrajectoryService:
             "observations": observations,
             "visits": visits_alias,
             "history": history,
-            "model_version": "xgboost_adam_v1.0",
+            "model_version": model_version,
             "feature_schema_version": "adam_v1_1044",
         }
 

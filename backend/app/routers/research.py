@@ -80,7 +80,7 @@ def get_subject_conformal_benchmark(
 # ─────────────────────────────────────────────────────────────────────────────
 
 @router.get("/datasets", summary="List all candidate and baseline research cohorts")
-async def list_datasets(category: Optional[str] = Query(None, description="Filter by cohort category")):
+def list_datasets(category: Optional[str] = Query(None, description="Filter by cohort category")):
     """Returns all registered datasets with verified access status, accession, and license."""
     datasets = get_all_datasets()
     if category:
@@ -92,7 +92,7 @@ async def list_datasets(category: Optional[str] = Query(None, description="Filte
 
 
 @router.get("/datasets/{dataset_id}", summary="Get dataset manifest by ID")
-async def get_dataset(dataset_id: str):
+def get_dataset(dataset_id: str):
     """Retrieve full provenance manifest for a specific dataset ID."""
     ds = get_dataset_by_id(dataset_id)
     if not ds:
@@ -104,7 +104,7 @@ async def get_dataset(dataset_id: str):
 
 
 @router.post("/datasets/{dataset_id}/audit", summary="Run data quality & taxonomic harmonization audit")
-async def audit_dataset(dataset_id: str):
+def audit_dataset(dataset_id: str):
     """Audits feature harmonization and information loss against ADAM-1 baseline."""
     ds = get_dataset_by_id(dataset_id)
     if not ds:
@@ -132,7 +132,7 @@ async def audit_dataset(dataset_id: str):
 # ─────────────────────────────────────────────────────────────────────────────
 
 @router.get("/id-matching/audit", summary="Crosswalk and patient-ID linkage audit")
-async def get_id_matching_audit():
+def get_id_matching_audit():
     """Returns crosswalk status, namespace isolation, and verified intersection counts across all cohorts."""
     audits = get_all_crosswalk_audits()
     return {
@@ -154,7 +154,7 @@ class MultimodalEligibilityRequest(BaseModel):
 
 
 @router.post("/multimodal/eligibility", summary="Check multimodal linkage gate eligibility")
-async def check_multimodal_eligibility(req: MultimodalEligibilityRequest):
+def check_multimodal_eligibility(req: MultimodalEligibilityRequest):
     """
     Evaluates whether requested modalities can be merged for a participant.
     Blocks unauthorized cross-cohort merges (e.g., merging OASIS scans with ADAM-1 stool samples).
@@ -172,7 +172,7 @@ async def check_multimodal_eligibility(req: MultimodalEligibilityRequest):
 # ─────────────────────────────────────────────────────────────────────────────
 
 @router.get("/benchmark/runs", summary="List reproducible benchmark experiment runs")
-async def get_benchmark_runs():
+def get_benchmark_runs():
     """Returns all benchmark runs across internal held-out test and external validation cohorts."""
     runs = list_benchmark_runs()
     return {
@@ -182,7 +182,7 @@ async def get_benchmark_runs():
 
 
 @router.get("/benchmark/runs/{run_id}", summary="Get benchmark run details")
-async def get_benchmark_run(run_id: str):
+def get_benchmark_run(run_id: str):
     """Retrieve details, bootstrap confidence intervals, and confusion matrix for a benchmark run."""
     run = get_benchmark_run_by_id(run_id)
     if not run:
@@ -198,7 +198,7 @@ async def get_benchmark_run(run_id: str):
 # ─────────────────────────────────────────────────────────────────────────────
 
 @router.get("/neuroimaging/subjects", summary="List neuroimaging subjects and biomarkers")
-async def get_neuroimaging_subjects(cohort_id: Optional[str] = Query(None)):
+def get_neuroimaging_subjects(cohort_id: Optional[str] = Query(None)):
     """Retrieve volumetric MRI and PET biomarkers across OASIS/ADNI cohorts."""
     subjects = list_neuroimaging_subjects(cohort_id=cohort_id)
     return {
@@ -209,7 +209,7 @@ async def get_neuroimaging_subjects(cohort_id: Optional[str] = Query(None)):
 
 
 @router.get("/neuroimaging/subjects/{subject_id}/sessions", summary="Get subject neuroimaging session details")
-async def get_subject_sessions(subject_id: str):
+def get_subject_sessions(subject_id: str):
     """Retrieve detailed scan series, acquisition parameters, and morphometry for a subject."""
     data = get_subject_neuroimaging(subject_id)
     if not data:
@@ -221,7 +221,7 @@ async def get_subject_sessions(subject_id: str):
 
 
 @router.get("/neuroimaging/modality-comparison", summary="Compare predictive performance across independent modalities")
-async def compare_modalities():
+def compare_modalities():
     """Compare performance of Microbiome-only, MRI-only, PET-only, Cognitive-only, and Multimodal models."""
     results = run_modality_comparison_benchmark()
     return {
@@ -235,7 +235,7 @@ async def compare_modalities():
 # ─────────────────────────────────────────────────────────────────────────────
 
 @router.get("/digital-twin/participants", summary="List available participants for Digital Twin tracking")
-async def get_digital_twin_participants(cohort_id: str = Query("ADAM1_BASELINE")):
+def get_digital_twin_participants(cohort_id: str = Query("ADAM1_BASELINE")):
     """List participants available for longitudinal research digital twin profiles."""
     participants = list_digital_twin_participants(cohort_id=cohort_id)
     return {
@@ -287,7 +287,7 @@ def get_digital_twin_timeline(cohort_id: str, participant_id: str):
 # ─────────────────────────────────────────────────────────────────────────────
 
 @router.get("/gard/status", summary="Get GARD data-request state and checklist")
-async def get_gard_status():
+def get_gard_status():
     """Retrieve the current state of the GARD linked-data feasibility inquiry."""
     return get_gard_request_state()
 
@@ -299,7 +299,7 @@ class GardStatusUpdateRequest(BaseModel):
 
 
 @router.post("/gard/status", summary="Update GARD data-request state")
-async def update_gard_status(req: GardStatusUpdateRequest):
+def update_gard_status(req: GardStatusUpdateRequest):
     """Update tracking status for the GARD data request."""
     updated = update_gard_request_state(
         new_status=req.status,
@@ -317,7 +317,7 @@ _RIGOR_SECTIONS = ("leakage_audit", "feature_group_ablation", "calibration", "co
 
 
 @router.get("/rigor", summary="Leakage-aware evaluation, calibration, conformal and SHAP-stability report")
-async def get_rigor_report():
+def get_rigor_report():
     """Serves the pre-computed report generated by ``python -m app.research.rigor``."""
     report = load_rigor_report()
     if report is None:
@@ -339,7 +339,7 @@ async def get_rigor_report():
 
 
 @router.get("/rigor/{section}", summary="One section of the rigor report")
-async def get_rigor_section(section: str):
+def get_rigor_section(section: str):
     if section not in _RIGOR_SECTIONS:
         raise HTTPException(status_code=404, detail=f"Unknown section '{section}'. Valid: {list(_RIGOR_SECTIONS)}")
     report = load_rigor_report()

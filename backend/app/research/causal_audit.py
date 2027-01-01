@@ -1,5 +1,6 @@
 """Causal-ADAM v1. Isolated paired audit with in-memory out-of-fold models."""
 import hashlib
+import json
 import platform
 from importlib.metadata import version
 from pathlib import Path
@@ -9,6 +10,7 @@ import pandas as pd
 from xgboost import DMatrix
 
 from app.ingestion.pipeline import get_global_resources_dir
+from app.ml import fitted
 from app.ml.data_loader import DEFAULT_EXCLUDED_COLUMNS, load_dataset_df
 from app.ml.diversity import get_taxa_columns
 from app.ml.models import get_model_instance
@@ -16,6 +18,8 @@ from .causal_effects import estimate, holm
 from .subject_conformal import (ALPHA, subject_folds, prediction_sets, summarize,
                                 subject_maxima, conformal_threshold)
 
+SOURCES = ("research/causal_audit.py", "research/causal_effects.py", "research/subject_conformal.py", "ml/models.py",
+           "ml/diversity.py")
 NOTICE = "Academic research only. No clinical diagnosis, intervention or onset forecast."
 
 
@@ -136,7 +140,9 @@ def paired(x, y, subjects, groups):
 
 
 class Audit:
-    def __init__(self):
+    """Fits every model when created. `Audit(saved)` restores a stored fit instead."""
+
+    def __init__(self, saved=None):
         root = Path(get_global_resources_dir())
         frame = load_dataset_df(force_reload=True)
         meta = frame[["study_id", "Sample ID", "Alzheimers"]]
@@ -153,6 +159,9 @@ class Audit:
             raise ValueError("Invalid predictors")
         self.taxa = np.array([g == "taxon" for g in self.groups.values()])
         subjects = frame.study_id.to_numpy()
+        if saved:
+            self._restore(saved, subjects)
+            return
         bench, self.models, self.shap, self.folds = paired(
             self.x, frame.Alzheimers.to_numpy(int), subjects, self.groups)
         index = predictors.join(meta).sort_values(["day", "Sample ID"]).drop_duplicates("study_id")
@@ -180,6 +189,14 @@ class Audit:
                    "Exploratory risk differences, nominal Wald intervals after selection. "
                    "Holm-adjusted p-values cover the displayed contrasts only, not the selection step. "
                    "E-values use adjusted risk ratios. Proxy exclusion does not identify causality.")
+
+    def _restore(self, saved, subjects):
+        self.report = json.loads(str(saved["report"]))
+        self.effects = self.report["effects"]
+        self.folds = subject_folds(subjects)
+        self.shap = {name: saved[f"shap_{name}"] for name in ("raw", "excluded")}
+        self.models = {name: [(fitted.unpack(saved[f"{name}_{k}"]), saved[f"columns_{name}"])
+                              for k in range(len(self.folds))] for name in ("raw", "excluded")}
 
     def locate(self, sample_id):
         if sample_id not in self.ids:
@@ -226,3 +243,17 @@ class Audit:
         return dict(disclaimer=NOTICE, sample_id=sample_id, feature=feature, value=value,
                     fold=k, predictions=result, calibrated=False, interval=None,
                     uncertainty="Hypothetical inputs have no conformal guarantee. Model shifts only.")
+
+
+def store():
+    audit = Audit()
+    arrays = {f"shap_{name}": values for name, values in audit.shap.items()}
+    for name, fits in audit.models.items():
+        arrays[f"columns_{name}"] = fits[0][1]
+        arrays.update({f"{name}_{k}": fitted.pack(model) for k, (model, _) in enumerate(fits)})
+    return fitted.save("causal", fitted.source_key(*SOURCES), report=np.array(json.dumps(audit.report)), **arrays)
+
+
+def load_audit():
+    """The stored audit when it matches the current data and code, else a fresh fit."""
+    return Audit(fitted.load("causal", fitted.source_key(*SOURCES)))

@@ -33,6 +33,7 @@ import xgboost as xgb
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
 
 from app.core.logging import get_logger
+from app.ml import fitted
 from app.ml.baseline_loader import get_base_research_dir
 from app.ml.data_loader import load_dataset_df, preprocess_and_split
 from app.ml.models import train_and_evaluate, load_saved_model
@@ -76,6 +77,23 @@ def _load_disk_cache(protocol: str, seed: int) -> Optional[Dict[str, Any]]:
         except Exception:
             pass
     return None
+
+
+RECORDED_SOURCES = ("ml/performance.py", "ml/ablation.py", "ml/models.py", "ml/data_loader.py", "ml/diversity.py")
+
+
+def _load_recorded(protocol: str) -> Optional[Dict[str, Any]]:
+    saved = fitted.load(f"performance_{protocol}", fitted.source_key(*RECORDED_SOURCES))
+    return json.loads(str(saved["payload"])) if saved else None
+
+
+def store(protocol: str):
+    """Record a fresh seed-42 evaluation for servers too small to run it on request."""
+    payload = get_full_performance_comparison(protocol=protocol, seed=42, force_refresh=True)
+    payload["efficiency_metrics"]["description"] += (
+        " Recorded on the machine that built this report, not on this server.")
+    return fitted.save(f"performance_{protocol}", fitted.source_key(*RECORDED_SOURCES),
+                       payload=np.array(json.dumps(payload)))
 
 
 def _save_disk_cache(protocol: str, seed: int, payload: Dict[str, Any]) -> None:
@@ -574,6 +592,13 @@ def get_full_performance_comparison(
                 _MEMORY_CACHE[cache_key] = disk_payload
                 logger.info("Performance served from disk cache", key=cache_key)
                 return disk_payload
+
+            # ── Recorded evaluation shipped with the code ────────────────────
+            recorded = _load_recorded(protocol) if seed == 42 else None
+            if recorded is not None:
+                recorded["_server_timing"]["cache_hit"] = "recorded"
+                _MEMORY_CACHE[cache_key] = recorded
+                return recorded
 
         # ── 3. Fresh computation ─────────────────────────────────────────────
         logger.info("Computing performance comparison from scratch", protocol=protocol, seed=seed)

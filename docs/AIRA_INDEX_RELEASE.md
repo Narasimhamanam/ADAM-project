@@ -18,9 +18,9 @@ This is lexical search with synonyms, not embedding-based semantic search. It re
 | Setting | Use it when |
 |---|---|
 | `AIRA_READ_DSN` and `AIRA_INDEX_VERSION` | You can store a snapshot in PostgreSQL. Results are reproducible and questions stay on your server. The agents and literature page use it too. |
-| `AIRA_LIVE_PUBMED=true` | You want answers without building an index. The question's key terms are sent to NCBI. Used when no snapshot is available. Agents never use it, because their queries can contain a participant's features. |
+| No setting (live PubMed) | You want answers without building an index. This is the default when no snapshot is available. The question's key terms are sent to NCBI. Set `AIRA_LIVE_PUBMED=false` to turn it off. Agents never use it, because their queries can contain a participant's features. |
 
-With neither, literature questions report that the index is unavailable.
+With live search off and no snapshot, literature questions report that the index is unavailable.
 
 ## Build the snapshot
 
@@ -47,7 +47,7 @@ Then set `AIRA_READ_DSN` to a role with SELECT on the `aira` tables, set `AIRA_I
 | Method | Top 1 | Top 10 (95% CI) | Top 20 |
 |---|---:|---:|---:|
 | All words required (previous AIRA query) | 9.4% | 11.6% (8.8% to 14.2%) | 12.2% |
-| Concepts and synonyms | 33.8% | 53.6% (49.2% to 57.8%) | 56.8% |
+| Concepts and synonyms | 33.8% | 53.6% (49.2% to 57.8%) | 56.6% |
 | Concepts, synonyms and sentence evidence (current) | 35.4% | 53.0% (48.4% to 57.2%) | 55.0% |
 
 500 questions over 285,151 abstracts. Concept matching gives the gain in the top 10; the sentence step adds a quotation without a measurable change there.

@@ -1,5 +1,18 @@
 # Changelog
 
+## Live site fixes
+
+| Finding | Resolution |
+| --- | --- |
+| AIRA reported an unavailable index on servers without `AIRA_LIVE_PUBMED`. | Live PubMed search is now the default when no index is configured. Set it to `false` to turn it off. A PubMed outage has its own message. |
+| The Causal Audit Lab, participant profile and performance page trained models during the request, which took minutes on a small server. | Ship stored fits that are checked against a hash of the data and code. |
+| Timeline scores came from a model trained on about 75% of the same participants. | Score each visit with a model that never saw the participant. |
+| Model work in trajectory and research endpoints blocked every other request. | Run those endpoints in worker threads. |
+| Questions naming an author returned papers by other people. | Search only that author's papers. |
+| "What is AD?" returned loosely related findings. | Prefer sentences that define the term. |
+| Observed Biomarkers showed no biomarkers, and the Research Twin Lab used only fictional data. | Show every recorded measurement by visit, charts over time, and a simulation on the participant's own visits. |
+| Selected tabs were unreadable in light mode, search icons covered text, and the AIRA sphere had a bright square behind it. | Correct the styles and shader. |
+
 ## Literature search and concordance
 
 | Finding | Resolution |
