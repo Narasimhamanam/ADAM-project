@@ -8,9 +8,66 @@
   "visits": 335,
   "unit": "mean feature vector across observed visits per participant; retrospective",
   "interval": "resampled participants conditional on fitted out-of-fold probabilities",
-  "source_revision": "efff563c3e1c639b2ef9c5a5023d46d82b111bb0",
-  "script_sha256": "d8043a56ebcd0a46715eef972be64750fff7e9015129eae8eb50905646fa3bb3",
+  "source_revision": "30619fd54c965be32e49e3f4570658053ee13fb4",
+  "script_sha256": "7b2dfa3e2b55c2b6959f2f05fd994214e0eb06af839ab66dcbbe403488a82056",
   "data_sha256": "83e5cffd455146442788ade79a0faa2567ee97b600002a291bcc27ea93808ff5",
+  "log_ratio": "Log-ratio rows: each visit's species are closed to one, given the fixed 1e-6 pseudocount used in repeated.clr, logged and centred within the visit; then visits are averaged per participant. Health values are unchanged. Nothing about the transform is chosen on outcomes.",
+  "log_ratio_minus_raw": {
+    "Logistic regression": {
+      "AUROC": {
+        "value": 0.10320723684210531,
+        "ci95": [
+          0.011671626984127156,
+          0.21668648097826074
+        ],
+        "valid_bootstraps": 500
+      },
+      "Brier": {
+        "value": -0.06900536321864956,
+        "ci95": [
+          -0.13534018946802168,
+          -0.01833693306335639
+        ],
+        "valid_bootstraps": 500
+      }
+    },
+    "Random forest": {
+      "AUROC": {
+        "value": -0.01603618421052644,
+        "ci95": [
+          -0.1117110260862725,
+          0.0830197010869564
+        ],
+        "valid_bootstraps": 500
+      },
+      "Brier": {
+        "value": -0.0008384357057826253,
+        "ci95": [
+          -0.021930218661855592,
+          0.020411265033959222
+        ],
+        "valid_bootstraps": 500
+      }
+    },
+    "XGBoost": {
+      "AUROC": {
+        "value": 0.04029605263157887,
+        "ci95": [
+          -0.05619658779788855,
+          0.14031387061403505
+        ],
+        "valid_bootstraps": 500
+      },
+      "Brier": {
+        "value": -0.025415961534432735,
+        "ci95": [
+          -0.0704782098675036,
+          0.015406922951257493
+        ],
+        "valid_bootstraps": 500
+      }
+    }
+  },
   "models": {
     "Training prevalence": {
       "selected_by_fold": [
@@ -55,18 +112,18 @@
           "valid_bootstraps": 500
         },
         "Calibration intercept": {
-          "value": -2.6531087218327114,
+          "value": -2.653108721832745,
           "ci95": [
-            -14.005193984316996,
-            8.307918994818591
+            -14.005193984316957,
+            8.307918994818518
           ],
           "valid_bootstraps": 500
         },
         "Calibration slope": {
-          "value": -4.085552418790541,
+          "value": -4.085552418790606,
           "ci95": [
-            -25.85864669163849,
-            17.192142416922234
+            -25.858646691638423,
+            17.192142416922167
           ],
           "valid_bootstraps": 500
         }
@@ -117,7 +174,7 @@
         "Brier": {
           "value": 0.27560121909426755,
           "ci95": [
-            0.21464270502524166,
+            0.21464270502524163,
             0.3442740119963323
           ],
           "valid_bootstraps": 500
@@ -133,16 +190,16 @@
         "Calibration intercept": {
           "value": -0.4748136108016672,
           "ci95": [
-            -0.9045623044333939,
-            -0.016338222567363402
+            -0.904562304433394,
+            -0.01633822256736348
           ],
           "valid_bootstraps": 500
         },
         "Calibration slope": {
           "value": 0.05885559977257349,
           "ci95": [
-            -0.006543140800820017,
-            0.18576069323630648
+            -0.006543140800820015,
+            0.18576069323630645
           ],
           "valid_bootstraps": 500
         }
@@ -208,8 +265,8 @@
         "Calibration intercept": {
           "value": 0.6655061018090948,
           "ci95": [
-            -0.18198967222307805,
-            1.6277165943338803
+            -0.18198967222307808,
+            1.62771659433388
           ],
           "valid_bootstraps": 500
         },
@@ -217,7 +274,7 @@
           "value": 2.0535054604475866,
           "ci95": [
             1.1313162955964644,
-            3.4089479405985923
+            3.408947940598592
           ],
           "valid_bootstraps": 500
         }
@@ -283,16 +340,242 @@
         "Calibration intercept": {
           "value": -0.06723567869836375,
           "ci95": [
-            -0.6911291625498631,
+            -0.691129162549863,
             0.7167371587114139
           ],
           "valid_bootstraps": 500
         },
         "Calibration slope": {
-          "value": 0.6126798908399869,
+          "value": 0.6126798908399868,
           "ci95": [
-            0.1996903287949263,
+            0.19969032879492632,
             1.3729193338115295
+          ],
+          "valid_bootstraps": 500
+        }
+      }
+    },
+    "Logistic regression, log-ratio": {
+      "selected_by_fold": [
+        {
+          "logisticregression__C": 0.01
+        },
+        {
+          "logisticregression__C": 0.01
+        },
+        {
+          "logisticregression__C": 0.01
+        },
+        {
+          "logisticregression__C": 0.1
+        },
+        {
+          "logisticregression__C": 0.01
+        }
+      ],
+      "grid": {
+        "C": [
+          0.01,
+          0.1,
+          1
+        ]
+      },
+      "metrics": {
+        "AUROC": {
+          "value": 0.7491776315789473,
+          "ci95": [
+            0.6493544889639735,
+            0.8463255332291705
+          ],
+          "valid_bootstraps": 500
+        },
+        "AUPRC": {
+          "value": 0.6101123383893383,
+          "ci95": [
+            0.4534993970492915,
+            0.79794656397877
+          ],
+          "valid_bootstraps": 500
+        },
+        "Brier": {
+          "value": 0.206595855875618,
+          "ci95": [
+            0.15853831304739144,
+            0.2566870290639952
+          ],
+          "valid_bootstraps": 500
+        },
+        "Sensitivity at specificity >= 90%": {
+          "value": 0.39473684210526316,
+          "ci95": [
+            0.1309782608695652,
+            0.6199096880131363
+          ],
+          "valid_bootstraps": 500
+        },
+        "Calibration intercept": {
+          "value": 0.005893855700437237,
+          "ci95": [
+            -0.650870590370916,
+            0.9625553862300179
+          ],
+          "valid_bootstraps": 500
+        },
+        "Calibration slope": {
+          "value": 0.5988942511027563,
+          "ci95": [
+            0.18824389988451767,
+            1.5930251002397955
+          ],
+          "valid_bootstraps": 500
+        }
+      }
+    },
+    "Random forest, log-ratio": {
+      "selected_by_fold": [
+        {
+          "randomforestclassifier__min_samples_leaf": 2
+        },
+        {
+          "randomforestclassifier__min_samples_leaf": 2
+        },
+        {
+          "randomforestclassifier__min_samples_leaf": 2
+        },
+        {
+          "randomforestclassifier__min_samples_leaf": 2
+        },
+        {
+          "randomforestclassifier__min_samples_leaf": 5
+        }
+      ],
+      "grid": {
+        "min_samples_leaf": [
+          2,
+          5
+        ]
+      },
+      "metrics": {
+        "AUROC": {
+          "value": 0.7569901315789473,
+          "ci95": [
+            0.6517198404698404,
+            0.8504460499755139
+          ],
+          "valid_bootstraps": 500
+        },
+        "AUPRC": {
+          "value": 0.7120005405349781,
+          "ci95": [
+            0.57509405994265,
+            0.8383910027012363
+          ],
+          "valid_bootstraps": 500
+        },
+        "Brier": {
+          "value": 0.19658839187663923,
+          "ci95": [
+            0.16525626088191855,
+            0.22970365788081631
+          ],
+          "valid_bootstraps": 500
+        },
+        "Sensitivity at specificity >= 90%": {
+          "value": 0.47368421052631576,
+          "ci95": [
+            0.26482456140350874,
+            0.7142857142857143
+          ],
+          "valid_bootstraps": 500
+        },
+        "Calibration intercept": {
+          "value": 0.12072189462135416,
+          "ci95": [
+            -0.4201863981429047,
+            0.605751479561984
+          ],
+          "valid_bootstraps": 500
+        },
+        "Calibration slope": {
+          "value": 1.292019495548823,
+          "ci95": [
+            0.6408268841949077,
+            2.442873363460173
+          ],
+          "valid_bootstraps": 500
+        }
+      }
+    },
+    "XGBoost, log-ratio": {
+      "selected_by_fold": [
+        {
+          "xgbclassifier__learning_rate": 0.03
+        },
+        {
+          "xgbclassifier__learning_rate": 0.1
+        },
+        {
+          "xgbclassifier__learning_rate": 0.03
+        },
+        {
+          "xgbclassifier__learning_rate": 0.1
+        },
+        {
+          "xgbclassifier__learning_rate": 0.03
+        }
+      ],
+      "grid": {
+        "learning_rate": [
+          0.03,
+          0.1
+        ]
+      },
+      "metrics": {
+        "AUROC": {
+          "value": 0.7606907894736842,
+          "ci95": [
+            0.6587796982020548,
+            0.8573600876940267
+          ],
+          "valid_bootstraps": 500
+        },
+        "AUPRC": {
+          "value": 0.6489275913599571,
+          "ci95": [
+            0.48491116475441565,
+            0.8205025984516293
+          ],
+          "valid_bootstraps": 500
+        },
+        "Brier": {
+          "value": 0.18672527618358917,
+          "ci95": [
+            0.1424290592839127,
+            0.23260222808788789
+          ],
+          "valid_bootstraps": 500
+        },
+        "Sensitivity at specificity >= 90%": {
+          "value": 0.4473684210526316,
+          "ci95": [
+            0.20430194805194807,
+            0.6340909090909089
+          ],
+          "valid_bootstraps": 500
+        },
+        "Calibration intercept": {
+          "value": -0.010449150156408503,
+          "ci95": [
+            -0.5714258472068967,
+            0.5560660401842236
+          ],
+          "valid_bootstraps": 500
+        },
+        "Calibration slope": {
+          "value": 0.7541088552623502,
+          "ci95": [
+            0.4067040121314041,
+            1.375791290885813
           ],
           "valid_bootstraps": 500
         }
