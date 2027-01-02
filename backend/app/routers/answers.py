@@ -7,15 +7,9 @@ from fastapi.responses import StreamingResponse
 import json
 
 from app.core.access import limited
-from app.rag.answering import answer_question
+from app.rag.answering import Question, answer_question
 
 router = APIRouter(prefix="/ai", tags=["Literature answers"])
-
-
-class Question(BaseModel):
-    question: str = Field(min_length=1, max_length=500)
-    sample_id: str | None = Field(default=None, max_length=80, pattern=r"^[A-Za-z0-9_-]+$")
-    audience: Literal["patient", "clinician"] = "patient"
 
 
 @router.post("/answers", dependencies=[Depends(limited("answers"))])

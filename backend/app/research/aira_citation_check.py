@@ -161,8 +161,7 @@ def rescore():
 
 
 def run():
-    from app.rag.answering import answer_question
-    from app.routers.answers import Question
+    from app.rag.answering import Question, answer_question
     rows = []
     for question, expect in QUESTIONS:
         started = time.perf_counter()
