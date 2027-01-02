@@ -1,5 +1,13 @@
 # Changelog
 
+## Research additions
+
+| Finding | Resolution |
+| --- | --- |
+| Log-ratio inputs had been tested with XGBoost only, the model least affected by them. | Test all three models. Logistic regression gains 0.103 AUROC (0.012 to 0.217); the tree models show no clear change. |
+| AIRA's citations had only been checked on a six-paper test index. | Check 143 live citations against PubMed itself. All quotes are verbatim, 14 cover less than half of the question, and support is left to a person. |
+| The manuscript had not been checked against the reporting guideline journals expect. | Fill in TRIPOD+AI item by item: 15 reported, 19 partly, 15 missing, 3 not applicable. |
+
 ## Redesign phase 8: testing and final polish
 
 | Finding | Resolution |

@@ -23,6 +23,21 @@ const METHOD = {
 }
 const METRIC = { AUROC: 'AUROC', AUPRC: 'AUPRC', Brier: 'Brier score', 'Sensitivity at specificity >= 90%': 'Sensitivity at 90% specificity', 'Calibration intercept': 'Calibration intercept', 'Calibration slope': 'Calibration slope' }
 
+/** What log-ratio inputs changed, measured on the same resampled people for both inputs. */
+function LogRatio({ nested }) {
+  const gain = nested.log_ratio_minus_raw
+  const signed = value => (value > 0 ? '+' : '') + number(value)
+  const auroc = name => number(nested.models[name].metrics.AUROC.value)
+  const sure = ({ ci95: [low, high] }) => low > 0 || high < 0
+  return <div id="log-ratio" className="mt-8">
+    <h3 className="text-xl">With <Term term="logratio">log-ratio inputs</Term></h3>
+    <p className="prose mt-2">Logistic regression went from {auroc('Logistic regression')} to {auroc('Logistic regression, log-ratio')}. Tree models, which do not depend on the scale of each input, barely moved.</p>
+    <div className="mt-4"><Table caption="Change with log-ratio inputs, on the same people" columns={['Model', figure('Change in AUROC'), figure('95% range'), figure('Change in Brier score'), 'Clear change?']}
+      rows={Object.entries(gain).map(([model, { AUROC, Brier }]) => [model, signed(AUROC.value), range(AUROC.ci95), signed(Brier.value), sure(AUROC) ? 'Yes' : 'No, the range includes 0'])}/></div>
+    <p className="mt-3 prose text-sm text-muted">One split seed and {nested.subjects} people. Three models were compared without correcting for that, and the fitted scores are held fixed when people are resampled. Read it as a direction to confirm, not a proven gain.</p>
+  </div>
+}
+
 function WhyTheyDiffer({ leaky }) {
   const { internal, external, causal, grouped, nested } = summary
   const rows = [
@@ -108,6 +123,7 @@ export default function Reliability() {
         <Table hideCaption caption="All measures, nested comparison" columns={['Model', 'Measure', figure('Result'), figure('95% range')]}
           rows={Object.entries(nested.models).flatMap(([model, { metrics }]) => Object.entries(metrics).map(([name, value]) => [model, METRIC[name] ?? name, number(value.value), range(value.ci95)]))}/>
         <p className="mt-3 prose text-sm text-muted">The baseline gives everyone in a split the same score, so its calibration values mean nothing, and its AUROC differs from 0.5 only because the splits differ in how common Alzheimer&apos;s is. Ranges: {nested.interval}.</p></details>
+      <LogRatio nested={nested}/>
       <div className="mt-6"><Notice tone="unsure" title="The ADAM workflow was not part of this test"><p>{nested['ADAM agent workflow'].replace('Unavailable: no', 'No')}</p></Notice></div>
     </section>
 

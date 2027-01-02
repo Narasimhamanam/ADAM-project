@@ -1,9 +1,19 @@
 """Extractive answers with deterministic, intent-specific evidence checks."""
 import os
 import re
+from typing import Literal
+
+from pydantic import BaseModel, Field
 
 from app.rag.domain_router import EXAMPLE_CHIPS, normalize_and_spellcheck, route_query_scope
 from app.rag.literature_store import get_all_articles, search_literature
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    sample_id: str | None = Field(default=None, max_length=80, pattern=r"^[A-Za-z0-9_-]+$")
+    audience: Literal["patient", "clinician"] = "patient"
+
 
 # Use the original question for intent: spell correction strips punctuation and digits.
 _FABRICATE = re.compile(

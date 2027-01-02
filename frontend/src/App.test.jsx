@@ -95,6 +95,7 @@ describe('with the API switched off', () => {
   it.each([
     ['/evidence/reliability', ['0.968', '0.822', '0.773']],
     ['/evidence/medicines', ['0.748', '0.750', 'PPI']],
+    ['/evidence/reliability#log-ratio', ['Logistic regression, log-ratio', '0.749', '0.646', '+0.103', '0.012 to 0.217']],
     ['/evidence/published', ['5 of 8', 'Faecalibacterium']],
     ['/evidence/cohorts', ['0.561', 'AlzBiom', 'No detectable transfer']],
     ['/evidence/datasets', ['PRJNA529586', 'Duplicate sample ID rows']],
